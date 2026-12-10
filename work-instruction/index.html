@@ -88,6 +88,19 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
 .sortable-ghost{opacity:.4}
 @media print{.no-print{display:none!important}.container-fluid{padding:0!important}body{display:block!important;height:auto!important;overflow:visible!important}#main{overflow:visible!important}}
 @media print{.pgm .sheet{zoom:1!important;width:auto!important;height:280mm!important;padding:0!important;margin:0!important;box-shadow:none!important}}
+.pane-h{display:none}
+/* Desktop (chuột, màn hình rộng): trái = biên soạn, phải = trình bày xem trực tiếp. iPad/điện thoại giữ nguyên */
+@media screen and (min-width:1200px) and (hover:hover) and (pointer:fine){
+ #main{overflow:hidden}
+ #main>.tab-content{display:grid;grid-template-columns:minmax(460px,42%) minmax(0,1fr);gap:16px;height:100%}
+ #main>.tab-content>.tab-pane{display:block!important;opacity:1!important;height:100%;overflow-y:auto;min-height:0}
+ #pEdit{padding:0 6px 0 0}
+ #pView{background:#dfe4e8;border-radius:10px;padding:0 12px 12px}
+ #foot{display:none}
+ .pane-h{display:block;position:sticky;top:0;z-index:3;background:#eef1f3;font-weight:700;color:#0b5c6b;padding:6px 2px 6px;margin-bottom:10px;border-bottom:2px solid #0b5c6b}
+ #pView .pane-h{background:#dfe4e8}
+ #pView .no-print{bottom:18px!important;right:28px!important}
+}
 </style>
 </head>
 <body>
@@ -119,6 +132,7 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
  
  <div class="tab-content pt-2">
   <div class="tab-pane active no-print" id="pEdit">
+   <div class="pane-h">✏️ Biên soạn</div>
    <div class="card mb-2"><div class="card-body p-2">
     <div class="d-flex gap-1"><input class="form-control fw-bold" data-m="title" placeholder="Tên hướng dẫn…"><button class="btn btn-outline-secondary" id="metaTog" title="Mở rộng">▾</button></div>
     <div id="metaMore" class="d-none mt-2">
@@ -168,7 +182,7 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
    
    <div style="height:12px"></div>
   </div>
-  <div class="tab-pane" id="pView"><div id="viewRoot"></div>
+  <div class="tab-pane" id="pView"><div class="pane-h">👁️ Trình bày</div><div id="viewRoot"></div>
    <div class="no-print" style="position:fixed;right:10px;bottom:46px;display:flex;flex-direction:column;gap:8px;z-index:5">
     <button class="btn btn-light border shadow rounded-circle p-0" id="vmFlow" title="Hiển thị theo màn hình" style="width:44px;height:44px;font-size:1.3rem">📱</button>
     <button class="btn btn-light border shadow rounded-circle p-0" id="vmPg" title="Hiển thị theo trang A4" style="width:44px;height:44px;font-size:1.3rem">📄</button>
@@ -518,7 +532,7 @@ $('#vmFlow').onclick=()=>setVm('flow');$('#vmPg').onclick=()=>setVm('pg');
 addEventListener('resize',fitPg);
 /* tự động lưu bản nháp (IndexedDB) + khôi phục khi mở lại */
 const DK='__draft__';let lastD='',dT=null,ready=false,curDraft=null,curStart=0;
-function markDirty(){if(ready){clearTimeout(dT);dT=setTimeout(autoSave,2500);clearTimeout(hT);hT=setTimeout(pushHist,700)}}
+function markDirty(){if(ready){clearTimeout(dT);dT=setTimeout(autoSave,2500);clearTimeout(hT);hT=setTimeout(pushHist,700);liveView()}}
 async function autoSave(){
  if(!S.steps.length&&!S.meta.title)return;
  const j=dataJSON();if(j===lastD)return;
@@ -538,7 +552,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeo
   if(r&&r.data&&await load(r.data)){try{S.docName=JSON.parse(r.data).docName||''}catch(e){}lastD=r.data;curDraft=r.name;curStart=r.updated;toast('Đã khôi phục bản nháp gần nhất')}
  }catch(e){}
  curSn=snap();curKey=skey(curSn);updHist();
- ready=true;
+ ready=true;liveView();
 })();
 
 /* xuất PDF theo chế độ đang xem: trang A4 hoặc theo màn hình */
@@ -691,6 +705,14 @@ function guard(fn){
 $('#mCheckBtn').onclick=()=>{chkFn=null;showChk(check(),false)};
 ['xHtml','mPdf','mShare'].forEach(id=>{const el=$('#'+id),fn=el.onclick;el.onclick=()=>guard(()=>fn())});
 document.querySelectorAll('.print').forEach(el=>{const fn=el.onclick;el.onclick=()=>guard(()=>fn())});
+/* desktop: bản trình bày bên phải cập nhật trực tiếp khi sửa */
+const DM=matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)');
+let vT=null;
+function liveView(){
+ if(!DM.matches)return;clearTimeout(vT);
+ vT=setTimeout(async()=>{const p=$('#pView'),y=p.scrollTop;await showView();p.scrollTop=y},500);
+}
+DM.addEventListener('change',()=>{if(DM.matches)liveView()});
 fillMeta();draw();
 </script>
 </body>
