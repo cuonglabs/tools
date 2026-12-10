@@ -89,6 +89,9 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
 @media print{.no-print{display:none!important}.container-fluid{padding:0!important}body{display:block!important;height:auto!important;overflow:visible!important}#main{overflow:visible!important}}
 @media print{.pgm .sheet{zoom:1!important;width:auto!important;height:280mm!important;padding:0!important;margin:0!important;box-shadow:none!important}}
 .pane-h{display:none}
+.mob .grid{grid-template-columns:1fr!important}
+.mob .sheet{max-width:430px}
+.mob .sgw{width:55%}.mob .sg b{font-size:.6rem}
 /* Desktop (chuột, màn hình rộng): trái = biên soạn, phải = trình bày xem trực tiếp. iPad/điện thoại giữ nguyên */
 @media screen and (min-width:1200px) and (hover:hover) and (pointer:fine){
  #main{overflow:hidden}
@@ -524,9 +527,9 @@ let vm='flow';try{vm=localStorage.getItem('sopVm')||'flow'}catch(e){}
 function fitPg(){const r=$('#viewRoot');if(r.clientWidth)r.style.setProperty('--z',Math.min(1,(r.clientWidth-8)/794));fitToc(r)}
 function setVm(m){
  vm=m;try{localStorage.setItem('sopVm',m)}catch(e){}
- $('#viewRoot').classList.toggle('pgm',m=='pg');
+ $('#viewRoot').classList.toggle('pgm',m=='pg');$('#viewRoot').classList.toggle('mob',m=='flow'&&isDesk());
  [['#vmFlow','flow'],['#vmPg','pg']].forEach(([b,k])=>{const e=$(b);e.classList.toggle('btn-primary',m==k);e.classList.toggle('btn-light',m!=k)});
- fitPg();$('#mPdf').textContent='📄 Xuất PDF ('+(m=='pg'?'trang A4':'theo màn hình')+')';
+ fitPg();$('#mPdf').textContent='📄 Xuất PDF ('+(m=='pg'?'trang A4':'dạng điện thoại')+')';
 }
 $('#vmFlow').onclick=()=>setVm('flow');$('#vmPg').onclick=()=>setVm('pg');
 addEventListener('resize',fitPg);
@@ -560,7 +563,7 @@ async function exportPdf(){
  if(!window.jspdf||!window.html2canvas){alert('Chưa tải được thư viện PDF (cần internet).');return}
  toast('Đang tạo PDF…');
  const paper=vm=='pg',host=document.createElement('div');
- host.className=paper?'pgm':'';host.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;width:'+(paper?'210mm':Math.max(300,$('#main').clientWidth-16)+'px');
+ host.className=paper?'pgm':(isDesk()?'mob':'');host.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;width:'+(paper?'210mm':(isDesk()?'430px':Math.max(300,$('#main').clientWidth-16)+'px'));
  host.style.setProperty('--z',1);host.innerHTML=await viewHTML();document.body.append(host);fitToc(host);
  const {jsPDF}=window.jspdf,mm=p=>p*25.4/96;let pdf=null;
  try{
@@ -706,13 +709,14 @@ $('#mCheckBtn').onclick=()=>{chkFn=null;showChk(check(),false)};
 ['xHtml','mPdf','mShare'].forEach(id=>{const el=$('#'+id),fn=el.onclick;el.onclick=()=>guard(()=>fn())});
 document.querySelectorAll('.print').forEach(el=>{const fn=el.onclick;el.onclick=()=>guard(()=>fn())});
 /* desktop: bản trình bày bên phải cập nhật trực tiếp khi sửa */
+function isDesk(){return matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)').matches}
 const DM=matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)');
 let vT=null;
 function liveView(){
  if(!DM.matches)return;clearTimeout(vT);
  vT=setTimeout(async()=>{const p=$('#pView'),y=p.scrollTop;await showView();p.scrollTop=y},500);
 }
-DM.addEventListener('change',()=>{if(DM.matches)liveView()});
+DM.addEventListener('change',()=>{if(DM.matches)liveView();else setVm(vm)});
 fillMeta();draw();
 </script>
 </body>
