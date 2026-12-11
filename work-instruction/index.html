@@ -11,7 +11,8 @@
 .sheet{background:#fff;color:var(--fc,#1b1f23);margin:0 auto 18px;padding:14px;border:1px solid #c9ced4;max-width:1100px;font-family:var(--ff,"Segoe UI",Roboto,Arial,sans-serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid #0b5c6b;padding-bottom:6px;margin-bottom:10px}
 .hd h1{font-size:1.25rem;margin:0;color:#0b5c6b}
-.hq{width:40px;height:40px;image-rendering:pixelated}
+.fq{display:flex;align-items:center;justify-content:flex-end;gap:6px}.fqi{width:36px;height:36px;image-rendering:pixelated}
+.hq{width:44px;height:44px;image-rendering:pixelated}
 .hd .r{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:700;color:#0b5c6b;text-align:right;white-space:nowrap}
 .grid{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:992px){.grid{grid-template-columns:1fr 1fr}}
@@ -154,7 +155,7 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
       <div class="full"><label>Mô tả hướng dẫn</label><textarea class="form-control form-control-sm" rows="3" data-m="intro"></textarea></div>
       <div class="full"><label>Description (English, tự dịch – có thể sửa)</label><textarea class="form-control form-control-sm" rows="3" data-m="intro_en"></textarea></div>
       <div class="full"><label>Link QR (bản mới nhất / video) – để trống nếu không dùng</label><input class="form-control form-control-sm" data-m="qr" placeholder="https://…"></div>
-      <div class="full"><label>Vị trí mã QR</label><select class="form-select form-select-sm" data-m="qrPos"><option value="sig">Dưới khối chữ ký</option><option value="text">Dưới Mục đích / Mô tả (bên trái)</option><option value="head">Header, hiện ở mọi trang (cạnh mã số)</option></select></div>
+      <div class="full"><label>Vị trí mã QR</label><select class="form-select form-select-sm" data-m="qrPos"><option value="head">Header, mọi trang – cạnh mã số (khuyên dùng)</option><option value="foot">Footer, mọi trang – cạnh mã biểu mẫu</option><option value="sig">Dưới khối chữ ký (trang 1)</option><option value="text">Dưới Mục đích / Mô tả (trang 1)</option></select></div>
       <div><label>Ký duyệt – cột 1</label><input class="form-control form-control-sm" data-m="sg1"></div>
       <div><label>Ký duyệt – cột 2</label><input class="form-control form-control-sm" data-m="sg2"></div>
       <div><label>Ký duyệt – cột 3</label><input class="form-control form-control-sm" data-m="sg3"></div>
@@ -240,7 +241,7 @@ const TYPES={n:'Bình thường',w:'Chú ý',d:'Nguy hiểm',s:'An toàn / OK'};
 const PHRASES=['Mang đầy đủ bảo hộ lao động.','Tắt nguồn điện trước khi thao tác.','Kiểm tra chắc chắn rồi mới sang bước tiếp theo.','Thao tác theo đúng hình minh họa.','Xác nhận OK trước khi tiếp tục.'];
 const today=()=>new Date().toISOString().slice(0,10);
 const FF0="'Segoe UI',Roboto,Arial,sans-serif";
-let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'sig',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
+let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
 try{S.meta.author=localStorage.getItem('sopAuthor')||''}catch(e){}
 const IM={};
 const find=id=>S.steps.find(s=>s.id==id);
@@ -400,11 +401,11 @@ async function viewHTML(){
  await Promise.all(S.steps.map(s=>s.src&&!s.out?ensure(s):0));
  const m=S.meta,dmy=d=>(d||'-').split('-').reverse().join('-'),lg=m.lang||'both',two=(a,b,f)=>lg=='en'?f(b||a):f(a)+(lg=='both'&&b?`<span class="en">${f(b)}</span>`:''),per=+m.per||6,intro=m.introOn!=='0',c1=intro?per-2:per,pg=i=>i<c1?0:1+Math.floor((i-c1)/per),N0=Math.max(1,pg(S.steps.length-1)+1),revs=(m.revs||[]).filter(r=>r.rev||r.note||r.by),a0=N0>1?c1+(N0-2)*per:0,uu=Math.max(0,S.steps.length-a0),usedRows=(N0==1&&intro?1:0)+Math.ceil(uu/2),N=N0+(revs.length&&usedRows+1>per/2?1:0);let h='';
  const H=(v,e)=>lg=='en'?e:lg=='vi'?v:v+' / '+e;
- const qd0=qrData(m.qr),hq=(m.qrPos=='head'&&qd0)?`<img class="hq" src="${qd0}" alt="QR">`:'';
+ const qd0=qrData(m.qr),fq=((m.qrPos||'head')=='foot'&&qd0)?`<img class="fqi" src="${qd0}" alt="QR">`:'',hq=((m.qrPos||'head')=='head'&&qd0)?`<img class="hq" src="${qd0}" alt="QR">`:'';
  const revHTML=()=>`<div class="rev"><div class="ih">${H('Lịch sử sửa đổi','Revision history')}</div><table><thead><tr><th>Rev</th><th>${H('Ngày','Date')}</th><th>${H('Nội dung thay đổi','Description of change')}</th><th>${H('Người sửa','By')}</th></tr></thead><tbody>${revs.map(r=>`<tr><td>${esc(r.rev)}</td><td>${dmy(r.date)}</td><td>${esc(r.note)}</td><td>${esc(r.by)}</td></tr>`).join('')}</tbody></table></div>`;
  const introHTML=()=>{
   const tt=x=>esc(lg=='en'?(x.title_en||x.title):x.title)||'…';
-  const qd=qrData(m.qr),qr=qd?`<div class="qr"><img src="${qd}" alt="QR"><span>${H('Quét để xem bản mới nhất','Scan for latest version')}</span></div>`:'',qp=m.qrPos||'sig',qrS=qp=='sig'?qr:'',qrT=qp=='text'?qr:'';
+  const qd=qrData(m.qr),qr=qd?`<div class="qr"><img src="${qd}" alt="QR"><span>${H('Quét để xem bản mới nhất','Scan for latest version')}</span></div>`:'',qp=m.qrPos||'head',qrS=qp=='sig'?qr:'',qrT=qp=='text'?qr:'';
   const toc=S.steps.length?`<div class="ih">${H('Mục lục','Contents')}</div><ol class="toc" data-cc="${S.steps.length>24?3:2}" style="column-count:${S.steps.length>24?3:2}">${S.steps.map((x,i)=>`<li><span>${i+1}. ${tt(x)}</span><i></i><b>${pg(i)+1}</b></li>`).join('')}</ol>`:'';
   return `<div class="intro"><div class="in"><div class="top"><div class="tx2">${m.purpose?`<div class="ih">${H('Mục đích','Purpose')}</div><div class="it">${two(m.purpose,m.purpose_en,fmt)}</div>`:''}${m.intro?`<div class="ih">${H('Mô tả','Description')}</div><div class="it">${two(m.intro,m.intro_en,fmt)}</div>`:''}${qrT}</div><div class="sgw"><div class="sg">${[m.sg1,m.sg2,m.sg3].map(t=>`<b>${esc(t)}</b>`).join('')}<i></i><i></i><i></i></div>${qrS}</div></div>${toc}</div></div>`;
  };
@@ -412,7 +413,7 @@ async function viewHTML(){
   const a=p?c1+(p-1)*per:0,cells=S.steps.slice(a,a+(p?per:c1)).map((s,i)=>{
    const lk=okUrl(s.link);
    return `<article class="st t-${s.type}"><div class="im">${s.out?`<img src="${s.out}" alt="">`:''}</div><div class="tx"><div class="tt"><span class="n">${a+i+1}</span>${s.icon} <span>${two(s.title,s.title_en,esc)}</span>${lk?`<a class="lk" href="${esc(lk)}" target="_blank" rel="noopener" title="Mở link">${LKSVG}</a>`:''}</div><div class="ds">${two(s.desc,s.desc_en,fmt)}</div></div></article>`}).join('');
-  h+=`<section class="sheet" style="--rows:${per/2};--ff:${m.ff||FF0};--fs:${+m.fs||14}px;--fd:${+m.fd||13.6}px;--fc:${esc(m.fc||'#1b1f23')}"><header class="hd"><div><h1>${two(m.title||'Hướng dẫn công việc',m.title_en,esc)}</h1></div><div class="r">${hq}${esc(m.code)}</div></header><div class="grid">${p==0&&intro?introHTML():''}${cells}${p==N-1&&revs.length?revHTML():''}</div><footer class="ft"><span>EF: ${dmy(m.date)}</span><span>Page ${p+1} of ${N}</span><span>${esc(m.form||'BM-XXX')}${m.rev?'-'+esc(m.rev):''}</span></footer></section>`;
+  h+=`<section class="sheet" style="--rows:${per/2};--ff:${m.ff||FF0};--fs:${+m.fs||14}px;--fd:${+m.fd||13.6}px;--fc:${esc(m.fc||'#1b1f23')}"><header class="hd"><div><h1>${two(m.title||'Hướng dẫn công việc',m.title_en,esc)}</h1></div><div class="r">${hq}${esc(m.code)}</div></header><div class="grid">${p==0&&intro?introHTML():''}${cells}${p==N-1&&revs.length?revHTML():''}</div><footer class="ft"><span>EF: ${dmy(m.date)}</span><span>Page ${p+1} of ${N}</span><span class="fq">${fq}${esc(m.form||'BM-XXX')}${m.rev?'-'+esc(m.rev):''}</span></footer></section>`;
  }
  return h;
 }
@@ -437,7 +438,7 @@ async function load(t){
   if(t.trim()[0]=='{')j=JSON.parse(t);
   else{const el=new DOMParser().parseFromString(t,'text/html').getElementById('sop-data');if(!el)throw 0;j=JSON.parse(el.textContent)}
  }catch(x){alert('File không hợp lệ hoặc HTML này không chứa dữ liệu gốc để sửa lại.');return false}
- S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'sig',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
+ S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
  Object.keys(IM).forEach(k=>delete IM[k]);
  await Promise.all(S.steps.map(ensure));fillMeta();draw();bootstrap.Tab.getOrCreateInstance('#tEdit').show();return true;
 }
