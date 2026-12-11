@@ -31,6 +31,7 @@
 .intro .in{flex:1;min-width:0;overflow:hidden}
 .top{display:flow-root}
 .sgw{float:right;width:38%;margin:0 0 6px 10px;padding:0 2px 0 8px;border-left:1px dashed rgba(0,0,0,.3)}
+.toc .tp{font-weight:700;color:#0b5c6b}
 .toc .te{font-style:italic;opacity:.75}
 .intro .ih{font-weight:700;color:#0b5c6b;font-size:var(--fs,14px);margin:4px 0 2px}.intro .ih:first-child{margin-top:0}
 .intro .it{line-height:1.35}
@@ -178,6 +179,7 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
       <div><label>Màu chữ</label><input type="color" class="form-control form-control-sm form-control-color w-100" data-m="fc"></div>
       <div class="full"><label>Tự co chữ các bước khi quá dài (đồng bộ mọi bước) – tối thiểu</label><select class="form-select form-select-sm" data-m="fitMin"><option value="50">50% (mặc định)</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="100">Không co chữ</option></select></div>
       <div class="full"><label>Số cột lưới bảo hộ lao động (cỡ ô cố định)</label><select class="form-select form-select-sm" data-m="ppeCols"><option value="4">4 cột</option><option value="5">5 cột (mặc định)</option><option value="6">6 cột</option></select></div>
+      <div class="full"><label>Hiện mục bảo hộ lao động trong mục lục</label><select class="form-select form-select-sm" data-m="ppeToc"><option value="1">Có (dòng đầu tiên)</option><option value="0">Không</option></select></div>
      </div>
      <div class="d-flex flex-wrap gap-1 mt-2">
       <button class="btn btn-outline-secondary btn-sm" id="auto">✨ Tự điền</button>
@@ -261,11 +263,17 @@ const PHRASES=['Mang đầy đủ bảo hộ lao động.','Tắt nguồn điệ
 const today=()=>new Date().toISOString().slice(0,10);
 const TW='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/';
 const EARP='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#005387"/><g fill="#fff"><ellipse cx="30" cy="34" rx="10" ry="13"/><rect x="27" y="45" width="6" height="12" rx="3"/><ellipse cx="70" cy="34" rx="10" ry="13"/><rect x="67" y="45" width="6" height="12" rx="3"/></g><path d="M30 57 C30 90 70 90 70 57" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>');
+const SHOE='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#005387"/><path d="M24 66V42q0-3 3-3h12l7 11q12 3 25 7q7 2 7 8v1z" fill="#fff"/><rect x="22" y="69" width="58" height="6" rx="3" fill="#fff"/><path d="M28 46h10M28 52h10" stroke="#005387" stroke-width="2.5"/><path d="M64 58q-3 4-1 8" fill="none" stroke="#005387" stroke-width="2.5"/></svg>');
 const WM='https://upload.wikimedia.org/wikipedia/commons/';
-const PPE0=()=>[['Mũ bảo hộ','Safety helmet',WM+'0/0c/ISO_7010_M014.svg'],['Kính bảo hộ','Safety glasses',WM+'0/01/ISO_7010_M004.svg'],['Mặt nạ che mặt','Face shield',WM+'1/19/ISO_7010_M013.svg'],['Chụp tai chống ồn','Ear defenders',WM+'7/75/ISO_7010_M003.svg'],['Nút chống ồn (có dây)','Corded ear plugs',EARP],['Khẩu trang','Face mask',WM+'8/80/ISO_7010_M016.svg'],['Mặt nạ phòng độc / hô hấp','Respirator',WM+'d/d6/ISO_7010_M017.svg'],['Găng tay bảo hộ','Protective gloves',WM+'7/7c/ISO_7010_M009.svg'],['Giày bảo hộ','Safety footwear',WM+'3/3c/ISO_7010_M008.svg'],['Áo phản quang','High-visibility vest',WM+'e/e6/ISO_7010_M015.svg'],['Áo chống hoá chất','Chemical-resistant suit',WM+'1/10/ISO_7010_M010.svg'],['Tạp dề bảo hộ','Protective apron',WM+'0/0d/ISO_7010_M026.svg'],['Dây đai an toàn','Safety harness',WM+'f/f5/ISO_7010_M018.svg'],['Mặt nạ hàn','Welding mask',WM+'4/46/ISO_7010_M019.svg'],['Ngắt nguồn & khóa treo (LOTO)','Isolate & lock out (LOTO)',WM+'9/97/ISO_7010_M021.svg'],['Đọc hướng dẫn trước khi làm','Read the instructions first',WM+'b/b1/ISO_7010_M002.svg']].map(([vi,en,img])=>({on:false,vi,en,img}));
-const migratePpe=a=>{if(!a.length||!a.every(x=>(x.img||'').startsWith(TW)))return a;const on=new Set(a.filter(x=>x.on).map(x=>x.vi));return PPE0().map(x=>({...x,on:on.has(x.vi)||(x.vi=='Áo chống hoá chất'&&on.has('Quần áo bảo hộ'))}))};
+const PPE0=()=>[['Mũ bảo hộ','Safety helmet',WM+'0/0c/ISO_7010_M014.svg'],['Kính bảo hộ','Safety glasses',WM+'0/01/ISO_7010_M004.svg'],['Mặt nạ che mặt','Face shield',WM+'1/19/ISO_7010_M013.svg'],['Chụp tai chống ồn','Ear defenders',WM+'7/75/ISO_7010_M003.svg'],['Nút chống ồn (có dây)','Corded ear plugs',EARP],['Khẩu trang','Face mask',WM+'8/80/ISO_7010_M016.svg'],['Mặt nạ phòng độc / hô hấp','Respirator',WM+'d/d6/ISO_7010_M017.svg'],['Găng tay bảo hộ','Protective gloves',WM+'7/7c/ISO_7010_M009.svg'],['Giày bảo hộ','Safety shoes',SHOE],['Ủng bảo hộ','Safety boots',WM+'3/3c/ISO_7010_M008.svg'],['Áo phản quang','High-visibility vest',WM+'e/e6/ISO_7010_M015.svg'],['Áo chống hoá chất','Chemical-resistant suit',WM+'1/10/ISO_7010_M010.svg'],['Tạp dề bảo hộ','Protective apron',WM+'0/0d/ISO_7010_M026.svg'],['Dây đai an toàn','Safety harness',WM+'f/f5/ISO_7010_M018.svg'],['Mặt nạ hàn','Welding mask',WM+'4/46/ISO_7010_M019.svg'],['Ngắt nguồn & khóa treo (LOTO)','Isolate & lock out (LOTO)',WM+'9/97/ISO_7010_M021.svg'],['Đọc hướng dẫn trước khi làm','Read the instructions first',WM+'b/b1/ISO_7010_M002.svg']].map(([vi,en,img])=>({on:false,vi,en,img}));
+const migratePpe=a=>{
+ if(a.length&&a.every(x=>(x.img||'').startsWith(TW))){const on=new Set(a.filter(x=>x.on).map(x=>x.vi));a=PPE0().map(x=>({...x,on:on.has(x.vi)||(x.vi=='Áo chống hoá chất'&&on.has('Quần áo bảo hộ'))}))}
+ const i=a.findIndex(x=>x.vi=='Giày bảo hộ'&&/M008\.svg$/.test(x.img||''));
+ if(i>=0&&!a.some(x=>x.vi=='Ủng bảo hộ')){a=a.slice();const g=a[i];a.splice(i,1,{...g,en:g.en=='Safety footwear'?'Safety shoes':g.en,img:SHOE},{on:false,vi:'Ủng bảo hộ',en:'Safety boots',img:g.img})}
+ return a;
+};
 const FF0="'Segoe UI',Roboto,Arial,sans-serif";
-let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
+let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
 try{S.meta.author=localStorage.getItem('sopAuthor')||''}catch(e){}
 const IM={};
 const find=id=>S.steps.find(s=>s.id==id);
@@ -436,7 +444,7 @@ async function viewHTML(){
  const introHTML=()=>{
   const tt=x=>{const v=esc(x.title),e=esc(x.title_en);return lg=='en'?(e||v||'…'):lg=='vi'?(v||'…'):((v||'…')+(e?` <span class="te">/ ${e}</span>`:''))};
   const qd=qrData(m.qr),qr=qd?`<div class="qr"><img src="${qd}" alt="QR"><span>${H('Quét để xem bản mới nhất','Scan for latest version')}</span></div>`:'',qp=m.qrPos||'head',qrS=qp=='sig'?qr:'',qrT=qp=='text'?qr:'';
-  const toc=(S.steps.length||hasPpe)?`<div class="ih">${H('Mục lục','Contents')}</div><ol class="toc" data-cc="${S.steps.length>23?3:2}" style="column-count:${S.steps.length>23?3:2}">${hasPpe?`<li><span>${H('Bảo hộ lao động','Required PPE')}</span><i></i><b>1</b></li>`:''}${S.steps.map((x,i)=>`<li><span>${i+1}. ${tt(x)}</span><i></i><b>${pg(i)+1}</b></li>`).join('')}</ol>`:'';
+  const tocP=hasPpe&&m.ppeToc!=='0',toc=(S.steps.length||tocP)?`<div class="ih">${H('Mục lục','Contents')}</div><ol class="toc" data-cc="${S.steps.length>23?3:2}" style="column-count:${S.steps.length>23?3:2}">${tocP?`<li class="tp"><span>▸ ${H('Bảo hộ lao động','Required PPE')}</span><i></i><b>1</b></li>`:''}${S.steps.map((x,i)=>`<li><span>${i+1}. ${tt(x)}</span><i></i><b>${pg(i)+1}</b></li>`).join('')}</ol>`:'';
   const sgw=`<div class="sgw"><div class="sg">${[m.sg1,m.sg2,m.sg3].map(t=>`<b>${esc(t)}</b>`).join('')}<i></i><i></i><i></i></div>${qrS}</div>`;
   const pu=m.purpose?`<div class="ih">${H('Mục đích','Purpose')}</div><div class="it">${two(m.purpose,m.purpose_en,fmt)}</div>`:'',de=m.intro?`<div class="ih">${H('Mô tả','Description')}</div><div class="it">${two(m.intro,m.intro_en,fmt)}</div>`:'';
   return `<div class="intro"><div class="in"><div class="top">${sgw}${pu}${de}${qrT}</div>${toc}</div></div>`;
@@ -470,7 +478,7 @@ async function load(t){
   if(t.trim()[0]=='{')j=JSON.parse(t);
   else{const el=new DOMParser().parseFromString(t,'text/html').getElementById('sop-data');if(!el)throw 0;j=JSON.parse(el.textContent)}
  }catch(x){alert('File không hợp lệ hoặc HTML này không chứa dữ liệu gốc để sửa lại.');return false}
- S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
+ S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
  Object.keys(IM).forEach(k=>delete IM[k]);
  S.meta.ppe=migratePpe(S.meta.ppe||[]);
  await Promise.all(S.steps.map(ensure));fillMeta();draw();bootstrap.Tab.getOrCreateInstance('#tEdit').show();return true;
