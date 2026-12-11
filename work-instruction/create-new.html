@@ -189,10 +189,13 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
     </div>
    </div></div>
    <div class="card mb-2"><div class="card-body p-2">
-    <div class="d-flex gap-1 align-items-center"><b class="flex-grow-1">🦺 Bảo hộ lao động</b><span class="badge text-bg-secondary" id="ppeCnt"></span><button class="btn btn-outline-secondary btn-sm" id="ppeTog" title="Chỉnh sửa danh sách">▾</button></div>
-    <div id="ppeChips" class="d-flex flex-wrap gap-1 mt-2"></div>
-    <div id="ppeMore" class="d-none mt-2"><div id="ppeList"></div>
-     <div class="d-flex flex-wrap gap-1"><button class="btn btn-sm btn-outline-secondary" id="ppeAdd">➕ Thêm món BHLD</button><button class="btn btn-sm btn-outline-secondary" id="ppeReset">↺ Đặt lại danh sách mẫu</button></div></div>
+    <div class="d-flex gap-1 align-items-center"><b class="flex-grow-1">🦺 Bảo hộ lao động</b><span class="badge text-bg-secondary" id="ppeCnt"></span><button class="btn btn-outline-secondary btn-sm" id="ppeTog" title="Mở rộng">▾</button></div>
+    <div id="ppeBody" class="d-none mt-2">
+     <div id="ppeChips" class="d-flex flex-wrap gap-1"></div>
+     <button class="btn btn-sm btn-link px-0 mt-1" id="ppeEditTog">✎ Chỉnh sửa danh sách ▾</button>
+     <div id="ppeMore" class="d-none mt-1"><div id="ppeList"></div>
+      <div class="d-flex flex-wrap gap-1"><button class="btn btn-sm btn-outline-secondary" id="ppeAdd">➕ Thêm món</button><button class="btn btn-sm btn-outline-secondary" id="ppeReset">↺ Đặt lại danh sách mẫu</button></div></div>
+    </div>
    </div></div>
    <div id="list" class="d-grid gap-2"></div>
    <div class="d-flex gap-2 my-2 flex-wrap">
@@ -810,7 +813,8 @@ $('#ppeList').addEventListener('change',async e=>{
  ppeChips();markDirty();
 });
 $('#ppeList').addEventListener('click',e=>{if(e.target.dataset.pd){S.meta.ppe.splice(+e.target.closest('.rrow').dataset.i,1);drawPpe();markDirty()}});
-$('#ppeTog').onclick=e=>{const h=$('#ppeMore').classList.toggle('d-none');e.target.textContent=h?'▾':'▴'};
+$('#ppeTog').onclick=e=>{const h=$('#ppeBody').classList.toggle('d-none');e.target.textContent=h?'▾':'▴'};
+$('#ppeEditTog').onclick=e=>{const h=$('#ppeMore').classList.toggle('d-none');e.target.textContent=h?'✎ Chỉnh sửa danh sách ▾':'✎ Chỉnh sửa danh sách ▴'};
 $('#ppeAdd').onclick=()=>{S.meta.ppe.push({on:true,vi:'',en:'',img:''});drawPpe();markDirty()};
 $('#ppeReset').onclick=()=>{if(confirm('Đặt lại danh sách BHLD về mẫu ban đầu? (mọi chỉnh sửa trong danh sách sẽ mất)')){S.meta.ppe=PPE0();drawPpe();markDirty()}};
 fillMeta();draw();
