@@ -11,8 +11,8 @@
 .sheet{background:#fff;color:var(--fc,#1b1f23);margin:0 auto 18px;padding:14px;border:1px solid #c9ced4;max-width:1100px;font-family:var(--ff,"Segoe UI",Roboto,Arial,sans-serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid #0b5c6b;padding-bottom:6px;margin-bottom:10px}
 .hd h1{font-size:1.25rem;margin:0;color:#0b5c6b}
-.fq{display:flex;align-items:center;justify-content:flex-end;gap:6px}.fqi{width:var(--qs,18mm);height:var(--qs,18mm)}
-.hq{width:var(--qs,18mm);height:var(--qs,18mm)}
+.fq{display:flex;align-items:center;justify-content:flex-end;gap:6px}.fqi{width:var(--qs,14mm);height:var(--qs,14mm)}
+.hq{width:var(--qs,14mm);height:var(--qs,14mm)}
 .hd .r{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:700;color:#0b5c6b;text-align:right;white-space:nowrap}
 .grid{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:992px){.grid{grid-template-columns:1fr 1fr}}
@@ -29,9 +29,9 @@
 .en{display:block;font-weight:400;font-style:italic;opacity:.75;font-size:.92em}
 .intro{grid-column:1/-1;border:1.5px solid #9aa5ad;border-radius:6px;padding:8px;display:flex;overflow:hidden;font-size:var(--fd,13.6px)}
 .intro .in{flex:1;min-width:0;overflow:hidden}
-.top{display:flex}
-.top .tx2{flex:1;min-width:0;padding-right:8px}
-.sgw{width:38%;flex:none;padding:0 2px 0 8px;border-left:1px dashed rgba(0,0,0,.3)}
+.top{display:flow-root}
+.sgw{float:right;width:38%;margin:0 0 6px 10px;padding:0 2px 0 8px;border-left:1px dashed rgba(0,0,0,.3)}
+.toc .te{font-style:italic;opacity:.75}
 .intro .ih{font-weight:700;color:#0b5c6b;font-size:var(--fs,14px);margin:4px 0 2px}.intro .ih:first-child{margin-top:0}
 .intro .it{line-height:1.35}
 .toc{list-style:none;padding:0;margin:2px 0 0;font-size:.8em;column-gap:18px}
@@ -44,7 +44,7 @@
 .rev .ih{font-weight:700;color:#0b5c6b;font-size:var(--fs,14px);margin-bottom:3px}
 .rev table{width:100%;border-collapse:collapse;font-size:.85em}.rev th,.rev td{border:1px solid #9aa5ad;padding:2px 5px;text-align:left;vertical-align:top}.rev th{background:#eef3f5}
 .rev th:nth-child(1){width:9%}.rev th:nth-child(2){width:17%}.rev th:nth-child(4){width:18%}
-.qr{display:flex;align-items:center;gap:6px;margin-top:6px}.qr img{width:var(--qs,18mm);max-width:60%;aspect-ratio:1}.qr span{font-size:.62rem;line-height:1.2;color:#555}
+.qr{display:flex;align-items:center;gap:6px;margin-top:6px}.qr img{width:var(--qs,14mm);max-width:60%;aspect-ratio:1}.qr span{font-size:.62rem;line-height:1.2;color:#555}
 .ft{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:.75rem;color:#444;margin-top:6px;border-top:1px solid #9aa5ad;padding-top:4px}
 .ft span:first-child{text-align:left}.ft span:last-child{text-align:right}
 @media print{
@@ -90,6 +90,7 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
 @media print{.no-print{display:none!important}.container-fluid{padding:0!important}body{display:block!important;height:auto!important;overflow:visible!important}#main{overflow:visible!important}}
 @media print{.pgm .sheet{zoom:1!important;width:auto!important;height:280mm!important;padding:0!important;margin:0!important;box-shadow:none!important}}
 .pane-h{display:none}
+.pgm .st{display:flex;flex-direction:column}.pgm .st .im{flex:none}.pgm .st .tx{flex:1;min-height:0;overflow:hidden}
 .mob .grid{grid-template-columns:1fr!important}
 .mob .sheet{max-width:430px}
 .mob .sgw{width:55%}.mob .sg b{font-size:.6rem}
@@ -156,7 +157,7 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
       <div class="full"><label>Description (English, tự dịch – có thể sửa)</label><textarea class="form-control form-control-sm" rows="3" data-m="intro_en"></textarea></div>
       <div class="full"><label>Link QR (bản mới nhất / video) – để trống nếu không dùng</label><input class="form-control form-control-sm" data-m="qr" placeholder="https://…"></div>
       <div class="full"><label>Vị trí mã QR</label><select class="form-select form-select-sm" data-m="qrPos"><option value="head">Header, mọi trang – cạnh mã số (khuyên dùng)</option><option value="foot">Footer, mọi trang – cạnh mã biểu mẫu</option><option value="sig">Dưới khối chữ ký (trang 1)</option><option value="text">Dưới Mục đích / Mô tả (trang 1)</option></select></div>
-      <div class="full"><label>Cỡ mã QR khi in</label><select class="form-select form-select-sm" data-m="qrSize"><option value="14">Nhỏ – 14 mm</option><option value="18">Vừa – 18 mm (mặc định)</option><option value="24">Lớn – 24 mm</option><option value="30">Rất lớn – 30 mm</option></select><div class="small text-muted mt-1" id="qrNote"></div></div>
+      <div class="full"><label>Cỡ mã QR khi in</label><select class="form-select form-select-sm" data-m="qrSize"><option value="14">Nhỏ – 14 mm (mặc định)</option><option value="18">Vừa – 18 mm</option><option value="24">Lớn – 24 mm</option><option value="30">Rất lớn – 30 mm</option></select><div class="small text-muted mt-1" id="qrNote"></div></div>
       <div><label>Ký duyệt – cột 1</label><input class="form-control form-control-sm" data-m="sg1"></div>
       <div><label>Ký duyệt – cột 2</label><input class="form-control form-control-sm" data-m="sg2"></div>
       <div><label>Ký duyệt – cột 3</label><input class="form-control form-control-sm" data-m="sg3"></div>
@@ -242,7 +243,7 @@ const TYPES={n:'Bình thường',w:'Chú ý',d:'Nguy hiểm',s:'An toàn / OK'};
 const PHRASES=['Mang đầy đủ bảo hộ lao động.','Tắt nguồn điện trước khi thao tác.','Kiểm tra chắc chắn rồi mới sang bước tiếp theo.','Thao tác theo đúng hình minh họa.','Xác nhận OK trước khi tiếp tục.'];
 const today=()=>new Date().toISOString().slice(0,10);
 const FF0="'Segoe UI',Roboto,Arial,sans-serif";
-let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'18',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
+let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
 try{S.meta.author=localStorage.getItem('sopAuthor')||''}catch(e){}
 const IM={};
 const find=id=>S.steps.find(s=>s.id==id);
@@ -405,16 +406,18 @@ async function viewHTML(){
  const qd0=qrData(m.qr),fq=((m.qrPos||'head')=='foot'&&qd0)?`<img class="fqi" src="${qd0}" alt="QR">`:'',hq=((m.qrPos||'head')=='head'&&qd0)?`<img class="hq" src="${qd0}" alt="QR">`:'';
  const revHTML=()=>`<div class="rev"><div class="ih">${H('Lịch sử sửa đổi','Revision history')}</div><table><thead><tr><th>Rev</th><th>${H('Ngày','Date')}</th><th>${H('Nội dung thay đổi','Description of change')}</th><th>${H('Người sửa','By')}</th></tr></thead><tbody>${revs.map(r=>`<tr><td>${esc(r.rev)}</td><td>${dmy(r.date)}</td><td>${esc(r.note)}</td><td>${esc(r.by)}</td></tr>`).join('')}</tbody></table></div>`;
  const introHTML=()=>{
-  const tt=x=>esc(lg=='en'?(x.title_en||x.title):x.title)||'…';
+  const tt=x=>{const v=esc(x.title),e=esc(x.title_en);return lg=='en'?(e||v||'…'):lg=='vi'?(v||'…'):((v||'…')+(e?` <span class="te">/ ${e}</span>`:''))};
   const qd=qrData(m.qr),qr=qd?`<div class="qr"><img src="${qd}" alt="QR"><span>${H('Quét để xem bản mới nhất','Scan for latest version')}</span></div>`:'',qp=m.qrPos||'head',qrS=qp=='sig'?qr:'',qrT=qp=='text'?qr:'';
   const toc=S.steps.length?`<div class="ih">${H('Mục lục','Contents')}</div><ol class="toc" data-cc="${S.steps.length>24?3:2}" style="column-count:${S.steps.length>24?3:2}">${S.steps.map((x,i)=>`<li><span>${i+1}. ${tt(x)}</span><i></i><b>${pg(i)+1}</b></li>`).join('')}</ol>`:'';
-  return `<div class="intro"><div class="in"><div class="top"><div class="tx2">${m.purpose?`<div class="ih">${H('Mục đích','Purpose')}</div><div class="it">${two(m.purpose,m.purpose_en,fmt)}</div>`:''}${m.intro?`<div class="ih">${H('Mô tả','Description')}</div><div class="it">${two(m.intro,m.intro_en,fmt)}</div>`:''}${qrT}</div><div class="sgw"><div class="sg">${[m.sg1,m.sg2,m.sg3].map(t=>`<b>${esc(t)}</b>`).join('')}<i></i><i></i><i></i></div>${qrS}</div></div>${toc}</div></div>`;
+  const sgw=`<div class="sgw"><div class="sg">${[m.sg1,m.sg2,m.sg3].map(t=>`<b>${esc(t)}</b>`).join('')}<i></i><i></i><i></i></div>${qrS}</div>`;
+  const pu=m.purpose?`<div class="ih">${H('Mục đích','Purpose')}</div><div class="it">${two(m.purpose,m.purpose_en,fmt)}</div>`:'',de=m.intro?`<div class="ih">${H('Mô tả','Description')}</div><div class="it">${two(m.intro,m.intro_en,fmt)}</div>`:'';
+  return `<div class="intro"><div class="in"><div class="top">${sgw}${pu}${de}${qrT}</div>${toc}</div></div>`;
  };
  for(let p=0;p<N;p++){
   const a=p?c1+(p-1)*per:0,cells=S.steps.slice(a,a+(p?per:c1)).map((s,i)=>{
    const lk=okUrl(s.link);
    return `<article class="st t-${s.type}"><div class="im">${s.out?`<img src="${s.out}" alt="">`:''}</div><div class="tx"><div class="tt"><span class="n">${a+i+1}</span>${s.icon} <span>${two(s.title,s.title_en,esc)}</span>${lk?`<a class="lk" href="${esc(lk)}" target="_blank" rel="noopener" title="Mở link">${LKSVG}</a>`:''}</div><div class="ds">${two(s.desc,s.desc_en,fmt)}</div></div></article>`}).join('');
-  h+=`<section class="sheet" style="--rows:${per/2};--ff:${m.ff||FF0};--fs:${+m.fs||14}px;--fd:${+m.fd||13.6}px;--fc:${esc(m.fc||'#1b1f23')};--qs:${+m.qrSize||18}mm"><header class="hd"><div><h1>${two(m.title||'Hướng dẫn công việc',m.title_en,esc)}</h1></div><div class="r">${hq}${esc(m.code)}</div></header><div class="grid">${p==0&&intro?introHTML():''}${cells}${p==N-1&&revs.length?revHTML():''}</div><footer class="ft"><span>EF: ${dmy(m.date)}</span><span>Page ${p+1} of ${N}</span><span class="fq">${fq}${esc(m.form||'BM-XXX')}${m.rev?'-'+esc(m.rev):''}</span></footer></section>`;
+  h+=`<section class="sheet" style="--rows:${per/2};--ff:${m.ff||FF0};--fs:${+m.fs||14}px;--fd:${+m.fd||13.6}px;--fc:${esc(m.fc||'#1b1f23')};--qs:${+m.qrSize||14}mm"><header class="hd"><div><h1>${two(m.title||'Hướng dẫn công việc',m.title_en,esc)}</h1></div><div class="r">${hq}${esc(m.code)}</div></header><div class="grid">${p==0&&intro?introHTML():''}${cells}${p==N-1&&revs.length?revHTML():''}</div><footer class="ft"><span>EF: ${dmy(m.date)}</span><span>Page ${p+1} of ${N}</span><span class="fq">${fq}${esc(m.form||'BM-XXX')}${m.rev?'-'+esc(m.rev):''}</span></footer></section>`;
  }
  return h;
 }
@@ -439,7 +442,7 @@ async function load(t){
   if(t.trim()[0]=='{')j=JSON.parse(t);
   else{const el=new DOMParser().parseFromString(t,'text/html').getElementById('sop-data');if(!el)throw 0;j=JSON.parse(el.textContent)}
  }catch(x){alert('File không hợp lệ hoặc HTML này không chứa dữ liệu gốc để sửa lại.');return false}
- S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'18',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
+ S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
  Object.keys(IM).forEach(k=>delete IM[k]);
  await Promise.all(S.steps.map(ensure));fillMeta();draw();bootstrap.Tab.getOrCreateInstance('#tEdit').show();return true;
 }
@@ -526,7 +529,7 @@ $('#chGrid').onclick=async e=>{
 };
 const mC=new bootstrap.Modal('#mChars');$('#mCharBtn').onclick=()=>{showCh(0);mC.show()};
 let vm='flow';try{vm=localStorage.getItem('sopVm')||'flow'}catch(e){}
-function fitPg(){const r=$('#viewRoot');if(r.clientWidth)r.style.setProperty('--z',Math.min(1,(r.clientWidth-8)/794));fitToc(r)}
+function fitPg(){const r=$('#viewRoot');if(r.clientWidth)r.style.setProperty('--z',Math.min(1,(r.clientWidth-8)/794));fitText(r);fitToc(r)}
 function setVm(m){
  vm=m;try{localStorage.setItem('sopVm',m)}catch(e){}
  $('#viewRoot').classList.toggle('pgm',m=='pg');$('#viewRoot').classList.toggle('mob',m=='flow'&&isDesk());
@@ -566,7 +569,7 @@ async function exportPdf(){
  toast('Đang tạo PDF…');
  const paper=vm=='pg',host=document.createElement('div');
  host.className=paper?'pgm':(isDesk()?'mob':'');host.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;width:'+(paper?'210mm':(isDesk()?'430px':Math.max(300,$('#main').clientWidth-16)+'px'));
- host.style.setProperty('--z',1);host.innerHTML=await viewHTML();document.body.append(host);fitToc(host);
+ host.style.setProperty('--z',1);host.innerHTML=await viewHTML();document.body.append(host);fitText(host);fitToc(host);
  const {jsPDF}=window.jspdf,mm=p=>p*25.4/96;let pdf=null;
  try{
   for(const el of host.querySelectorAll('.sheet')){
@@ -644,7 +647,7 @@ function updQrNote(){
  const u=S.meta.qr,el=$('#qrNote');if(!el)return;
  if(!u){el.textContent='';return}
  qrData(u);const n=QRI[u];if(!n){el.textContent='';return}
- const mm=+S.meta.qrSize||18,pm=mm/n;
+ const mm=+S.meta.qrSize||14,pm=mm/n;
  const ok=pm>=0.45?'✅ Dễ quét.':pm>=0.33?'⚠️ Hơi nhỏ, cần quét gần.':'❌ Quá dày, khó quét – hãy rút gọn link hoặc tăng cỡ mã.';
  el.textContent=`Link ${u.length} ký tự → mã ${n}×${n} ô (gồm viền trắng), mỗi ô ≈ ${pm.toFixed(2)} mm. ${ok}`;
 }
@@ -688,7 +691,7 @@ function check(){
   if(en&&m.intro&&!m.intro_en)P('w','Thiếu Description tiếng Anh.','intro_en');
  }
  if(m.qr&&!/^https?:\/\//i.test(m.qr))P('w','Link QR cần bắt đầu bằng http:// hoặc https://.','qr');
- if(m.qr){qrData(m.qr);const n=QRI[m.qr];if(n&&(+m.qrSize||18)/n<0.33)P('w','Mã QR quá dày so với cỡ in, khó quét – hãy rút gọn link hoặc tăng cỡ mã.','qr')}
+ if(m.qr){qrData(m.qr);const n=QRI[m.qr];if(n&&(+m.qrSize||14)/n<0.33)P('w','Mã QR quá dày so với cỡ in, khó quét – hãy rút gọn link hoặc tăng cỡ mã.','qr')}
  add('e','Bước chưa có ảnh:',s=>!s.src);
  add('e','Bước chưa có tiêu đề:',s=>!(s.title||'').trim());
  add('w','Bước chưa có mô tả:',s=>!(s.desc||'').trim());
@@ -736,6 +739,22 @@ function liveView(){
 }
 DM.addEventListener('change',()=>{if(DM.matches)liveView();else setVm(vm)});
 ['qr','qrSize'].forEach(k=>$(`[data-m=${k}]`).addEventListener('input',updQrNote));
+function fitText(root){
+ const R=root||document;
+ R.querySelectorAll('.pgm .intro').forEach(it=>{
+  const inn=it.querySelector('.in'),t=it.querySelector('.toc');if(!inn||!inn.clientHeight)return;
+  if(t)t.style.cssText='column-count:'+t.dataset.cc;
+  it.style.removeProperty('--fd');it.style.removeProperty('--fs');
+  const h=it.querySelector('.ih'),bd=parseFloat(getComputedStyle(it).fontSize),bt=h?parseFloat(getComputedStyle(h).fontSize):14;
+  for(let f=1;f>=.5&&inn.scrollHeight>inn.clientHeight+1;f-=.05){it.style.setProperty('--fd',bd*f+'px');it.style.setProperty('--fs',bt*f+'px')}
+ });
+ R.querySelectorAll('.pgm .st .tx').forEach(tx=>{
+  if(!tx.clientHeight)return;
+  tx.style.removeProperty('--fd');tx.style.removeProperty('--fs');
+  const tt=tx.querySelector('.tt'),bd=parseFloat(getComputedStyle(tx).fontSize),bt=tt?parseFloat(getComputedStyle(tt).fontSize):14;
+  for(let f=1;f>=.5&&tx.scrollHeight>tx.clientHeight+1;f-=.05){tx.style.setProperty('--fd',bd*f+'px');tx.style.setProperty('--fs',bt*f+'px')}
+ });
+}
 fillMeta();draw();
 </script>
 </body>
