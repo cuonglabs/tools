@@ -615,6 +615,9 @@ async function exportPdf(){
    const w=paper?210:mm(el.offsetWidth),h=paper?297:mm(el.offsetHeight),o=w>h?'l':'p';
    if(!pdf)pdf=new jsPDF({unit:'mm',format:[w,h],orientation:o});else pdf.addPage([w,h],o);
    pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,w,h);
+   const R0=el.getBoundingClientRect(),sx=w/R0.width,sy=h/R0.height,lk=(a,u)=>{const r=a.getBoundingClientRect();if(r.width&&r.height)pdf.link((r.left-R0.left)*sx,(r.top-R0.top)*sy,r.width*sx,r.height*sy,{url:u})};
+   el.querySelectorAll('a[href]').forEach(a=>{const u=a.getAttribute('href');if(/^(https?:|mailto:)/i.test(u))lk(a,u)});
+   if(/^https?:/i.test(S.meta.qr||''))el.querySelectorAll('.hq,.fqi,.qr img').forEach(a=>lk(a,S.meta.qr));
   }
   pdf.save(fname('pdf'));
  }catch(e){alert('Không tạo được PDF: '+e)}
@@ -797,10 +800,19 @@ function fitText(root){
  inf.forEach(([tx,bd,bt])=>{if(best<1){tx.style.setProperty('--fd',bd*best+'px');tx.style.setProperty('--fs',bt*best+'px')}else{tx.style.removeProperty('--fd');tx.style.removeProperty('--fs')}});
 }
 const PPEC={};
+function rasterSvg(u){
+ return new Promise(res=>{
+  const i=new Image();
+  i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),w=i.naturalWidth||256,h=i.naturalHeight||256,k=Math.min(256/w,256/h);x.drawImage(i,(256-w*k)/2,(256-h*k)/2,w*k,h*k);res(c.toDataURL('image/png'))}catch(e){res(u)}};
+  i.onerror=()=>res(u);i.src=u;
+ });
+}
 async function ppeData(u){
- if(!u)return'';if(PPEC[u]!==undefined)return PPEC[u];if(/^data:/.test(u))return PPEC[u]=u;
- try{const b=await (await fetch(u,{mode:'cors'})).blob();PPEC[u]=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(b)})}catch(e){PPEC[u]=u}
- return PPEC[u];
+ if(!u)return'';if(PPEC[u]!==undefined)return PPEC[u];
+ let d=u;
+ if(!/^data:/.test(u)){try{const b=await (await fetch(u,{mode:'cors'})).blob();d=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(b)})}catch(e){d=u}}
+ if(/^data:image\/svg/.test(d))d=await rasterSvg(d);
+ return PPEC[u]=d;
 }
 function ppeChips(){
  const a=S.meta.ppe=S.meta.ppe||PPE0();
