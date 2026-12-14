@@ -31,6 +31,7 @@
 .intro .in{flex:1;min-width:0;overflow:hidden}
 .top{display:flow-root}
 .sgw{float:right;width:38%;margin:0 0 6px 10px;padding:0 2px 0 8px;border-left:1px dashed rgba(0,0,0,.3)}
+.intro .sc{line-height:1.45}.intro .blank{display:inline-block;min-width:45%;border-bottom:1px dotted #777}
 .toc .tp{font-weight:700;color:#0b5c6b}
 .toc .te{font-style:italic;opacity:.75}
 .intro .ih{font-weight:700;color:#0b5c6b;font-size:var(--fs,14px);margin:4px 0 2px}.intro .ih:first-child{margin-top:0}
@@ -121,6 +122,7 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
  <button class="btn btn-dark fs-5 py-0 px-2" id="bUndo" title="Hoàn tác" disabled>↶</button><button class="btn btn-dark fs-5 py-0 px-2" id="bRedo" title="Làm lại" disabled>↷</button>
  <div class="dropdown"><button class="btn btn-dark fs-4 py-0" data-bs-toggle="dropdown" aria-label="Menu">&#8942;</button>
   <ul class="dropdown-menu dropdown-menu-end">
+   <li><button class="dropdown-item" id="mNew">🆕 Tạo hướng dẫn mới</button></li>
    <li><button class="dropdown-item" id="mSave">💾 Lưu vào trình duyệt</button></li>
    <li><button class="dropdown-item" id="mSaveAs">📝 Lưu thành tệp mới…</button></li>
    <li><button class="dropdown-item" id="mOpen">📁 Tệp đã lưu</button></li>
@@ -158,10 +160,15 @@ input,select,textarea,.form-control,.form-select{font-size:16px!important}
       <div class="full"><label>Người soạn (không in)</label><input class="form-control form-control-sm" data-m="author"></div>
       <div class="sec">Giới thiệu (đầu trang 1)</div>
       <div class="full"><label>Hiển thị phần giới thiệu</label><select class="form-select form-select-sm" data-m="introOn"><option value="1">Có</option><option value="0">Không</option></select></div>
+      <div class="full"><label>Chiều cao phần giới thiệu</label><select class="form-select form-select-sm" data-m="introRows"><option value="2">2 hàng (mặc định)</option><option value="1">1 hàng</option></select></div>
       <div class="full"><label>Mục đích</label><textarea class="form-control form-control-sm" rows="2" data-m="purpose"></textarea></div>
       <div class="full"><label>Purpose (English, tự dịch – có thể sửa)</label><textarea class="form-control form-control-sm" rows="2" data-m="purpose_en"></textarea></div>
       <div class="full"><label>Mô tả hướng dẫn</label><textarea class="form-control form-control-sm" rows="3" data-m="intro"></textarea></div>
       <div class="full"><label>Description (English, tự dịch – có thể sửa)</label><textarea class="form-control form-control-sm" rows="3" data-m="intro_en"></textarea></div>
+      <div class="full"><label>Phạm vi áp dụng – Khu vực</label><input class="form-control form-control-sm" data-m="scopeArea" placeholder="VD: Xưởng RO / Phòng nước DI"></div>
+      <div class="full"><label>Phạm vi áp dụng – Tên máy / Thiết bị</label><input class="form-control form-control-sm" data-m="scopeEquip" placeholder="VD: RO tank, bơm cao áp P-101"></div>
+      <div class="full"><label>Phạm vi áp dụng – Đối tượng (nhân viên)</label><input class="form-control form-control-sm" data-m="scopeWho"></div>
+      <div class="full"><label>Applicable to (English)</label><input class="form-control form-control-sm" data-m="scopeWho_en"></div>
       <div class="full"><label>Link QR (bản mới nhất / video) – để trống nếu không dùng</label><input class="form-control form-control-sm" data-m="qr" placeholder="https://…"></div>
       <div class="full"><label>Vị trí mã QR</label><select class="form-select form-select-sm" data-m="qrPos"><option value="head">Header, mọi trang – cạnh mã số (khuyên dùng)</option><option value="foot">Footer, mọi trang – cạnh mã biểu mẫu</option><option value="sig">Dưới khối chữ ký (trang 1)</option><option value="text">Dưới Mục đích / Mô tả (trang 1)</option></select></div>
       <div class="full"><label>Cỡ mã QR khi in</label><select class="form-select form-select-sm" data-m="qrSize"><option value="14">Nhỏ – 14 mm (mặc định)</option><option value="18">Vừa – 18 mm</option><option value="24">Lớn – 24 mm</option><option value="30">Rất lớn – 30 mm</option></select><div class="small text-muted mt-1" id="qrNote"></div></div>
@@ -274,7 +281,7 @@ const migratePpe=a=>{
  return [...PPE_REQ.map(n=>a.find(x=>x.vi==n)).filter(Boolean),...a.filter(x=>!PPE_REQ.includes(x.vi))];
 };
 const FF0="'Segoe UI',Roboto,Arial,sans-serif";
-let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',purpose:'Hướng dẫn này áp dụng trong nội bộ Phòng Bảo trì nhằm chuẩn hóa thao tác, đảm bảo tuân thủ quy trình và phòng ngừa sự cố do thực hiện sai.',purpose_en:'This guide is applied within the Maintenance Department to standardize operations, ensure compliance with procedures and prevent incidents due to incorrect implementation.',intro:'Giúp nhân viên nắm rõ trình tự các bước thực hiện công việc, nhận biết và phân biệt các thao tác đúng, sai nhằm đảm bảo tuân thủ quy trình, hạn chế sai sót và ngăn ngừa sự cố trong quá trình thực hiện.',intro_en:'Help employees clearly understand the sequence of steps to perform work, recognize and distinguish between correct and incorrect operations to ensure process compliance, limit errors and prevent incidents during the implementation process.',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
+let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',introRows:'2',scopeArea:'',scopeEquip:'',scopeWho:'Kỹ thuật viên bảo trì (cơ khí, điện) được phân công thực hiện',scopeWho_en:'Maintenance technicians (mechanical, electrical) assigned to perform the work',purpose:'Hướng dẫn này áp dụng trong nội bộ Phòng Bảo trì nhằm chuẩn hóa thao tác, đảm bảo tuân thủ quy trình và phòng ngừa sự cố do thực hiện sai.',purpose_en:'This guide is applied within the Maintenance Department to standardize operations, ensure compliance with procedures and prevent incidents due to incorrect implementation.',intro:'Giúp nhân viên nắm rõ trình tự các bước thực hiện công việc, nhận biết và phân biệt các thao tác đúng, sai nhằm đảm bảo tuân thủ quy trình, hạn chế sai sót và ngăn ngừa sự cố trong quá trình thực hiện.',intro_en:'Help employees clearly understand the sequence of steps to perform work, recognize and distinguish between correct and incorrect operations to ensure process compliance, limit errors and prevent incidents during the implementation process.',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
 try{S.meta.author=localStorage.getItem('sopAuthor')||''}catch(e){}
 const IM={};
 const find=id=>S.steps.find(s=>s.id==id);
@@ -434,7 +441,13 @@ $('#oUndo').onclick=()=>{cur.ops.ann.pop();pv()};
 async function viewHTML(){
  await Promise.all(S.steps.map(s=>s.src&&!s.out?ensure(s):0));
  await Promise.all((S.meta.ppe||[]).filter(x=>x.on).map(x=>ppeData(x.img)));
- const m=S.meta,dmy=d=>(d||'-').split('-').reverse().join('-'),lg=m.lang||'both',two=(a,b,f)=>lg=='en'?f(b||a):f(a)+(lg=='both'&&b?`<span class="en">${f(b)}</span>`:''),per=+m.per||6,intro=m.introOn!=='0',ppeI=(m.ppe||[]).filter(x=>x.on),hasPpe=ppeI.length>0,c1=Math.max(0,per-(intro?2:0)-(hasPpe?2:0)),pg=i=>i<c1?0:1+Math.floor((i-c1)/per),N0=Math.max(1,pg(S.steps.length-1)+1),revs=(m.revs||[]).filter(r=>r.rev||r.note||r.by),a0=N0>1?c1+(N0-2)*per:0,uu=Math.max(0,S.steps.length-a0),usedRows=(N0==1?(intro?1:0)+(hasPpe?1:0):0)+Math.ceil(uu/2),N=N0+(revs.length&&usedRows+1>per/2?1:0);let h='';
+ const m=S.meta,dmy=d=>(d||'-').split('-').reverse().join('-'),lg=m.lang||'both',two=(a,b,f)=>lg=='en'?f(b||a):f(a)+(lg=='both'&&b?`<span class="en">${f(b)}</span>`:''),per=+m.per||6,intro=m.introOn!=='0',ppeI=(m.ppe||[]).filter(x=>x.on),hasPpe=ppeI.length>0,revs=(m.revs||[]).filter(r=>r.rev||r.note||r.by);let h='';
+ const R=per/2,IR=Math.min(R,+m.introRows||2),cap=R*2,pages=[[]],stepPage=[];let slots=0;
+ const place=(it,need,al)=>{if(al&&slots%2)slots++;if(slots+need>cap){pages.push([]);slots=0}pages[pages.length-1].push(it);slots+=need};
+ if(intro)place({t:'intro'},IR*2,1);if(hasPpe)place({t:'ppe'},2,1);
+ S.steps.forEach((s,i)=>{place({t:'step',i},1,0);stepPage[i]=pages.length-1});
+ if(revs.length)place({t:'rev'},2,1);
+ const N=pages.length,ppePg=Math.max(0,pages.findIndex(p=>p.some(x=>x.t=='ppe')));
  const H=(v,e)=>lg=='en'?e:lg=='vi'?v:v+' / '+e;
  const qd0=qrData(m.qr),fq=((m.qrPos||'head')=='foot'&&qd0)?`<img class="fqi" src="${qd0}" alt="QR">`:'',hq=((m.qrPos||'head')=='head'&&qd0)?`<img class="hq" src="${qd0}" alt="QR">`:'';
  const ppeHTML=()=>{
@@ -445,16 +458,18 @@ async function viewHTML(){
  const introHTML=()=>{
   const tt=x=>{const v=esc(x.title),e=esc(x.title_en);return lg=='en'?(e||v||'…'):lg=='vi'?(v||'…'):((v||'…')+(e?` <span class="te">/ ${e}</span>`:''))};
   const qd=qrData(m.qr),qr=qd?`<div class="qr"><img src="${qd}" alt="QR"><span>${H('Quét để xem bản mới nhất','Scan for latest version')}</span></div>`:'',qp=m.qrPos||'head',qrS=qp=='sig'?qr:'',qrT=qp=='text'?qr:'';
-  const tocP=hasPpe&&m.ppeToc!=='0',toc=(S.steps.length||tocP)?`<div class="ih">${H('Mục lục','Contents')}</div><ol class="toc" data-cc="${S.steps.length>23?3:2}" style="column-count:${S.steps.length>23?3:2}">${tocP?`<li class="tp"><span>▸ ${H('Bảo hộ lao động','Required PPE')}</span><i></i><b>1</b></li>`:''}${S.steps.map((x,i)=>`<li><span>${i+1}. ${tt(x)}</span><i></i><b>${pg(i)+1}</b></li>`).join('')}</ol>`:'';
+  const tocP=hasPpe&&m.ppeToc!=='0',toc=(S.steps.length||tocP)?`<div class="ih">${H('Mục lục','Contents')}</div><ol class="toc" data-cc="${S.steps.length>23?3:2}" style="column-count:${S.steps.length>23?3:2}">${tocP?`<li class="tp"><span>▸ ${H('Bảo hộ lao động','Required PPE')}</span><i></i><b>${ppePg+1}</b></li>`:''}${S.steps.map((x,i)=>`<li><span>${i+1}. ${tt(x)}</span><i></i><b>${stepPage[i]+1}</b></li>`).join('')}</ol>`:'';
   const sgw=`<div class="sgw"><div class="sg">${[m.sg1,m.sg2,m.sg3].map(t=>`<b>${esc(t)}</b>`).join('')}<i></i><i></i><i></i></div>${qrS}</div>`;
+  const val=v=>v?esc(v):'<span class="blank"></span>';
+  const sc=`<div class="ih">${H('Phạm vi áp dụng','Scope')}</div><div class="it sc"><div><b>${H('Khu vực','Area')}:</b> ${val(m.scopeArea)}</div><div><b>${H('Tên máy/Thiết bị','Machine/Equipment')}:</b> ${val(m.scopeEquip)}</div><div><b>${H('Đối tượng áp dụng','Applicable to')}:</b> ${m.scopeWho?two(m.scopeWho,m.scopeWho_en,esc):'<span class="blank"></span>'}</div></div>`;
   const pu=m.purpose?`<div class="ih">${H('Mục đích','Purpose')}</div><div class="it">${two(m.purpose,m.purpose_en,fmt)}</div>`:'',de=m.intro?`<div class="ih">${H('Mô tả','Description')}</div><div class="it">${two(m.intro,m.intro_en,fmt)}</div>`:'';
-  return `<div class="intro"><div class="in"><div class="top">${sgw}${pu}${de}${qrT}</div>${toc}</div></div>`;
+  return `<div class="intro" style="grid-row:span ${IR}"><div class="in"><div class="top">${sgw}${pu}${de}${sc}${qrT}</div>${toc}</div></div>`;
  };
  for(let p=0;p<N;p++){
-  const a=p?c1+(p-1)*per:0,cells=S.steps.slice(a,a+(p?per:c1)).map((s,i)=>{
+  const cells=pages[p].map(it=>{if(it.t=='intro')return introHTML();if(it.t=='ppe')return ppeHTML();if(it.t=='rev')return revHTML();const i=it.i,s=S.steps[i];
    const lk=okUrl(s.link);
-   return `<article class="st t-${s.type}"><div class="im">${s.out?`<img src="${s.out}" alt="">`:''}</div><div class="tx"><div class="tt"><span class="n">${a+i+1}</span>${s.icon} <span>${two(s.title,s.title_en,esc)}</span>${lk?`<a class="lk" href="${esc(lk)}" target="_blank" rel="noopener" title="Mở link">${LKSVG}</a>`:''}</div><div class="ds">${two(s.desc,s.desc_en,fmt)}</div></div></article>`}).join('');
-  h+=`<section class="sheet" style="--rows:${per/2};--ff:${m.ff||FF0};--fs:${+m.fs||14}px;--fd:${+m.fd||13.6}px;--fc:${esc(m.fc||'#1b1f23')};--qs:${+m.qrSize||14}mm"><header class="hd"><div><h1>${two(m.title||'Hướng dẫn công việc',m.title_en,esc)}</h1></div><div class="r">${hq}${esc(m.code)}</div></header><div class="grid">${p==0&&intro?introHTML():''}${p==0&&hasPpe?ppeHTML():''}${cells}${p==N-1&&revs.length?revHTML():''}</div><footer class="ft"><span>EF: ${dmy(m.date)}</span><span>Page ${p+1} of ${N}</span><span class="fq">${fq}${esc(m.form||'BM-XXX')}${m.rev?'-'+esc(m.rev):''}</span></footer></section>`;
+   return `<article class="st t-${s.type}"><div class="im">${s.out?`<img src="${s.out}" alt="">`:''}</div><div class="tx"><div class="tt"><span class="n">${i+1}</span>${s.icon} <span>${two(s.title,s.title_en,esc)}</span>${lk?`<a class="lk" href="${esc(lk)}" target="_blank" rel="noopener" title="Mở link">${LKSVG}</a>`:''}</div><div class="ds">${two(s.desc,s.desc_en,fmt)}</div></div></article>`}).join('');
+  h+=`<section class="sheet" style="--rows:${per/2};--ff:${m.ff||FF0};--fs:${+m.fs||14}px;--fd:${+m.fd||13.6}px;--fc:${esc(m.fc||'#1b1f23')};--qs:${+m.qrSize||14}mm"><header class="hd"><div><h1>${two(m.title||'Hướng dẫn công việc',m.title_en,esc)}</h1></div><div class="r">${hq}${esc(m.code)}</div></header><div class="grid">${cells}</div><footer class="ft"><span>EF: ${dmy(m.date)}</span><span>Page ${p+1} of ${N}</span><span class="fq">${fq}${esc(m.form||'BM-XXX')}${m.rev?'-'+esc(m.rev):''}</span></footer></section>`;
  }
  return h;
 }
@@ -479,7 +494,7 @@ async function load(t){
   if(t.trim()[0]=='{')j=JSON.parse(t);
   else{const el=new DOMParser().parseFromString(t,'text/html').getElementById('sop-data');if(!el)throw 0;j=JSON.parse(el.textContent)}
  }catch(x){alert('File không hợp lệ hoặc HTML này không chứa dữ liệu gốc để sửa lại.');return false}
- S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',purpose:'Hướng dẫn này áp dụng trong nội bộ Phòng Bảo trì nhằm chuẩn hóa thao tác, đảm bảo tuân thủ quy trình và phòng ngừa sự cố do thực hiện sai.',purpose_en:'This guide is applied within the Maintenance Department to standardize operations, ensure compliance with procedures and prevent incidents due to incorrect implementation.',intro:'Giúp nhân viên nắm rõ trình tự các bước thực hiện công việc, nhận biết và phân biệt các thao tác đúng, sai nhằm đảm bảo tuân thủ quy trình, hạn chế sai sót và ngăn ngừa sự cố trong quá trình thực hiện.',intro_en:'Help employees clearly understand the sequence of steps to perform work, recognize and distinguish between correct and incorrect operations to ensure process compliance, limit errors and prevent incidents during the implementation process.',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
+ S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',introRows:'2',scopeArea:'',scopeEquip:'',scopeWho:'Kỹ thuật viên bảo trì (cơ khí, điện) được phân công thực hiện',scopeWho_en:'Maintenance technicians (mechanical, electrical) assigned to perform the work',purpose:'Hướng dẫn này áp dụng trong nội bộ Phòng Bảo trì nhằm chuẩn hóa thao tác, đảm bảo tuân thủ quy trình và phòng ngừa sự cố do thực hiện sai.',purpose_en:'This guide is applied within the Maintenance Department to standardize operations, ensure compliance with procedures and prevent incidents due to incorrect implementation.',intro:'Giúp nhân viên nắm rõ trình tự các bước thực hiện công việc, nhận biết và phân biệt các thao tác đúng, sai nhằm đảm bảo tuân thủ quy trình, hạn chế sai sót và ngăn ngừa sự cố trong quá trình thực hiện.',intro_en:'Help employees clearly understand the sequence of steps to perform work, recognize and distinguish between correct and incorrect operations to ensure process compliance, limit errors and prevent incidents during the implementation process.',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
  Object.keys(IM).forEach(k=>delete IM[k]);
  S.meta.ppe=migratePpe(S.meta.ppe||[]);
  await Promise.all(S.steps.map(ensure));fillMeta();draw();bootstrap.Tab.getOrCreateInstance('#tEdit').show();return true;
@@ -720,6 +735,8 @@ function check(){
  const ids=(fn,open)=>S.steps.map((s,i)=>fn(s)?[s.id,i+1]:null).filter(Boolean);
  const add=(l,t,fn,open)=>{const x=ids(fn);if(x.length)a.push({l,t,ids:x,open})};
  if(!S.steps.length)P('e','Chưa có bước nào.');
+ if(m.introOn!=='0'&&!m.scopeArea)P('w','Chưa nhập Khu vực áp dụng.','scopeArea');
+ if(m.introOn!=='0'&&!m.scopeEquip)P('w','Chưa nhập Tên máy / Thiết bị.','scopeEquip');
  {const miss=PPE_REQ.filter(n=>!(m.ppe||[]).some(x=>x.vi==n&&x.on));if(miss.length)P('w','Chưa chọn bảo hộ tối thiểu: '+miss.join(', ')+'.')}
  if(!(m.revs||[]).length)P('e','Lịch sử sửa đổi đang trống (bắt buộc có ít nhất 1 dòng).','rev');
  if(!m.title)P('e','Chưa nhập tên hướng dẫn.','title');
@@ -839,6 +856,14 @@ $('#ppeTog').onclick=e=>{const h=$('#ppeBody').classList.toggle('d-none');e.targ
 $('#ppeEditTog').onclick=e=>{const h=$('#ppeMore').classList.toggle('d-none');e.target.textContent=h?'✎ Chỉnh sửa danh sách ▾':'✎ Chỉnh sửa danh sách ▴'};
 $('#ppeAdd').onclick=()=>{S.meta.ppe.push({on:true,vi:'',en:'',img:''});drawPpe();markDirty()};
 $('#ppeReset').onclick=()=>{if(confirm('Đặt lại danh sách BHLD về mẫu ban đầu? (mọi chỉnh sửa trong danh sách sẽ mất)')){S.meta.ppe=PPE0();drawPpe();markDirty()}};
+async function newDoc(){
+ if((S.steps.length||S.meta.title)&&!confirm('Tạo hướng dẫn mới?\nBản hiện tại đã được lưu nháp tự động (xem trong "Tệp đã lưu"). Muốn giữ với tên riêng thì chọn "Lưu vào trình duyệt" trước.'))return;
+ clearTimeout(dT);await autoSave();curDraft=null;
+ if(!await load('{"meta":{},"steps":[]}'))return;
+ try{S.meta.author=localStorage.getItem('sopAuthor')||''}catch(e){}
+ S.docName='';fillMeta();draw();toast('Đã tạo hướng dẫn mới');
+}
+$('#mNew').onclick=newDoc;
 fillMeta();draw();
 </script>
 </body>
