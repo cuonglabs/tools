@@ -969,6 +969,17 @@ async function expModel(){
  const scope=[H('Khu vực','Area')+': '+(m.scopeArea||'……………'),H('Tên máy/Thiết bị','Machine/Equipment')+': '+(m.scopeEquip||'……………'),H('Đối tượng áp dụng','Applicable to')+': '+(m.scopeWho?L(m.scopeWho,m.scopeWho_en).join(' / '):'……………')];
  return{m,lg,per,R,IR,intro,hasPpe,ppeI,revs,pages,stepPage,ppePg,N:pages.length,L,H,dmy,toc,scope,foot:(m.form||'BM-XXX')+(m.rev?'-'+m.rev:''),qr:qrData(m.qr),imgOf};
 }
+/* bỏ các mục thư mục thừa trong file nén (Word/Excel có thể từ chối mở file có mục này) */
+async function cleanZip(data,mime){
+ try{
+  await loadLib(['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'],()=>window.JSZip);
+  const z=await JSZip.loadAsync(data),nz=new JSZip();
+  const names=Object.keys(z.files).filter(n=>!z.files[n].dir).sort((a,b)=>(a!=='[Content_Types].xml')-(b!=='[Content_Types].xml'));
+  for(const n of names)nz.file(n,await z.files[n].async('uint8array'),{createFolders:false});
+  return await nz.generateAsync({type:'blob',compression:'DEFLATE',mimeType:mime});
+ }catch(e){console.warn('cleanZip',e);return data instanceof Blob?data:new Blob([data],{type:mime})}
+}
+const MIME_DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document',MIME_XLSX='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 async function exportDocx(){
  try{
   toast('Đang tạo Word…');
@@ -1051,7 +1062,7 @@ async function exportDocx(){
   const fimg=(M.qr&&qp=='foot')?[new D.ImageRun({type:'png',data:u8(M.qr),transformation:{width:34,height:34}}),tr(' ',{sz:16})]:[];
   const ftr=[para([tr('EF: '+M.dmy(m.date),{sz:16,c:'444444'}),new D.TextRun({children:[new D.Tab(),'Page ',D.PageNumber.CURRENT,' of ',D.PageNumber.TOTAL_PAGES,new D.Tab()],font:FONT,size:16,color:'444444'}),...fimg,tr(M.foot,{sz:16,c:'444444'})],{tabs:[{type:D.TabStopType.CENTER,position:Math.floor(CW/2)},{type:D.TabStopType.RIGHT,position:CW}],af:0,border:{top:{style:D.BorderStyle.SINGLE,size:6,color:'9AA5AD',space:3}}})];
   const doc=new D.Document({creator:m.author||'',title:m.title||'Hướng dẫn công việc',sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1400,bottom:950,left:567,right:567,header:400,footer:350}}},headers:{default:new D.Header({children:hdr})},footers:{default:new D.Footer({children:ftr})},children:body}]});
-  save(await D.Packer.toBlob(doc),fname('docx'),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  save(await cleanZip(await D.Packer.toBlob(doc),MIME_DOCX),fname('docx'),MIME_DOCX);
   toast('Đã xuất Word');
  }catch(e){console.error(e);alert('Không tạo được file Word: '+(e&&e.message||e))}
 }
@@ -1062,12 +1073,12 @@ async function exportXlsx(){
   const M=await expModel(),m=M.m,wb=new ExcelJS.Workbook(),TEAL='0B5C6B',FCT=(m.fcT||m.fc||'#1b1f23').replace('#',''),FCD=(m.fcD||m.fc||'#1b1f23').replace('#','');
   const ws=wb.addWorksheet('Hướng dẫn',{views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'portrait',scale:90,margins:{left:.4,right:.4,top:.8,bottom:.8,header:.3,footer:.3}}});
   ws.columns=Array.from({length:10},()=>({width:9.4}));
-  const e2=t=>String(t||'').replace(/&/g,'&&');
+  const e2=t=>String(t||'').slice(0,80).replace(/&/g,'&&');
   ws.headerFooter={oddHeader:`&L&"Arial,Bold"&12 ${e2(M.L(m.title||'Hướng dẫn công việc',m.title_en)[0])}&R&"Arial,Bold"&12 ${e2(m.code)}`,oddFooter:`&L&8 EF: ${M.dmy(m.date)}&C&8 Page &P of &N&R&8 ${e2(M.foot)}`};
   const fnt=(o={})=>({name:'Arial',size:o.sz||10,bold:o.b,italic:o.i,color:{argb:'FF'+(o.c||'1B1F23')},underline:o.u});
   const bd=(r1,c1,r2,c2)=>{const s={style:'thin',color:{argb:'FF9AA5AD'}};for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){const c=ws.getCell(y,x),b=c.border||{};c.border={top:y==r1?s:b.top,bottom:y==r2?s:b.bottom,left:x==c1?s:b.left,right:x==c2?s:b.right}}};
   const put=(r1,c1,r2,c2,v,o={})=>{if(r1!=r2||c1!=c2)ws.mergeCells(r1,c1,r2,c2);const c=ws.getCell(r1,c1);c.value=o.link?{text:String(v),hyperlink:o.link}:v;c.font=fnt(o.link?{...o,c:'0D6EFD',u:true}:o);c.alignment={wrapText:true,vertical:o.v||'top',horizontal:o.h||'left'};if(o.fill)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+o.fill}};if(o.box)bd(r1,c1,r2,c2)};
-  const hgt=(y,pt)=>{ws.getRow(y).height=Math.max(ws.getRow(y).height||0,pt)};
+  const hgt=(y,pt)=>{ws.getRow(y).height=Math.min(400,Math.max(ws.getRow(y).height||0,pt||0))};
   const nl=(t,ch)=>String(t||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/ch)),0);
   let r=1;
   const introBlock=()=>{
@@ -1125,7 +1136,7 @@ async function exportXlsx(){
    });
    flush();
   });
-  save(await wb.xlsx.writeBuffer(),fname('xlsx'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  save(await cleanZip(await wb.xlsx.writeBuffer(),MIME_XLSX),fname('xlsx'),MIME_XLSX);
   toast('Đã xuất Excel');
  }catch(e){console.error(e);alert('Không tạo được file Excel: '+(e&&e.message||e))}
 }
