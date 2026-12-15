@@ -17,12 +17,12 @@
 .grid{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:992px){.grid{grid-template-columns:1fr 1fr}}
 .st{border:1.5px solid #9aa5ad;border-radius:6px;overflow:hidden;break-inside:avoid;background:#fff}
-.st .im{aspect-ratio:var(--ar);background:#e6e9ec}
+.st .im{border-top:1px solid #dde2e6;aspect-ratio:var(--ar);background:#e6e9ec}
 .st img{width:100%;height:100%;object-fit:cover;display:block}
 .st .tx{padding:6px 8px;font-size:var(--fd,13.6px);line-height:1.35}
-.st .tt{font-size:var(--fs,14px);font-weight:700;display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.st .tt{color:var(--fct,inherit);font-size:var(--fs,14px);font-weight:700;display:flex;gap:6px;align-items:center;margin-bottom:2px}
 .st .n{background:#0b5c6b;color:#fff;border-radius:4px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
-.st .ds a{color:#0b5c6b}.st .tt .lk{margin-left:auto;display:inline-flex;flex:none;line-height:0}.st .tt>span:not(.n){min-width:0}
+.st .ds{color:var(--fcd,inherit)}.st .ds a{color:#0b5c6b}.st .tt .lk{margin-left:auto;display:inline-flex;flex:none;line-height:0}.st .tt>span:not(.n){min-width:0}
 .t-w{border-color:#d98a00}.t-w .n{background:#d98a00}
 .t-d{border-color:#c62828}.t-d .n{background:#c62828}
 .t-s{border-color:#2e7d32}.t-s .n{background:#2e7d32}
@@ -42,7 +42,8 @@
 .sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid #9aa5ad;border-left:1px solid #9aa5ad}
 .sg b{font-size:.66rem;white-space:nowrap;overflow:hidden;text-align:center;border-right:1px solid #9aa5ad;border-bottom:1px solid #9aa5ad;padding:3px 1px;background:#eef3f5}
 .sg i{aspect-ratio:1/1;border-right:1px solid #9aa5ad;border-bottom:1px solid #9aa5ad;background:#fff}
-@media(max-width:991px){.sgw{width:55%}.sg b{font-size:.6rem}}
+@media(max-width:991px){.sgw{float:none;width:100%;margin:0 0 8px;padding:0;border-left:0}.toc{column-count:1!important}}
+.top .sgw+.ih{margin-top:0}
 .rev{grid-column:1/-1;align-self:start;border:1.5px solid #9aa5ad;border-radius:6px;padding:6px 8px;overflow:hidden;font-size:var(--fd,13.6px)}
 .rev .ih{font-weight:700;color:#0b5c6b;font-size:var(--fs,14px);margin-bottom:3px}
 .rev table{width:100%;border-collapse:collapse;font-size:.85em}.rev th,.rev td{border:1px solid #9aa5ad;padding:2px 5px;text-align:left;vertical-align:top}.rev th{background:#eef3f5}
@@ -63,7 +64,7 @@ body{background:#fff!important}
 .sheet:last-child{page-break-after:auto}
 .grid{grid-template-columns:1fr 1fr!important;grid-template-rows:repeat(var(--rows),1fr);flex:1;min-height:0}
 .st{overflow:hidden}
-.sgw{width:38%!important}.sg b{font-size:.66rem!important}.pgrid{grid-template-columns:repeat(var(--pc,5),1fr)!important;grid-template-rows:repeat(var(--pr,2),1fr)!important}.pc img{width:var(--ps,70%)!important}
+.sgw{float:right!important;width:38%!important;margin:0 0 6px 10px!important;padding:0 2px 0 8px!important;border-left:1px dashed rgba(0,0,0,.3)!important}.toc{column-count:var(--cc,2)!important}.sg b{font-size:.66rem!important}.pgrid{grid-template-columns:repeat(var(--pc,5),1fr)!important;grid-template-rows:repeat(var(--pr,2),1fr)!important}.pc img{width:var(--ps,70%)!important}
 }
 </style>
 <style>
@@ -88,7 +89,7 @@ details.gp[open]>summary{margin-bottom:6px}.mg>div{min-width:0}.mg .full,.mg .se
 .pgm .sheet{width:210mm;height:297mm;max-width:none;padding:8mm;display:flex;flex-direction:column;overflow:hidden;zoom:var(--z,1);margin:0 auto 12px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .pgm .grid{grid-template-columns:1fr 1fr!important;grid-template-rows:repeat(var(--rows),1fr);flex:1;min-height:0}
 .pgm .st{overflow:hidden}
-.pgm .sgw{width:38%}.pgm .sg b{font-size:.66rem}.pgm .pgrid{grid-template-columns:repeat(var(--pc,5),1fr);grid-template-rows:repeat(var(--pr,2),1fr)}.pgm .pc img{width:var(--ps,70%);flex:none}
+.pgm .sgw{float:right;width:38%;margin:0 0 6px 10px;padding:0 2px 0 8px;border-left:1px dashed rgba(0,0,0,.3)}.pgm .toc{column-count:var(--cc,2)!important}.pgm .sg b{font-size:.66rem}.pgm .pgrid{grid-template-columns:repeat(var(--pc,5),1fr);grid-template-rows:repeat(var(--pr,2),1fr)}.pgm .pc img{width:var(--ps,70%);flex:none}
 .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px}
 .grp{border:1px solid #dee2e6;border-radius:8px;padding:6px 8px;background:#f8f9fa}
 .grp>b{display:block;font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;color:#0b5c6b;margin-bottom:4px}
@@ -105,7 +106,7 @@ details.gp[open]>summary{margin-bottom:6px}.mg>div{min-width:0}.mg .full,.mg .se
 .pgm .st{display:flex;flex-direction:column}.pgm .st .im{flex:none}.pgm .st .tx{flex:1;min-height:0;overflow:hidden}
 .mob .grid{grid-template-columns:1fr!important}
 .mob .sheet{max-width:430px}
-.mob .sgw{width:55%}.mob .sg b{font-size:.6rem}
+.mob .sgw{float:none;width:100%;margin:0 0 8px;padding:0;border-left:0}.mob .toc{column-count:1!important}
 /* Desktop (chuột, màn hình rộng): trái = biên soạn, phải = trình bày xem trực tiếp. iPad/điện thoại giữ nguyên */
 @media screen and (min-width:1200px) and (hover:hover) and (pointer:fine){
  #main{overflow:hidden}
@@ -135,6 +136,8 @@ details.gp[open]>summary{margin-bottom:6px}.mg>div{min-width:0}.mg .full,.mg .se
    <li><button class="dropdown-item" id="mImp">📂 Nhập JSON / HTML / sao lưu</button></li>
    <li><button class="dropdown-item" id="xJson">🧾 Xuất JSON</button></li>
    <li><button class="dropdown-item" id="xHtml">🌐 Xuất HTML</button></li>
+   <li><button class="dropdown-item" id="mDocx">📝 Xuất Word (.docx)</button></li>
+   <li><button class="dropdown-item" id="mXlsx">📊 Xuất Excel (.xlsx)</button></li>
    <li><button class="dropdown-item" id="mPdf">📄 Xuất PDF</button></li>
    <li><hr class="dropdown-divider"></li>
    <li><button class="dropdown-item" id="mCheckBtn">✅ Kiểm tra tài liệu</button></li>
@@ -191,7 +194,9 @@ details.gp[open]>summary{margin-bottom:6px}.mg>div{min-width:0}.mg .full,.mg .se
       <div><label>Font chữ</label><select class="form-select form-select-sm" data-m="ff"><option value="'Segoe UI',Roboto,Arial,sans-serif">Mặc định</option><option value="Arial,Helvetica,sans-serif">Arial</option><option value="Tahoma,Verdana,sans-serif">Tahoma</option><option value="'Times New Roman',Times,serif">Times New Roman</option><option value="Georgia,serif">Georgia</option><option value="'Courier New',monospace">Courier New</option></select></div>
       <div><label>Cỡ chữ tiêu đề bước</label><input type="number" min="8" max="30" step="0.5" class="form-control form-control-sm" data-m="fs"></div>
       <div><label>Cỡ chữ mô tả bước</label><input type="number" min="7" max="26" step="0.5" class="form-control form-control-sm" data-m="fd"></div>
-      <div><label>Màu chữ</label><input type="color" class="form-control form-control-sm form-control-color w-100" data-m="fc"></div>
+      <div><label>Màu chữ chung</label><input type="color" class="form-control form-control-sm form-control-color w-100" data-m="fc"></div>
+      <div><label>Màu tiêu đề bước</label><input type="color" class="form-control form-control-sm form-control-color w-100" data-m="fcT"></div>
+      <div><label>Màu mô tả bước</label><input type="color" class="form-control form-control-sm form-control-color w-100" data-m="fcD"></div>
       <div><label>Tự co chữ tối thiểu</label><select class="form-select form-select-sm" data-m="fitMin"><option value="50">50% (mặc định)</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="100">Không co</option></select></div>
       <div><label>Số cột bảo hộ</label><select class="form-select form-select-sm" data-m="ppeCols"><option value="4">4 cột</option><option value="5">5 cột (mặc định)</option><option value="6">6 cột</option></select></div>
       <div><label>Bảo hộ trong mục lục</label><select class="form-select form-select-sm" data-m="ppeToc"><option value="1">Có</option><option value="0">Không</option></select></div>
@@ -285,15 +290,15 @@ const EARP='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000
 const SHOE='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#005387"/><path d="M24 66V42q0-3 3-3h12l7 11q12 3 25 7q7 2 7 8v1z" fill="#fff"/><rect x="22" y="69" width="58" height="6" rx="3" fill="#fff"/><path d="M28 46h10M28 52h10" stroke="#005387" stroke-width="2.5"/><path d="M64 58q-3 4-1 8" fill="none" stroke="#005387" stroke-width="2.5"/></svg>');
 const WM='https://upload.wikimedia.org/wikipedia/commons/';
 const PPE_REQ=['Giày bảo hộ','Mũ bảo hộ','Khẩu trang'];
-const PPE0=()=>{const a=[['Mũ bảo hộ','Safety helmet',WM+'0/0c/ISO_7010_M014.svg'],['Kính bảo hộ','Safety glasses',WM+'0/01/ISO_7010_M004.svg'],['Mặt nạ che mặt','Face shield',WM+'1/19/ISO_7010_M013.svg'],['Chụp tai chống ồn','Ear defenders',WM+'7/75/ISO_7010_M003.svg'],['Nút chống ồn (có dây)','Corded ear plugs',EARP],['Khẩu trang','Face mask',WM+'8/80/ISO_7010_M016.svg'],['Mặt nạ phòng độc / hô hấp','Respirator',WM+'d/d6/ISO_7010_M017.svg'],['Găng tay bảo hộ','Protective gloves',WM+'7/7c/ISO_7010_M009.svg'],['Giày bảo hộ','Safety shoes',SHOE],['Ủng bảo hộ','Safety boots',WM+'3/3c/ISO_7010_M008.svg'],['Áo phản quang','High-visibility vest',WM+'e/e6/ISO_7010_M015.svg'],['Áo chống hoá chất','Chemical-resistant suit',WM+'1/10/ISO_7010_M010.svg'],['Tạp dề bảo hộ','Protective apron',WM+'0/0d/ISO_7010_M026.svg'],['Dây đai an toàn','Safety harness',WM+'f/f5/ISO_7010_M018.svg'],['Mặt nạ hàn','Welding mask',WM+'4/46/ISO_7010_M019.svg'],['Ngắt nguồn & khóa treo (LOTO)','Isolate & lock out (LOTO)',WM+'9/97/ISO_7010_M021.svg'],['Đọc hướng dẫn trước khi làm','Read the instructions first',WM+'b/b1/ISO_7010_M002.svg']].map(([vi,en,img])=>({on:PPE_REQ.includes(vi),vi,en,img}));return [...PPE_REQ.map(n=>a.find(x=>x.vi==n)),...a.filter(x=>!PPE_REQ.includes(x.vi))]};
+const PPE0=()=>{const a=[['Mũ bảo hộ','Safety helmet',WM+'0/0c/ISO_7010_M014.svg'],['Kính bảo hộ','Safety glasses',WM+'0/01/ISO_7010_M004.svg'],['Mặt nạ che mặt','Face shield',WM+'1/19/ISO_7010_M013.svg'],['Chụp tai chống ồn','Ear defenders',WM+'7/75/ISO_7010_M003.svg'],['Nút chống ồn (có dây)','Corded ear plugs',EARP],['Khẩu trang','Face mask',WM+'8/80/ISO_7010_M016.svg'],['Mặt nạ phòng độc / hô hấp','Respirator',WM+'d/d6/ISO_7010_M017.svg'],['Găng tay bảo hộ','Protective gloves',WM+'7/7c/ISO_7010_M009.svg'],['Giày bảo hộ','Safety shoes',SHOE],['Ủng bảo hộ','Safety boots',WM+'3/3c/ISO_7010_M008.svg'],['Áo phản quang','High-visibility vest',WM+'e/e6/ISO_7010_M015.svg'],['Áo chống hoá chất','Chemical-resistant suit',WM+'1/10/ISO_7010_M010.svg'],['Tạp dề bảo hộ','Protective apron',WM+'0/0d/ISO_7010_M026.svg'],['Dây đai an toàn','Safety harness',WM+'f/f5/ISO_7010_M018.svg'],['Mặt nạ hàn','Welding mask',WM+'4/46/ISO_7010_M019.svg'],['Ngắt nguồn & khóa treo (LOTO)','Isolate & lock out (LOTO)',WM+'9/97/ISO_7010_M021.svg'],['Đọc hướng dẫn trước khi làm','Read the instructions first',WM+'b/b1/ISO_7010_M002.svg']].map(([vi,en,img])=>({on:PPE_REQ.includes(vi),vi,en,img,url:/^https?:/i.test(img)?img:''}));return [...PPE_REQ.map(n=>a.find(x=>x.vi==n)),...a.filter(x=>!PPE_REQ.includes(x.vi))]};
 const migratePpe=a=>{
- if(a.length&&a.every(x=>(x.img||'').startsWith(TW))){const on=new Set(a.filter(x=>x.on).map(x=>x.vi));a=PPE0().map(x=>({...x,on:on.has(x.vi)||(x.vi=='Áo chống hoá chất'&&on.has('Quần áo bảo hộ'))}))}
- const i=a.findIndex(x=>x.vi=='Giày bảo hộ'&&/M008\.svg$/.test(x.img||''));
- if(i>=0&&!a.some(x=>x.vi=='Ủng bảo hộ')){a=a.slice();const g=a[i];a.splice(i,1,{...g,en:g.en=='Safety footwear'?'Safety shoes':g.en,img:SHOE},{on:false,vi:'Ủng bảo hộ',en:'Safety boots',img:g.img})}
+ if(a.length&&a.every(x=>(x.url||x.img||'').startsWith(TW))){const on=new Set(a.filter(x=>x.on).map(x=>x.vi));a=PPE0().map(x=>({...x,on:on.has(x.vi)||(x.vi=='Áo chống hoá chất'&&on.has('Quần áo bảo hộ'))}))}
+ const i=a.findIndex(x=>x.vi=='Giày bảo hộ'&&/M008\.svg$/.test(x.url||x.img||''));
+ if(i>=0&&!a.some(x=>x.vi=='Ủng bảo hộ')){a=a.slice();const g=a[i];a.splice(i,1,{...g,en:g.en=='Safety footwear'?'Safety shoes':g.en,img:SHOE,url:''},{on:false,vi:'Ủng bảo hộ',en:'Safety boots',img:g.img,url:g.url})}
  return [...PPE_REQ.map(n=>a.find(x=>x.vi==n)).filter(Boolean),...a.filter(x=>!PPE_REQ.includes(x.vi))];
 };
 const FF0="'Segoe UI',Roboto,Arial,sans-serif";
-let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',introRows:'2',imgDpi:'220',imgQ:'80',scopeArea:'',scopeEquip:'',scopeWho:'Kỹ thuật viên bảo trì (cơ khí, điện) được phân công thực hiện',scopeWho_en:'Maintenance technicians (mechanical, electrical) assigned to perform the work',purpose:'Hướng dẫn này áp dụng trong nội bộ Phòng Bảo trì nhằm chuẩn hóa thao tác, đảm bảo tuân thủ quy trình và phòng ngừa sự cố do thực hiện sai.',purpose_en:'This guide is applied within the Maintenance Department to standardize operations, ensure compliance with procedures and prevent incidents due to incorrect implementation.',intro:'Giúp nhân viên nắm rõ trình tự các bước thực hiện công việc, nhận biết và phân biệt các thao tác đúng, sai nhằm đảm bảo tuân thủ quy trình, hạn chế sai sót và ngăn ngừa sự cố trong quá trình thực hiện.',intro_en:'Help employees clearly understand the sequence of steps to perform work, recognize and distinguish between correct and incorrect operations to ensure process compliance, limit errors and prevent incidents during the implementation process.',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
+let S={meta:{title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',introRows:'2',imgDpi:'220',imgQ:'80',fcT:'#1b1f23',fcD:'#1b1f23',scopeArea:'',scopeEquip:'',scopeWho:'Kỹ thuật viên bảo trì (cơ khí, điện) được phân công thực hiện',scopeWho_en:'Maintenance technicians (mechanical, electrical) assigned to perform the work',purpose:'Hướng dẫn này áp dụng trong nội bộ Phòng Bảo trì nhằm chuẩn hóa thao tác, đảm bảo tuân thủ quy trình và phòng ngừa sự cố do thực hiện sai.',purpose_en:'This guide is applied within the Maintenance Department to standardize operations, ensure compliance with procedures and prevent incidents due to incorrect implementation.',intro:'Giúp nhân viên nắm rõ trình tự các bước thực hiện công việc, nhận biết và phân biệt các thao tác đúng, sai nhằm đảm bảo tuân thủ quy trình, hạn chế sai sót và ngăn ngừa sự cố trong quá trình thực hiện.',intro_en:'Help employees clearly understand the sequence of steps to perform work, recognize and distinguish between correct and incorrect operations to ensure process compliance, limit errors and prevent incidents during the implementation process.',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},steps:[]};
 try{S.meta.author=localStorage.getItem('sopAuthor')||''}catch(e){}
 const IM={};
 const find=id=>S.steps.find(s=>s.id==id);
@@ -467,13 +472,13 @@ async function viewHTML(){
  const qd0=qrData(m.qr),fq=((m.qrPos||'head')=='foot'&&qd0)?`<img class="fqi" src="${qd0}" alt="QR">`:'',hq=((m.qrPos||'head')=='head'&&qd0)?`<img class="hq" src="${qd0}" alt="QR">`:'';
  const ppeHTML=()=>{
   const n=ppeI.length,cols=+m.ppeCols||5,rows=Math.max(2,Math.ceil(n/cols)),ps=per==4?100:(rows>2?52:70),lab=x=>lg=='en'?esc(x.en||x.vi):lg=='vi'?esc(x.vi):esc(x.vi)+(x.en?`<span class="en">${esc(x.en)}</span>`:'');
-  return `<div class="ppe"><div class="ih">${H('Bảo hộ lao động cần tuân thủ','Required PPE')}</div><div class="pgrid" style="--pc:${cols};--pr:${rows};--ps:${ps}%">${ppeI.map(x=>`<div class="pc"><img src="${esc(PPEC[x.img]||x.img)}" crossorigin="anonymous" alt=""><span>${lab(x)}</span></div>`).join('')}</div></div>`;
+  return `<div class="ppe"><div class="ih">${H('Bảo hộ lao động cần tuân thủ','Required PPE')}</div><div class="pgrid" style="--pc:${cols};--pr:${rows};--ps:${ps}%">${ppeI.map(x=>`<div class="pc"><img src="${esc(ppeSrc(x))}" alt=""><span>${lab(x)}</span></div>`).join('')}</div></div>`;
  };
  const revHTML=()=>`<div class="rev"><div class="ih">${H('Lịch sử sửa đổi','Revision history')}</div><table><thead><tr><th>Rev</th><th>${H('Ngày','Date')}</th><th>${H('Nội dung thay đổi','Description of change')}</th><th>${H('Người sửa','By')}</th></tr></thead><tbody>${revs.map(r=>`<tr><td>${esc(r.rev)}</td><td>${dmy(r.date)}</td><td>${esc(r.note)}</td><td>${esc(r.by)}</td></tr>`).join('')}</tbody></table></div>`;
  const introHTML=()=>{
   const tt=x=>{const v=esc(x.title),e=esc(x.title_en);return lg=='en'?(e||v||'…'):lg=='vi'?(v||'…'):((v||'…')+(e?` <span class="te">/ ${e}</span>`:''))};
   const qd=qrData(m.qr),qr=qd?`<div class="qr"><img src="${qd}" alt="QR"><span>${H('Quét để xem bản mới nhất','Scan for latest version')}</span></div>`:'',qp=m.qrPos||'head',qrS=qp=='sig'?qr:'',qrT=qp=='text'?qr:'';
-  const tocP=hasPpe&&m.ppeToc!=='0',toc=(S.steps.length||tocP)?`<div class="ih">${H('Mục lục','Contents')}</div><ol class="toc" data-cc="${S.steps.length>23?3:2}" style="column-count:${S.steps.length>23?3:2}">${tocP?`<li class="tp"><span>▸ ${H('Bảo hộ lao động','Required PPE')}</span><i></i><b>${ppePg+1}</b></li>`:''}${S.steps.map((x,i)=>`<li><span>${i+1}. ${tt(x)}</span><i></i><b>${stepPage[i]+1}</b></li>`).join('')}</ol>`:'';
+  const tocP=hasPpe&&m.ppeToc!=='0',toc=(S.steps.length||tocP)?`<div class="ih">${H('Mục lục','Contents')}</div><ol class="toc" data-cc="${S.steps.length>23?3:2}" style="--cc:${S.steps.length>23?3:2};column-count:${S.steps.length>23?3:2}">${tocP?`<li class="tp"><span>▸ ${H('Bảo hộ lao động','Required PPE')}</span><i></i><b>${ppePg+1}</b></li>`:''}${S.steps.map((x,i)=>`<li><span>${i+1}. ${tt(x)}</span><i></i><b>${stepPage[i]+1}</b></li>`).join('')}</ol>`:'';
   const sgw=`<div class="sgw"><div class="sg">${[m.sg1,m.sg2,m.sg3].map(t=>`<b>${esc(t)}</b>`).join('')}<i></i><i></i><i></i></div>${qrS}</div>`;
   const val=v=>v?esc(v):'<span class="blank"></span>';
   const sc=`<div class="ih">${H('Phạm vi áp dụng','Scope')}</div><div class="it sc"><div><b>${H('Khu vực','Area')}:</b> ${val(m.scopeArea)}</div><div><b>${H('Tên máy/Thiết bị','Machine/Equipment')}:</b> ${val(m.scopeEquip)}</div><div><b>${H('Đối tượng áp dụng','Applicable to')}:</b> ${m.scopeWho?two(m.scopeWho,m.scopeWho_en,esc):'<span class="blank"></span>'}</div></div>`;
@@ -483,8 +488,8 @@ async function viewHTML(){
  for(let p=0;p<N;p++){
   const cells=pages[p].map(it=>{if(it.t=='intro')return introHTML();if(it.t=='ppe')return ppeHTML();if(it.t=='rev')return revHTML();const i=it.i,s=S.steps[i];
    const lk=okUrl(s.link);
-   return `<article class="st t-${s.type}"><div class="im">${s.out?`<img src="${s.out}" alt="">`:''}</div><div class="tx"><div class="tt"><span class="n">${i+1}</span>${s.icon} <span>${two(s.title,s.title_en,esc)}</span>${lk?`<a class="lk" href="${esc(lk)}" target="_blank" rel="noopener" title="Mở link">${LKSVG}</a>`:''}</div><div class="ds">${two(s.desc,s.desc_en,fmt)}</div></div></article>`}).join('');
-  h+=`<section class="sheet" style="--rows:${per/2};--ff:${m.ff||FF0};--fs:${+m.fs||14}px;--fd:${+m.fd||13.6}px;--fc:${esc(m.fc||'#1b1f23')};--qs:${+m.qrSize||14}mm"><header class="hd"><div><h1>${two(m.title||'Hướng dẫn công việc',m.title_en,esc)}</h1></div><div class="r">${hq}${esc(m.code)}</div></header><div class="grid">${cells}</div><footer class="ft"><span>EF: ${dmy(m.date)}</span><span>Page ${p+1} of ${N}</span><span class="fq">${fq}${esc(m.form||'BM-XXX')}${m.rev?'-'+esc(m.rev):''}</span></footer></section>`;
+   return `<article class="st t-${s.type}"><div class="tx"><div class="tt"><span class="n">${i+1}</span>${s.icon} <span>${two(s.title,s.title_en,esc)}</span>${lk?`<a class="lk" href="${esc(lk)}" target="_blank" rel="noopener" title="Mở link">${LKSVG}</a>`:''}</div><div class="ds">${two(s.desc,s.desc_en,fmt)}</div></div><div class="im">${s.out?`<img src="${s.out}" alt="">`:''}</div></article>`}).join('');
+  h+=`<section class="sheet" style="--rows:${per/2};--ff:${m.ff||FF0};--fs:${+m.fs||14}px;--fd:${+m.fd||13.6}px;--fc:${esc(m.fc||'#1b1f23')};--fct:${esc(m.fcT||m.fc||'#1b1f23')};--fcd:${esc(m.fcD||m.fc||'#1b1f23')};--qs:${+m.qrSize||14}mm"><header class="hd"><div><h1>${two(m.title||'Hướng dẫn công việc',m.title_en,esc)}</h1></div><div class="r">${hq}${esc(m.code)}</div></header><div class="grid">${cells}</div><footer class="ft"><span>EF: ${dmy(m.date)}</span><span>Page ${p+1} of ${N}</span><span class="fq">${fq}${esc(m.form||'BM-XXX')}${m.rev?'-'+esc(m.rev):''}</span></footer></section>`;
  }
  return h;
 }
@@ -509,10 +514,11 @@ async function load(t){
   if(t.trim()[0]=='{')j=JSON.parse(t);
   else{const el=new DOMParser().parseFromString(t,'text/html').getElementById('sop-data');if(!el)throw 0;j=JSON.parse(el.textContent)}
  }catch(x){alert('File không hợp lệ hoặc HTML này không chứa dữ liệu gốc để sửa lại.');return false}
- S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',introRows:'2',imgDpi:'220',imgQ:'80',scopeArea:'',scopeEquip:'',scopeWho:'Kỹ thuật viên bảo trì (cơ khí, điện) được phân công thực hiện',scopeWho_en:'Maintenance technicians (mechanical, electrical) assigned to perform the work',purpose:'Hướng dẫn này áp dụng trong nội bộ Phòng Bảo trì nhằm chuẩn hóa thao tác, đảm bảo tuân thủ quy trình và phòng ngừa sự cố do thực hiện sai.',purpose_en:'This guide is applied within the Maintenance Department to standardize operations, ensure compliance with procedures and prevent incidents due to incorrect implementation.',intro:'Giúp nhân viên nắm rõ trình tự các bước thực hiện công việc, nhận biết và phân biệt các thao tác đúng, sai nhằm đảm bảo tuân thủ quy trình, hạn chế sai sót và ngăn ngừa sự cố trong quá trình thực hiện.',intro_en:'Help employees clearly understand the sequence of steps to perform work, recognize and distinguish between correct and incorrect operations to ensure process compliance, limit errors and prevent incidents during the implementation process.',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
+ S={docName:'',meta:Object.assign({title:'',title_en:'',code:'',rev:'A',author:'',date:today(),per:'6',lang:'both',ff:FF0,fs:'14',fd:'13.6',fc:'#1b1f23',introOn:'1',qrPos:'head',qrSize:'14',revs:[{rev:'A',date:today(),note:'Tạo mới tài liệu',by:''}],ppe:PPE0(),fitMin:'50',ppeCols:'5',ppeToc:'1',introRows:'2',imgDpi:'220',imgQ:'80',fcT:'#1b1f23',fcD:'#1b1f23',scopeArea:'',scopeEquip:'',scopeWho:'Kỹ thuật viên bảo trì (cơ khí, điện) được phân công thực hiện',scopeWho_en:'Maintenance technicians (mechanical, electrical) assigned to perform the work',purpose:'Hướng dẫn này áp dụng trong nội bộ Phòng Bảo trì nhằm chuẩn hóa thao tác, đảm bảo tuân thủ quy trình và phòng ngừa sự cố do thực hiện sai.',purpose_en:'This guide is applied within the Maintenance Department to standardize operations, ensure compliance with procedures and prevent incidents due to incorrect implementation.',intro:'Giúp nhân viên nắm rõ trình tự các bước thực hiện công việc, nhận biết và phân biệt các thao tác đúng, sai nhằm đảm bảo tuân thủ quy trình, hạn chế sai sót và ngăn ngừa sự cố trong quá trình thực hiện.',intro_en:'Help employees clearly understand the sequence of steps to perform work, recognize and distinguish between correct and incorrect operations to ensure process compliance, limit errors and prevent incidents during the implementation process.',sg1:'Prepared by',sg2:'Checked by',sg3:'Approved by'},j.meta),steps:(j.steps||[]).map(s=>Object.assign(newStep(),s,{id:uid(),ops:Object.assign(D0(),s.ops),man:s.man||{},out:''}))};
  Object.keys(IM).forEach(k=>delete IM[k]);
  S.meta.ppe=migratePpe(S.meta.ppe||[]);
- await Promise.all(S.steps.map(ensure));fillMeta();draw();bootstrap.Tab.getOrCreateInstance('#tEdit').show();return true;
+ if(j.meta&&j.meta.fc&&!j.meta.fcT){S.meta.fcT=S.meta.fcD=j.meta.fc}
+ await Promise.all(S.steps.map(ensure));fillMeta();draw();bootstrap.Tab.getOrCreateInstance('#tEdit').show();embedAllPpe();return true;
 }
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){const t=await f.text();t.slice(0,120).includes('sop-backup')?restoreBackup(t):load(t)}};
 $('#mImp').onclick=()=>$('#imp').click();
@@ -628,7 +634,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeo
   if(r&&r.data&&await load(r.data)){try{S.docName=JSON.parse(r.data).docName||''}catch(e){}lastD=r.data;curDraft=r.name;curStart=r.updated;toast('Đã khôi phục bản nháp gần nhất')}
  }catch(e){}
  curSn=snap();curKey=skey(curSn);updHist();
- ready=true;liveView();
+ ready=true;liveView();embedAllPpe();
 })();
 
 /* xuất PDF theo chế độ đang xem: trang A4 hoặc theo màn hình */
@@ -839,21 +845,67 @@ function rasterSvg(u){
   i.onerror=()=>res(u);i.src=u;
  });
 }
+function iconData(u){
+ return new Promise(res=>{
+  const i=new Image();
+  i.onload=()=>{try{const w=i.naturalWidth||256,h=i.naturalHeight||256,k=Math.min(1,256/Math.max(w,h)),W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k)),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(i,0,0,W,H);res(c.toDataURL('image/png'))}catch(e){res(null)}};
+  i.onerror=()=>res(null);i.src=u;
+ });
+}
+const ICK='sopIcon:';
+const icGet=u=>{try{return localStorage.getItem(ICK+u)}catch(e){return null}};
+const icPut=(u,d)=>{try{localStorage.setItem(ICK+u,d)}catch(e){}};
 async function ppeData(u){
  if(!u)return'';if(PPEC[u]!==undefined)return PPEC[u];
  let d=u;
- if(!/^data:/.test(u)){try{const b=await (await fetch(u,{mode:'cors'})).blob();d=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(b)})}catch(e){d=u}}
- if(/^data:image\/svg/.test(d))d=await rasterSvg(d);
- return PPEC[u]=d;
+ if(!/^data:/.test(u)){
+  const c=icGet(u);if(c)return PPEC[u]=c;
+  try{
+   const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;const b=await r.blob();if(!/^image\//.test(b.type||''))throw 0;
+   d=await new Promise(res=>{const x=new FileReader();x.onload=()=>res(x.result);x.readAsDataURL(b)});
+  }catch(e){return u}
+ }
+ const out=await iconData(d);
+ if(!out)return u;
+ if(!/^data:/.test(u))icPut(u,out);
+ return PPEC[u]=out;
+}
+/* ảnh thay thế khi chưa có ảnh (offline lần đầu): vòng tròn xanh + biểu tượng */
+const FBC={};
+function fbIcon(x){
+ const n=(x.vi||'').toLowerCase();
+ const map=[['ủng','🥾'],['giày','👞'],['mũ','⛑️'],['nút chống ồn','🔇'],['chụp tai','🎧'],['che mặt','🥽'],['kính','🥽'],['phòng độc','😷'],['khẩu trang','😷'],['găng','🧤'],['phản quang','🦺'],['hoá chất','🧥'],['hóa chất','🧥'],['tạp dề','🧥'],['đai','⛓️'],['hàn','🔥'],['khóa treo','🔒'],['loto','🔒'],['hướng dẫn','📖']];
+ const e=(map.find(([k])=>n.includes(k))||[0,'⚠️'])[1];
+ if(FBC[e])return FBC[e];
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#005387';g.beginPath();g.arc(128,128,122,0,7);g.fill();
+ g.font='120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,128,138);
+ return FBC[e]=c.toDataURL('image/png');
+}
+function ppeSrc(x){const d=PPEC[x.img]!==undefined?PPEC[x.img]:(x.img||'');return /^data:image\/(png|jpe?g|webp|gif)/i.test(d)?d:fbIcon(x)}
+async function embedAllPpe(){
+ let ch=false;
+ for(const x of (S.meta.ppe||[])){
+  if(/^data:/.test(x.img||'')||!/^https?:/i.test(x.img||''))continue;
+  x.url=x.url||x.img;const d=await ppeData(x.img);if(String(d).startsWith('data:image')){x.img=d;ch=true}
+ }
+ if(ch){drawPpe();markDirty()}
+}
+async function embedUrl(x){
+ const u=(x.url||'').trim();if(!u)return;
+ if(!/^https?:\/\//i.test(u)){toast('Link ảnh cần bắt đầu bằng http:// hoặc https://');return}
+ delete PPEC[u];const d=await ppeData(u);
+ if(String(d).startsWith('data:image')){x.img=d;ppeChips();markDirty();toast('Đã tải và nhúng ảnh vào tài liệu')}
+ else alert('Không tải được ảnh từ link này (trang web có thể chặn). Hãy thử link khác hoặc chọn ảnh từ máy.');
 }
 function ppeChips(){
  const a=S.meta.ppe=S.meta.ppe||PPE0();
  $('#ppeCnt').textContent=a.filter(x=>x.on).length+'/'+a.length;
- $('#ppeChips').innerHTML=a.map((x,i)=>`<label class="btn btn-sm ${x.on?'btn-primary':'btn-outline-secondary'} d-flex align-items-center gap-1 mb-0"><input type="checkbox" data-pc="${i}" ${x.on?'checked':''} hidden><img src="${esc(x.img)}" height="18" alt="">${esc(x.vi)||'(chưa đặt tên)'}</label>`).join('');
+ $('#ppeChips').innerHTML=a.map((x,i)=>`<label class="btn btn-sm ${x.on?'btn-primary':'btn-outline-secondary'} d-flex align-items-center gap-1 mb-0"><input type="checkbox" data-pc="${i}" ${x.on?'checked':''} hidden><img src="${esc(ppeSrc(x))}" height="18" alt="">${esc(x.vi)||'(chưa đặt tên)'}</label>`).join('');
 }
 function drawPpe(){
  ppeChips();
- $('#ppeList').innerHTML=S.meta.ppe.map((x,i)=>`<div class="rrow" data-i="${i}"><input class="form-control form-control-sm" data-pk="vi" placeholder="Tên (Việt)" value="${esc(x.vi)}"><input class="form-control form-control-sm" data-pk="en" placeholder="English (tự dịch)" value="${esc(x.en)}"><input class="form-control form-control-sm f" data-pk="img" placeholder="Link ảnh (https://…)" value="${esc(x.img)}"><button class="btn btn-sm btn-outline-danger" data-pd="1">🗑️ Xóa món</button></div>`).join('');
+ $('#ppeList').innerHTML=S.meta.ppe.map((x,i)=>`<div class="rrow" data-i="${i}"><input class="form-control form-control-sm" data-pk="vi" placeholder="Tên (Việt)" value="${esc(x.vi)}"><input class="form-control form-control-sm" data-pk="en" placeholder="English (tự dịch)" value="${esc(x.en)}"><input class="form-control form-control-sm f" data-pk="url" placeholder="Link ảnh (https://…) – tự tải về và nhúng vào tài liệu" value="${esc(x.url||'')}"><label class="btn btn-sm btn-outline-secondary mb-0">📁 Ảnh từ máy<input type="file" accept="image/*" hidden data-pf="1"></label><button class="btn btn-sm btn-outline-danger" data-pd="1">🗑️ Xóa món</button></div>`).join('');
 }
 $('#ppeChips').addEventListener('change',e=>{const i=e.target.dataset.pc;if(i==null)return;S.meta.ppe[+i].on=e.target.checked;ppeChips();markDirty()});
 $('#ppeList').addEventListener('input',e=>{
@@ -863,6 +915,7 @@ $('#ppeList').addEventListener('input',e=>{
 $('#ppeList').addEventListener('change',async e=>{
  const k=e.target.dataset.pk,row=e.target.closest('.rrow');if(!k||!row)return;
  const x=S.meta.ppe[+row.dataset.i];
+ if(k=='url'){await embedUrl(x);return}
  if(k=='vi'&&!x.manEn){const v=await tr(x.vi);if(v!==null){x.en=v;row.querySelector('[data-pk=en]').value=v}}
  ppeChips();markDirty();
 });
@@ -870,7 +923,7 @@ $('#ppeList').addEventListener('click',e=>{if(e.target.dataset.pd){S.meta.ppe.sp
 $('#ppeTog').onclick=e=>{const h=$('#ppeBody').classList.toggle('d-none');e.target.textContent=h?'▾':'▴'};
 $('#ppeEditTog').onclick=e=>{const h=$('#ppeMore').classList.toggle('d-none');e.target.textContent=h?'✎ Chỉnh sửa danh sách ▾':'✎ Chỉnh sửa danh sách ▴'};
 $('#ppeAdd').onclick=()=>{S.meta.ppe.push({on:true,vi:'',en:'',img:''});drawPpe();markDirty()};
-$('#ppeReset').onclick=()=>{if(confirm('Đặt lại danh sách BHLD về mẫu ban đầu? (mọi chỉnh sửa trong danh sách sẽ mất)')){S.meta.ppe=PPE0();drawPpe();markDirty()}};
+$('#ppeReset').onclick=()=>{if(confirm('Đặt lại danh sách BHLD về mẫu ban đầu? (mọi chỉnh sửa trong danh sách sẽ mất)')){S.meta.ppe=PPE0();drawPpe();markDirty();embedAllPpe()}};
 async function newDoc(){
  if((S.steps.length||S.meta.title)&&!confirm('Tạo hướng dẫn mới?\nBản hiện tại đã được lưu nháp tự động (xem trong "Tệp đã lưu"). Muốn giữ với tên riêng thì chọn "Lưu vào trình duyệt" trước.'))return;
  clearTimeout(dT);await autoSave();curDraft=null;
@@ -882,6 +935,203 @@ $('#mNew').onclick=newDoc;
 function updImgNote(){const d=+S.meta.imgDpi||220,w=Math.round(d*95/25.4),el=$('#imgNote');if(el)el.textContent=`${d} dpi → ảnh mỗi bước khoảng ${w}×${Math.round(w*2/3)} px`}
 $('[data-m=imgDpi]').addEventListener('input',updImgNote);
 ['imgDpi','imgQ'].forEach(k=>$(`[data-m=${k}]`).addEventListener('change',async()=>{await Promise.all(S.steps.map(ensure));draw()}));
+/* ===== xuất Word (.docx) / Excel (.xlsx) theo bố cục trang A4 ===== */
+function loadLib(urls,test){
+ return new Promise((res,rej)=>{
+  if(test())return res();let i=0;
+  const next=()=>{if(i>=urls.length)return rej(new Error('Không tải được thư viện (cần internet)'));const sc=document.createElement('script');sc.src=urls[i++];sc.onload=()=>test()?res():next();sc.onerror=next;document.head.appendChild(sc)};
+  next();
+ });
+}
+const u8=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+const plainMd=t=>String(t||'').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'$1 ($2)');
+async function expModel(){
+ await Promise.all(S.steps.map(s=>s.src&&!s.out?ensure(s):0));
+ const m=S.meta,ppeI=(m.ppe||[]).filter(x=>x.on);await Promise.all(ppeI.map(x=>ppeData(x.img)));
+ const lg=m.lang||'both',per=+m.per||6,R=per/2,intro=m.introOn!=='0',IR=Math.min(R,+m.introRows||2),cap=R*2;
+ const hasPpe=ppeI.length>0,revs=(m.revs||[]).filter(r=>r.rev||r.note||r.by),pages=[[]],stepPage=[];let slots=0;
+ const place=(it,need,al)=>{if(al&&slots%2)slots++;if(slots+need>cap){pages.push([]);slots=0}pages[pages.length-1].push(it);slots+=need};
+ if(intro)place({t:'intro'},IR*2,1);if(hasPpe)place({t:'ppe'},2,1);
+ S.steps.forEach((s,i)=>{place({t:'step',i},1,0);stepPage[i]=pages.length-1});
+ if(revs.length)place({t:'rev'},2,1);
+ const ppePg=Math.max(0,pages.findIndex(p=>p.some(x=>x.t=='ppe')));
+ const L=(vi,en)=>lg=='en'?[en||vi||'']:lg=='vi'?[vi||'']:[vi||'',en||''].filter(Boolean);
+ const H=(v,e)=>lg=='en'?e:lg=='vi'?v:v+' / '+e;
+ const dmy=d=>(d||'-').split('-').reverse().join('-');
+ const imgOf=x=>{const d=ppeSrc(x);return{d,t:/^data:image\/png/i.test(d)?'png':'jpg'}};
+ const toc=[];if(hasPpe&&m.ppeToc!=='0')toc.push({t:'▸ '+H('Bảo hộ lao động','Required PPE'),p:ppePg+1});
+ S.steps.forEach((x,i)=>{const a=L(x.title,x.title_en);toc.push({t:(i+1)+'. '+(lg=='both'?a.join(' / '):a[0]),p:stepPage[i]+1})});
+ const scope=[H('Khu vực','Area')+': '+(m.scopeArea||'……………'),H('Tên máy/Thiết bị','Machine/Equipment')+': '+(m.scopeEquip||'……………'),H('Đối tượng áp dụng','Applicable to')+': '+(m.scopeWho?L(m.scopeWho,m.scopeWho_en).join(' / '):'……………')];
+ return{m,lg,per,R,IR,intro,hasPpe,ppeI,revs,pages,stepPage,ppePg,N:pages.length,L,H,dmy,toc,scope,foot:(m.form||'BM-XXX')+(m.rev?'-'+m.rev:''),qr:qrData(m.qr),imgOf};
+}
+async function exportDocx(){
+ try{
+  toast('Đang tạo Word…');
+  await loadLib(['https://cdn.jsdelivr.net/npm/docx@9/dist/index.iife.js','https://unpkg.com/docx@9/dist/index.iife.js'],()=>window.docx);
+  const D=window.docx,M=await expModel(),m=M.m;
+  const FONT=(m.ff||'Arial').split(',')[0].replace(/['"]/g,'').trim(),FC=(m.fc||'#1b1f23').replace('#',''),FCT=(m.fcT||m.fc||'#1b1f23').replace('#',''),FCD=(m.fcD||m.fc||'#1b1f23').replace('#',''),TEAL='0B5C6B';
+  const fs=Math.round((+m.fs||14)*1.5),fd=Math.round((+m.fd||13.6)*1.5),sm=Math.round(fd*.85);
+  const CW=10772,rowH=Math.floor(15038/M.R)-140;
+  const tr=(t,o={})=>new D.TextRun({text:String(t==null?'':t),font:FONT,size:o.sz||fd,bold:o.b,italics:o.i,color:o.c||FC});
+  const para=(runs,o={})=>new D.Paragraph({children:Array.isArray(runs)?runs:[runs],spacing:{before:o.bf||0,after:o.af==null?30:o.af},alignment:o.al,tabStops:o.tabs,pageBreakBefore:o.pb,border:o.border});
+  const multi=(txt,o)=>String(txt||'').split('\n').map((l,i)=>new D.TextRun({text:l,break:i?1:0,font:FONT,size:o.sz||fd,italics:o.i,color:o.c||FC,bold:o.b}));
+  const lines=(a,sz,col)=>a.map((t,i)=>para(multi(plainMd(t),{sz,i:i>0,c:i>0?'666666':(col||FC)}),{af:i?50:10}));
+  const B=(c='9AA5AD',z=4)=>({style:D.BorderStyle.SINGLE,size:z,color:c}),NO={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'};
+  const box=b=>({top:b,bottom:b,left:b,right:b}),none=box(NO);
+  const cell=(ch,w,o={})=>new D.TableCell({children:ch.length?ch:[para(tr(''))],width:{size:w,type:D.WidthType.DXA},borders:o.b||box(B()),columnSpan:o.span,margins:{top:60,bottom:60,left:100,right:100},verticalAlign:o.va,shading:o.fill?{type:D.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined});
+  const tbl=(rows,ws)=>new D.Table({width:{size:ws.reduce((a,b)=>a+b,0),type:D.WidthType.DXA},columnWidths:ws,rows});
+  const row=(cs,h)=>new D.TableRow({children:cs,cantSplit:true,height:h?{value:h,rule:D.HeightRule.ATLEAST}:undefined});
+  const gap=()=>para(tr('',{sz:4}),{af:60});
+  const head=(t)=>para(tr(t,{b:true,c:TEAL,sz:fs}),{bf:80,af:30});
+  const img=(d,t,w,h,al)=>new D.Paragraph({alignment:al||D.AlignmentType.CENTER,spacing:{after:40},children:[new D.ImageRun({type:t,data:u8(d),transformation:{width:w,height:h}})]});
+  /* khối giới thiệu */
+  const introBlock=()=>{
+   const lw=6300,rw=4272,sw=Math.floor(rw/3),L=M.L;
+   const left=[];
+   if(m.purpose){left.push(head(M.H('Mục đích','Purpose')),...lines(L(m.purpose,m.purpose_en),fd))}
+   if(m.intro){left.push(head(M.H('Mô tả','Description')),...lines(L(m.intro,m.intro_en),fd))}
+   left.push(head(M.H('Phạm vi áp dụng','Scope')),...M.scope.map(t=>para(tr(t),{af:20})));
+   const sig=tbl([row([0,1,2].map(k=>cell([para(tr([m.sg1,m.sg2,m.sg3][k]||'',{b:true,sz:sm}),{al:D.AlignmentType.CENTER,af:0})],sw,{fill:'EEF3F5'}))),row([0,1,2].map(()=>cell([],sw)),sw)],[sw,sw,sw]);
+   const rcell=[sig,para(tr(''))];
+   if(M.qr&&(m.qrPos||'head')=='sig')rcell.push(img(M.qr,'png',70,70,D.AlignmentType.LEFT));
+   const top=tbl([row([cell(left,lw,{b:none}),cell(rcell,rw,{b:none})])],[lw,rw]);
+   const ch=[top,head(M.H('Mục lục','Contents'))];
+   const n=M.toc.length,half=n>8?Math.ceil(n/2):n,cw2=Math.floor((CW-200)/2),mk=a=>a.map(x=>para([tr(x.t,{sz:sm,b:x.t[0]=='▸',c:x.t[0]=='▸'?TEAL:FC}),new D.TextRun({children:[new D.Tab(),String(x.p)],font:FONT,size:sm,bold:true,color:FC})],{af:10,tabs:[{type:D.TabStopType.RIGHT,position:cw2-250,leader:D.LeaderType.DOT}]}));
+   if(n)ch.push(tbl([row([cell(mk(M.toc.slice(0,half)),cw2,{b:none}),cell(mk(M.toc.slice(half)),cw2,{b:none})])],[cw2,cw2]));
+   ch.push(para(tr('')));
+   return tbl([row([cell(ch,CW)],M.IR*rowH)],[CW]);
+  };
+  /* khối bảo hộ */
+  const ppeBlock=()=>{
+   const cols=+m.ppeCols||5,n=M.ppeI.length,rn=Math.max(2,Math.ceil(n/cols)),w=Math.floor((CW-200)/cols),ih=Math.floor((rowH-500)/rn);
+   const rows=[];
+   for(let r=0;r<rn;r++){const cs=[];for(let c=0;c<cols;c++){const x=M.ppeI[r*cols+c];let ch=[];
+    if(x){const im=M.imgOf(x),sz=Math.min(84,Math.max(40,Math.floor(ih/15)-24));if(im)ch.push(img(im.d,im.t,sz,sz));M.L(x.vi,x.en).forEach((t,k)=>ch.push(para(tr(t,{sz:sm-2,b:!k,i:!!k,c:k?'666666':FC}),{al:D.AlignmentType.CENTER,af:0})))}
+    cs.push(cell(ch,w,{b:x?box(B('DDE2E6')):none}))}rows.push(row(cs,ih))}
+   return tbl([row([cell([head(M.H('Bảo hộ lao động cần tuân thủ','Required PPE')),tbl(rows,Array(cols).fill(w)),para(tr(''))],CW)],rowH)],[CW]);
+  };
+  /* bảng sửa đổi */
+  const revBlock=()=>{
+   const ws=[800,1500,6372,1900],h=a=>cell([para(tr(a,{b:true,sz:sm}),{af:0})],0,{fill:'EEF3F5'});
+   const cc=(t,w)=>cell([para(tr(t,{sz:sm}),{af:0})],w);
+   const rows=[row([['Rev',M.H('Ngày','Date'),M.H('Nội dung thay đổi','Description of change'),M.H('Người sửa','By')].map((t,k)=>cell([para(tr(t,{b:true,sz:sm}),{af:0})],ws[k],{fill:'EEF3F5'}))][0]),...M.revs.map(r=>row([cc(r.rev,ws[0]),cc(M.dmy(r.date),ws[1]),cc(r.note,ws[2]),cc(r.by,ws[3])]))];
+   return tbl([row([cell([head(M.H('Lịch sử sửa đổi','Revision history')),tbl(rows,ws),para(tr(''))],CW)])],[CW]);
+  };
+  /* ô bước */
+  const half=Math.floor(CW/2);
+  const stepCell=i=>{
+   const s=S.steps[i],ch=[];
+   const tl=M.L(s.title,s.title_en),lk=okUrl(s.link);
+   const tre=[tr((i+1)+'  ',{b:true,c:TEAL,sz:fs}),tr(tl[0]||'',{b:true,sz:fs,c:FCT})];
+   if(lk)tre.push(new D.ExternalHyperlink({link:lk,children:[new D.TextRun({text:'   ↗ Link',font:FONT,size:sm,color:'0D6EFD',underline:{type:D.UnderlineType.SINGLE}})]}));
+   ch.push(para(tre,{af:10}));
+   if(tl[1])ch.push(para(tr(tl[1],{i:true,c:'666666',sz:sm+2}),{af:30}));
+   ch.push(...lines(M.L(s.desc,s.desc_en),fd,FCD));
+   if(s.out)ch.push(img(s.out,'jpg',330,220));
+   return cell(ch,half);
+  };
+  const body=[];
+  M.pages.forEach((items,p)=>{
+   if(p)body.push(para(tr('',{sz:2}),{pb:true,af:0}));
+   let pend=[],first=true;const add=t=>{if(!first)body.push(gap());body.push(t);first=false};
+   const flush=()=>{if(!pend.length)return;const rows=[];for(let k=0;k<pend.length;k+=2)rows.push(row([stepCell(pend[k]),pend[k+1]!=null?stepCell(pend[k+1]):cell([],half,{b:none})],rowH));add(tbl(rows,[half,half]));pend=[]};
+   items.forEach(it=>{if(it.t=='step'){pend.push(it.i);return}flush();add(it.t=='intro'?introBlock():it.t=='ppe'?ppeBlock():revBlock())});
+   flush();
+  });
+  if(!body.length)body.push(para(tr('')));
+  const tl=M.L(m.title||'Hướng dẫn công việc',m.title_en),qp=m.qrPos||'head',qimg=(M.qr&&qp=='head')?[new D.TextRun({children:[new D.Tab()]}),new D.ImageRun({type:'png',data:u8(M.qr),transformation:{width:50,height:50}})]:[];
+  const bl={bottom:{style:D.BorderStyle.SINGLE,size:12,color:TEAL,space:2}};
+  const hdr=[para([tr(tl[0],{b:true,c:TEAL,sz:fs+8}),new D.TextRun({children:[new D.Tab()]}),tr(m.code||'',{b:true,c:TEAL,sz:fs+2}),...qimg],{tabs:[{type:D.TabStopType.RIGHT,position:CW}],af:0,border:tl[1]?undefined:bl})];
+  if(tl[1])hdr.push(para(tr(tl[1],{i:true,c:'4A8A96',sz:fs+2}),{af:60,border:bl}));
+  const fimg=(M.qr&&qp=='foot')?[new D.ImageRun({type:'png',data:u8(M.qr),transformation:{width:34,height:34}}),tr(' ',{sz:16})]:[];
+  const ftr=[para([tr('EF: '+M.dmy(m.date),{sz:16,c:'444444'}),new D.TextRun({children:[new D.Tab(),'Page ',D.PageNumber.CURRENT,' of ',D.PageNumber.TOTAL_PAGES,new D.Tab()],font:FONT,size:16,color:'444444'}),...fimg,tr(M.foot,{sz:16,c:'444444'})],{tabs:[{type:D.TabStopType.CENTER,position:Math.floor(CW/2)},{type:D.TabStopType.RIGHT,position:CW}],af:0,border:{top:{style:D.BorderStyle.SINGLE,size:6,color:'9AA5AD',space:3}}})];
+  const doc=new D.Document({creator:m.author||'',title:m.title||'Hướng dẫn công việc',sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1100,bottom:900,left:567,right:567,header:400,footer:350}}},headers:{default:new D.Header({children:hdr})},footers:{default:new D.Footer({children:ftr})},children:body}]});
+  save(await D.Packer.toBlob(doc),fname('docx'),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  toast('Đã xuất Word');
+ }catch(e){console.error(e);alert('Không tạo được file Word: '+(e&&e.message||e))}
+}
+async function exportXlsx(){
+ try{
+  toast('Đang tạo Excel…');
+  await loadLib(['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js','https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js'],()=>window.ExcelJS);
+  const M=await expModel(),m=M.m,wb=new ExcelJS.Workbook(),TEAL='0B5C6B',FCT=(m.fcT||m.fc||'#1b1f23').replace('#',''),FCD=(m.fcD||m.fc||'#1b1f23').replace('#','');
+  const ws=wb.addWorksheet('Hướng dẫn',{views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.8,bottom:.8,header:.3,footer:.3}}});
+  ws.columns=Array.from({length:10},()=>({width:9.4}));
+  const e2=t=>String(t||'').replace(/&/g,'&&');
+  ws.headerFooter={oddHeader:`&L&"Arial,Bold"&12 ${e2(M.L(m.title||'Hướng dẫn công việc',m.title_en)[0])}&R&"Arial,Bold"&12 ${e2(m.code)}`,oddFooter:`&L&8 EF: ${M.dmy(m.date)}&C&8 Page &P of &N&R&8 ${e2(M.foot)}`};
+  const fnt=(o={})=>({name:'Arial',size:o.sz||10,bold:o.b,italic:o.i,color:{argb:'FF'+(o.c||'1B1F23')},underline:o.u});
+  const bd=(r1,c1,r2,c2)=>{const s={style:'thin',color:{argb:'FF9AA5AD'}};for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){const c=ws.getCell(y,x),b=c.border||{};c.border={top:y==r1?s:b.top,bottom:y==r2?s:b.bottom,left:x==c1?s:b.left,right:x==c2?s:b.right}}};
+  const put=(r1,c1,r2,c2,v,o={})=>{if(r1!=r2||c1!=c2)ws.mergeCells(r1,c1,r2,c2);const c=ws.getCell(r1,c1);c.value=o.link?{text:String(v),hyperlink:o.link}:v;c.font=fnt(o.link?{...o,c:'0D6EFD',u:true}:o);c.alignment={wrapText:true,vertical:o.v||'top',horizontal:o.h||'left'};if(o.fill)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+o.fill}};if(o.box)bd(r1,c1,r2,c2)};
+  const hgt=(y,pt)=>{ws.getRow(y).height=Math.max(ws.getRow(y).height||0,pt)};
+  const nl=(t,ch)=>String(t||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/ch)),0);
+  let r=1;
+  const introBlock=()=>{
+   const r0=r;let y=r;
+   const sec=(t,txt)=>{put(y,1,y,7,t,{b:true,c:TEAL,sz:11});y++;const x=txt.join('\n');put(y,1,y,7,x,{sz:9});hgt(y,nl(x,92)*12+6);y++};
+   if(m.purpose)sec(M.H('Mục đích','Purpose'),M.L(m.purpose,m.purpose_en));
+   if(m.intro)sec(M.H('Mô tả','Description'),M.L(m.intro,m.intro_en));
+   put(y,1,y,7,M.H('Phạm vi áp dụng','Scope'),{b:true,c:TEAL,sz:11});y++;
+   M.scope.forEach(t=>{put(y,1,y,7,t,{sz:9});hgt(y,15);y++});
+   const yEnd=y-1;
+   [m.sg1,m.sg2,m.sg3].forEach((t,k)=>{put(r0,8+k,r0,8+k,t||'',{b:true,sz:9,fill:'EEF3F5',h:'center',v:'middle',box:true});if(yEnd>r0)put(r0+1,8+k,yEnd,8+k,'',{box:true})});
+   hgt(r0,18);
+   put(y,1,y,10,M.H('Mục lục','Contents'),{b:true,c:TEAL,sz:11});y++;
+   const n=M.toc.length,half=n>8?Math.ceil(n/2):n;
+   for(let k=0;k<half;k++){const a=M.toc[k],b=M.toc[half+k];put(y,1,y,4,a.t,{sz:9,b:a.t[0]=='▸',c:a.t[0]=='▸'?TEAL:undefined});put(y,5,y,5,String(a.p),{sz:9,b:true,h:'right'});if(b){put(y,6,y,9,b.t,{sz:9});put(y,10,y,10,String(b.p),{sz:9,b:true,h:'right'})}hgt(y,nl(a.t,48)*12+3);y++}
+   bd(r0,1,y-1,10);r=y;
+  };
+  const ppeBlock=()=>{
+   const cols=+m.ppeCols||5,n=M.ppeI.length,rn=Math.max(2,Math.ceil(n/cols)),cw=Math.max(1,Math.floor(10/cols)),sz=Math.min(64,cw*71-10),r0=r;
+   put(r,1,r,10,M.H('Bảo hộ lao động cần tuân thủ','Required PPE'),{b:true,c:TEAL,sz:11});r++;
+   for(let k=0;k<rn;k++){
+    hgt(r,sz*.75+8);hgt(r+1,34);
+    for(let c=0;c<cols;c++){const x=M.ppeI[k*cols+c],c0=c*cw+1;put(r,c0,r,c0+cw-1,'',{});put(r+1,c0,r+1,c0+cw-1,x?M.L(x.vi,x.en).join('\n'):'',{sz:8,h:'center',v:'top'});
+     if(x){const im=M.imgOf(x);if(im){const id=wb.addImage({base64:im.d,extension:im.t=='png'?'png':'jpeg'});ws.addImage(id,{tl:{col:c0-1+(cw*71-sz)/2/71,row:r-1+.05},ext:{width:sz,height:sz}})}}
+     bd(r,c0,r+1,c0+cw-1)}
+    r+=2}
+   bd(r0,1,r-1,10);
+  };
+  const stepRow=(a,b)=>{
+   [[a,1],[b,6]].forEach(([i,c0])=>{
+    if(i==null)return;const s=S.steps[i],tl=M.L(s.title,s.title_en),dl=M.L(plainMd(s.desc),plainMd(s.desc_en)).join('\n'),lk=okUrl(s.link);
+    put(r,c0,r,c0+4,(i+1)+'. '+tl.join('\n'),{b:true,sz:11,box:true,link:lk||undefined,c:FCT});
+    put(r+1,c0,r+1,c0+4,dl,{sz:9,box:true,c:FCD});
+    put(r+2,c0,r+2,c0+4,'',{box:true});
+    if(s.out){const id=wb.addImage({base64:s.out,extension:'jpeg'});ws.addImage(id,{tl:{col:c0-1+.04,row:r+1+.03},ext:{width:326,height:217}})}
+    hgt(r,nl(tl.join('\n'),38)*15+4);hgt(r+1,Math.max(30,nl(dl,60)*12+6));hgt(r+2,168);
+   });
+   r+=3;
+  };
+  const revBlock=()=>{
+   put(r,1,r,10,M.H('Lịch sử sửa đổi','Revision history'),{b:true,c:TEAL,sz:11});r++;
+   const hd=[[1,1,'Rev'],[2,3,M.H('Ngày','Date')],[4,8,M.H('Nội dung thay đổi','Description of change')],[9,10,M.H('Người sửa','By')]];
+   hd.forEach(([a,b,t])=>put(r,a,r,b,t,{b:true,sz:9,fill:'EEF3F5',box:true}));r++;
+   M.revs.forEach(x=>{put(r,1,r,1,x.rev||'',{sz:9,box:true});put(r,2,r,3,M.dmy(x.date),{sz:9,box:true});put(r,4,r,8,x.note||'',{sz:9,box:true});put(r,9,r,10,x.by||'',{sz:9,box:true});hgt(r,nl(x.note,60)*12+4);r++});
+  };
+  M.pages.forEach((items,p)=>{
+   if(p&&r>1)ws.getRow(r-1).addPageBreak();
+   let pend=[];
+   const flush=()=>{for(let k=0;k<pend.length;k+=2){stepRow(pend[k],pend[k+1]);hgt(r,5);r++}pend=[]};
+   items.forEach(it=>{
+    if(it.t=='step'){pend.push(it.i);return}
+    flush();
+    if(it.t=='intro')introBlock();else if(it.t=='ppe')ppeBlock();else revBlock();
+    hgt(r,6);r++;
+   });
+   flush();
+  });
+  save(await wb.xlsx.writeBuffer(),fname('xlsx'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  toast('Đã xuất Excel');
+ }catch(e){console.error(e);alert('Không tạo được file Excel: '+(e&&e.message||e))}
+}
+$('#mDocx').onclick=()=>guard(exportDocx);
+$('#mXlsx').onclick=()=>guard(exportXlsx);
+$('#ppeList').addEventListener('change',async e=>{
+ if(!e.target.dataset.pf)return;
+ const row=e.target.closest('.rrow'),f=e.target.files[0];if(!f)return;
+ const x=S.meta.ppe[+row.dataset.i];x.img=await iconData(await readURL(f));x.url='';drawPpe();markDirty();toast('Đã nhúng ảnh từ máy');
+});
+addEventListener('online',()=>embedAllPpe());
 fillMeta();draw();
 </script>
 </body>
