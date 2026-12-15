@@ -949,6 +949,8 @@ function loadLib(urls,test){
  });
 }
 const u8=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+const xmlClean=t=>String(t==null?'':t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'');
+const safeUrl=u=>{try{const x=new URL(String(u||'').trim());return /^(https?:|mailto:)$/.test(x.protocol)?x.href:''}catch(e){return ''}};
 const plainMd=t=>String(t||'').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'$1 ($2)');
 async function expModel(){
  await Promise.all(S.steps.map(s=>s.src&&!s.out?ensure(s):0));
@@ -988,9 +990,9 @@ async function exportDocx(){
   const FONT=(m.ff||'Arial').split(',')[0].replace(/['"]/g,'').trim(),FC=(m.fc||'#1b1f23').replace('#',''),FCT=(m.fcT||m.fc||'#1b1f23').replace('#',''),FCD=(m.fcD||m.fc||'#1b1f23').replace('#',''),TEAL='0B5C6B';
   const fs=Math.round((+m.fs||14)*1.5),fd=Math.round((+m.fd||13.6)*1.5),sm=Math.round(fd*.85);
   const CW=10772,rowH=Math.floor(14488/M.R)-300,IW=M.R>=3?290:330,IH=Math.round(IW*2/3);
-  const tr=(t,o={})=>new D.TextRun({text:String(t==null?'':t),font:FONT,size:o.sz||fd,bold:o.b,italics:o.i,color:o.c||FC});
+  const tr=(t,o={})=>new D.TextRun({text:xmlClean(t),font:FONT,size:o.sz||fd,bold:o.b,italics:o.i,color:o.c||FC});
   const para=(runs,o={})=>new D.Paragraph({children:Array.isArray(runs)?runs:[runs],spacing:{before:o.bf||0,after:o.af==null?30:o.af},alignment:o.al,tabStops:o.tabs,pageBreakBefore:o.pb,border:o.border});
-  const multi=(txt,o)=>String(txt||'').split('\n').map((l,i)=>new D.TextRun({text:l,break:i?1:0,font:FONT,size:o.sz||fd,italics:o.i,color:o.c||FC,bold:o.b}));
+  const multi=(txt,o)=>String(txt||'').split('\n').map((l,i)=>new D.TextRun({text:xmlClean(l),break:i?1:0,font:FONT,size:o.sz||fd,italics:o.i,color:o.c||FC,bold:o.b}));
   const lines=(a,sz,col)=>a.map((t,i)=>para(multi(plainMd(t),{sz,i:i>0,c:i>0?'666666':(col||FC)}),{af:i?50:10}));
   const B=(c='9AA5AD',z=4)=>({style:D.BorderStyle.SINGLE,size:z,color:c}),NO={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'};
   const box=b=>({top:b,bottom:b,left:b,right:b}),none=box(NO);
@@ -1037,7 +1039,7 @@ async function exportDocx(){
   const half=Math.floor(CW/2);
   const stepCell=i=>{
    const s=S.steps[i],ch=[];
-   const tl=M.L(s.title,s.title_en),lk=okUrl(s.link);
+   const tl=M.L(s.title,s.title_en),lk=safeUrl(s.link);
    const tre=[tr((i+1)+'  ',{b:true,c:TEAL,sz:fs}),tr(tl[0]||'',{b:true,sz:fs,c:FCT})];
    if(lk)tre.push(new D.ExternalHyperlink({link:lk,children:[new D.TextRun({text:'   ↗ Link',font:FONT,size:sm,color:'0D6EFD',underline:{type:D.UnderlineType.SINGLE}})]}));
    ch.push(para(tre,{af:10}));
@@ -1069,16 +1071,21 @@ async function exportDocx(){
 async function exportXlsx(){
  try{
   toast('Đang tạo Excel…');
-  await loadLib(['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js','https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js'],()=>window.ExcelJS);
-  const M=await expModel(),m=M.m,wb=new ExcelJS.Workbook(),TEAL='0B5C6B',FCT=(m.fcT||m.fc||'#1b1f23').replace('#',''),FCD=(m.fcD||m.fc||'#1b1f23').replace('#','');
-  const ws=wb.addWorksheet('Hướng dẫn',{views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'portrait',scale:90,margins:{left:.4,right:.4,top:.8,bottom:.8,header:.3,footer:.3}}});
-  ws.columns=Array.from({length:10},()=>({width:9.4}));
-  const e2=t=>String(t||'').slice(0,80).replace(/&/g,'&&');
-  ws.headerFooter={oddHeader:`&L&"Arial,Bold"&12 ${e2(M.L(m.title||'Hướng dẫn công việc',m.title_en)[0])}&R&"Arial,Bold"&12 ${e2(m.code)}`,oddFooter:`&L&8 EF: ${M.dmy(m.date)}&C&8 Page &P of &N&R&8 ${e2(M.foot)}`};
-  const fnt=(o={})=>({name:'Arial',size:o.sz||10,bold:o.b,italic:o.i,color:{argb:'FF'+(o.c||'1B1F23')},underline:o.u});
-  const bd=(r1,c1,r2,c2)=>{const s={style:'thin',color:{argb:'FF9AA5AD'}};for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){const c=ws.getCell(y,x),b=c.border||{};c.border={top:y==r1?s:b.top,bottom:y==r2?s:b.bottom,left:x==c1?s:b.left,right:x==c2?s:b.right}}};
-  const put=(r1,c1,r2,c2,v,o={})=>{if(r1!=r2||c1!=c2)ws.mergeCells(r1,c1,r2,c2);const c=ws.getCell(r1,c1);c.value=o.link?{text:String(v),hyperlink:o.link}:v;c.font=fnt(o.link?{...o,c:'0D6EFD',u:true}:o);c.alignment={wrapText:true,vertical:o.v||'top',horizontal:o.h||'left'};if(o.fill)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+o.fill}};if(o.box)bd(r1,c1,r2,c2)};
-  const hgt=(y,pt)=>{ws.getRow(y).height=Math.min(400,Math.max(ws.getRow(y).height||0,pt||0))};
+  await loadLib(['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'],()=>window.JSZip);
+  const M=await expModel(),m=M.m,TEAL='0B5C6B',FCT=(m.fcT||m.fc||'#1b1f23').replace('#','').toUpperCase(),FCD=(m.fcD||m.fc||'#1b1f23').replace('#','').toUpperCase(),CWPX=71;
+  const cells={},merges=[],boxes=[],rowH={},links=[],imgs=[],breaks=[];
+  const cell=(y,x)=>{cells[y]=cells[y]||{};return cells[y][x]=cells[y][x]||{v:'',st:{}}};
+  const put=(r1,c1,r2,c2,v,o={})=>{
+   if(r1!=r2||c1!=c2)merges.push([r1,c1,r2,c2]);
+   const c=cell(r1,c1);c.v=xmlClean(v);
+   c.st={sz:o.sz||10,b:!!o.b,i:!!o.i,u:!!o.link,c:o.link?'0D6EFD':(o.c||'1B1F23'),fill:o.fill||'',h:o.h||'left',v:o.v||'top'};
+   for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++)if(y!=r1||x!=c1)cell(y,x).st={...c.st};
+   if(o.link)links.push([r1,c1,o.link]);
+   if(o.box)boxes.push([r1,c1,r2,c2]);
+  };
+  const bd=(r1,c1,r2,c2)=>boxes.push([r1,c1,r2,c2]);
+  const hgt=(y,pt)=>{rowH[y]=Math.min(400,Math.max(rowH[y]||0,pt||0))};
+  const addImg=(d,col,cox,row,rox,w,h)=>{if(/^data:image\/(png|jpe?g)/i.test(d||''))imgs.push({d,col,cox,row,rox,w:Math.round(w),h:Math.round(h)})};
   const nl=(t,ch)=>String(t||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/ch)),0);
   let r=1;
   const introBlock=()=>{
@@ -1087,45 +1094,44 @@ async function exportXlsx(){
    if(m.purpose)sec(M.H('Mục đích','Purpose'),M.L(m.purpose,m.purpose_en));
    if(m.intro)sec(M.H('Mô tả','Description'),M.L(m.intro,m.intro_en));
    put(y,1,y,7,M.H('Phạm vi áp dụng','Scope'),{b:true,c:TEAL,sz:11});y++;
-   M.scope.forEach(t=>{put(y,1,y,7,t,{sz:9});hgt(y,15);y++});
+   M.scope.forEach(t=>{put(y,1,y,7,t,{sz:9});hgt(y,nl(t,88)*12+4);y++});
    const yEnd=y-1;
-   [m.sg1,m.sg2,m.sg3].forEach((t,k)=>{put(r0,8+k,r0,8+k,t||'',{b:true,sz:9,fill:'EEF3F5',h:'center',v:'middle',box:true});if(yEnd>r0)put(r0+1,8+k,yEnd,8+k,'',{box:true})});
-   hgt(r0,18);
+   [m.sg1,m.sg2,m.sg3].forEach((t,k)=>{put(r0,8+k,r0,8+k,t||'',{b:true,sz:9,fill:'EEF3F5',h:'center',v:'center',box:true});if(yEnd>r0)put(r0+1,8+k,yEnd,8+k,'',{box:true})});
+   hgt(r0,26);
    put(y,1,y,10,M.H('Mục lục','Contents'),{b:true,c:TEAL,sz:11});y++;
    const n=M.toc.length,half=n>8?Math.ceil(n/2):n;
-   for(let k=0;k<half;k++){const a=M.toc[k],b=M.toc[half+k];put(y,1,y,4,a.t,{sz:9,b:a.t[0]=='▸',c:a.t[0]=='▸'?TEAL:undefined});put(y,5,y,5,String(a.p),{sz:9,b:true,h:'right'});if(b){put(y,6,y,9,b.t,{sz:9});put(y,10,y,10,String(b.p),{sz:9,b:true,h:'right'})}hgt(y,nl(a.t,48)*12+3);y++}
+   for(let k=0;k<half;k++){const a=M.toc[k],b=M.toc[half+k];put(y,1,y,4,a.t,{sz:9,b:a.t[0]=='▸',c:a.t[0]=='▸'?TEAL:''});put(y,5,y,5,String(a.p),{sz:9,b:true,h:'right'});if(b){put(y,6,y,9,b.t,{sz:9});put(y,10,y,10,String(b.p),{sz:9,b:true,h:'right'})}hgt(y,nl(a.t,48)*12+3);y++}
    bd(r0,1,y-1,10);r=y;
   };
   const ppeBlock=()=>{
-   const cols=+m.ppeCols||5,n=M.ppeI.length,rn=Math.max(2,Math.ceil(n/cols)),cw=Math.max(1,Math.floor(10/cols)),sz=Math.min(64,cw*71-10),r0=r;
+   const cols=+m.ppeCols||5,n=M.ppeI.length,rn=Math.max(2,Math.ceil(n/cols)),cw=Math.max(1,Math.floor(10/cols)),sz=Math.min(64,cw*CWPX-10),r0=r;
    put(r,1,r,10,M.H('Bảo hộ lao động cần tuân thủ','Required PPE'),{b:true,c:TEAL,sz:11});r++;
    for(let k=0;k<rn;k++){
     hgt(r,sz*.75+8);hgt(r+1,34);
     for(let c=0;c<cols;c++){const x=M.ppeI[k*cols+c],c0=c*cw+1;put(r,c0,r,c0+cw-1,'',{});put(r+1,c0,r+1,c0+cw-1,x?M.L(x.vi,x.en).join('\n'):'',{sz:8,h:'center',v:'top'});
-     if(x){const im=M.imgOf(x);if(im){const id=wb.addImage({base64:im.d,extension:im.t=='png'?'png':'jpeg'});ws.addImage(id,{tl:{col:c0-1+(cw*71-sz)/2/71,row:r-1+.05},ext:{width:sz,height:sz}})}}
+     if(x){const im=M.imgOf(x);if(im)addImg(im.d,c0-1,(cw*CWPX-sz)/2,r-1,3,sz,sz)}
      bd(r,c0,r+1,c0+cw-1)}
     r+=2}
    bd(r0,1,r-1,10);
   };
   const stepRow=(a,b)=>{
    [[a,1],[b,6]].forEach(([i,c0])=>{
-    if(i==null)return;const s=S.steps[i],tl=M.L(s.title,s.title_en),dl=M.L(plainMd(s.desc),plainMd(s.desc_en)).join('\n'),lk=okUrl(s.link);
+    if(i==null)return;const s=S.steps[i],tl=M.L(s.title,s.title_en),dl=M.L(plainMd(s.desc),plainMd(s.desc_en)).join('\n'),lk=safeUrl(s.link);
     put(r,c0,r,c0+4,(i+1)+'. '+tl.join('\n'),{b:true,sz:11,box:true,link:lk||undefined,c:FCT});
     put(r+1,c0,r+1,c0+4,dl,{sz:9,box:true,c:FCD});
     put(r+2,c0,r+2,c0+4,'',{box:true});
-    if(s.out){const id=wb.addImage({base64:s.out,extension:'jpeg'});ws.addImage(id,{tl:{col:c0-1+.38,row:r+1+.03},ext:{width:300,height:200}})}
+    addImg(s.out,c0-1,(5*CWPX-300)/2,r+1,2,300,200);
     hgt(r,nl(tl.join('\n'),38)*15+4);hgt(r+1,Math.max(28,nl(dl,62)*11.5+6));hgt(r+2,154);
    });
    r+=3;
   };
   const revBlock=()=>{
    put(r,1,r,10,M.H('Lịch sử sửa đổi','Revision history'),{b:true,c:TEAL,sz:11});r++;
-   const hd=[[1,1,'Rev'],[2,3,M.H('Ngày','Date')],[4,8,M.H('Nội dung thay đổi','Description of change')],[9,10,M.H('Người sửa','By')]];
-   hd.forEach(([a,b,t])=>put(r,a,r,b,t,{b:true,sz:9,fill:'EEF3F5',box:true}));r++;
+   [[1,1,'Rev'],[2,3,M.H('Ngày','Date')],[4,8,M.H('Nội dung thay đổi','Description of change')],[9,10,M.H('Người sửa','By')]].forEach(([a,b,t])=>put(r,a,r,b,t,{b:true,sz:9,fill:'EEF3F5',box:true}));r++;
    M.revs.forEach(x=>{put(r,1,r,1,x.rev||'',{sz:9,box:true});put(r,2,r,3,M.dmy(x.date),{sz:9,box:true});put(r,4,r,8,x.note||'',{sz:9,box:true});put(r,9,r,10,x.by||'',{sz:9,box:true});hgt(r,nl(x.note,60)*12+4);r++});
   };
   M.pages.forEach((items,p)=>{
-   if(p&&r>1)ws.getRow(r-1).addPageBreak();
+   if(p&&r>1)breaks.push(r-1);
    let pend=[];
    const flush=()=>{for(let k=0;k<pend.length;k+=2){stepRow(pend[k],pend[k+1]);hgt(r,5);r++}pend=[]};
    items.forEach(it=>{
@@ -1136,7 +1142,56 @@ async function exportXlsx(){
    });
    flush();
   });
-  save(await cleanZip(await wb.xlsx.writeBuffer(),MIME_XLSX),fname('xlsx'),MIME_XLSX);
+  /* ---- đóng gói xlsx ---- */
+  const X=t=>xmlClean(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const colL=c=>String.fromCharCode(64+c);
+  const flag={};
+  boxes.forEach(([r1,c1,r2,c2])=>{for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){cell(y,x);const k=y+','+x,f=flag[k]=flag[k]||{};if(y==r1)f.t=1;if(y==r2)f.b=1;if(x==c1)f.l=1;if(x==c2)f.r=1}});
+  const fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],borders=[],xfs=[];
+  const reg=(a,k)=>{let i=a.indexOf(k);if(i<0)i=a.push(k)-1;return i};
+  const fontX=st=>`<font>${st.b?'<b/>':''}${st.i?'<i/>':''}${st.u?'<u/>':''}<sz val="${st.sz}"/><color rgb="FF${st.c}"/><name val="Arial"/><family val="2"/></font>`;
+  const side=(n,on)=>on?`<${n} style="thin"><color rgb="FF9AA5AD"/></${n}>`:`<${n}/>`;
+  const borderX=f=>`<border>${side('left',f.l)}${side('right',f.r)}${side('top',f.t)}${side('bottom',f.b)}<diagonal/></border>`;
+  const DEF={sz:10,b:false,i:false,u:false,c:'1B1F23',fill:'',h:'left',v:'top'};
+  reg(fonts,fontX(DEF));reg(borders,borderX({}));xfs.push('<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>');
+  const xfOf=(st,f)=>{
+   const s2={...DEF,...st},fi=reg(fonts,fontX(s2)),fl=s2.fill?reg(fills,`<fill><patternFill patternType="solid"><fgColor rgb="FF${s2.fill}"/><bgColor indexed="64"/></patternFill></fill>`):0,bo=reg(borders,borderX(f||{}));
+   return reg(xfs,`<xf numFmtId="0" fontId="${fi}" fillId="${fl}" borderId="${bo}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${s2.h}" vertical="${s2.v}" wrapText="1"/></xf>`);
+  };
+  const maxR=Math.max(r,...Object.keys(rowH).map(Number),...Object.keys(cells).map(Number));
+  let rows='';
+  for(let y=1;y<=maxR;y++){
+   const cs=cells[y]||{},xs=Object.keys(cs).map(Number).sort((a,b)=>a-b);
+   if(!xs.length&&!rowH[y])continue;
+   rows+=`<row r="${y}"${rowH[y]?` ht="${rowH[y]}" customHeight="1"`:''}>`+xs.map(x=>{const c=cs[x],s=xfOf(c.st,flag[y+','+x]);return c.v?`<c r="${colL(x)}${y}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`:`<c r="${colL(x)}${y}" s="${s}"/>`}).join('')+'</row>';
+  }
+  const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const hf=`&L&"Arial,Bold"&12 ${String(M.L(m.title||'Hướng dẫn công việc',m.title_en)[0]).slice(0,80).replace(/&/g,'&&')}&R&"Arial,Bold"&12 ${String(m.code||'').slice(0,60).replace(/&/g,'&&')}`;
+  const ff=`&L&8 EF: ${M.dmy(m.date)}&C&8 Page &P of &N&R&8 ${String(M.foot).slice(0,60).replace(/&/g,'&&')}`;
+  const sheetRels=[];let rid=0;const drawRid=imgs.length?'rId'+(++rid):'';
+  if(imgs.length)sheetRels.push(`<Relationship Id="${drawRid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>`);
+  const hl=links.map(([y,x,u])=>{const id='rId'+(++rid);sheetRels.push(`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${X(u)}" TargetMode="External"/>`);return `<hyperlink ref="${colL(x)}${y}" r:id="${id}"/>`}).join('');
+  const sheet=`${HD}<worksheet ${NS}><dimension ref="A1:J${maxR}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="10" width="9.43" customWidth="1"/></cols><sheetData>${rows}</sheetData>`
+   +(merges.length?`<mergeCells count="${merges.length}">${merges.map(([a,b,c,d])=>`<mergeCell ref="${colL(b)}${a}:${colL(d)}${c}"/>`).join('')}</mergeCells>`:'')
+   +(hl?`<hyperlinks>${hl}</hyperlinks>`:'')
+   +`<pageMargins left="0.4" right="0.4" top="0.8" bottom="0.8" header="0.3" footer="0.3"/><pageSetup paperSize="9" scale="90" orientation="portrait"/><headerFooter><oddHeader>${X(hf)}</oddHeader><oddFooter>${X(ff)}</oddFooter></headerFooter>`
+   +(breaks.length?`<rowBreaks count="${breaks.length}" manualBreakCount="${breaks.length}">${breaks.map(b=>`<brk id="${b}" max="16383" man="1"/>`).join('')}</rowBreaks>`:'')
+   +(imgs.length?`<drawing r:id="${drawRid}"/>`:'')+'</worksheet>';
+  const styles=`${HD}<styleSheet ${NS}><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const media=[],mediaOf={};
+  imgs.forEach(im=>{if(!(im.d in mediaOf)){const ext=/^data:image\/png/i.test(im.d)?'png':'jpeg';mediaOf[im.d]={n:media.length+1,ext};media.push(im.d)}});
+  const drawing=`${HD}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${imgs.map((im,i)=>`<xdr:oneCellAnchor><xdr:from><xdr:col>${im.col}</xdr:col><xdr:colOff>${Math.round(im.cox*9525)}</xdr:colOff><xdr:row>${im.row}</xdr:row><xdr:rowOff>${Math.round(im.rox*9525)}</xdr:rowOff></xdr:from><xdr:ext cx="${im.w*9525}" cy="${im.h*9525}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i+2}" name="Image ${i+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i+1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${im.w*9525}" cy="${im.h*9525}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join('')}</xdr:wsDr>`;
+  const drawRels=`${HD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${imgs.map((im,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${mediaOf[im.d].n}.${mediaOf[im.d].ext}"/>`).join('')}</Relationships>`;
+  const ct=`${HD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${imgs.length?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':''}</Types>`;
+  const zip=new JSZip(),add=(n,d)=>zip.file(n,d,{createFolders:false});
+  add('[Content_Types].xml',ct);
+  add('_rels/.rels',`${HD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  add('xl/workbook.xml',`${HD}<workbook ${NS}><sheets><sheet name="Hướng dẫn" sheetId="1" r:id="rId1"/></sheets></workbook>`);
+  add('xl/_rels/workbook.xml.rels',`${HD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  add('xl/styles.xml',styles);add('xl/worksheets/sheet1.xml',sheet);
+  if(sheetRels.length)add('xl/worksheets/_rels/sheet1.xml.rels',`${HD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheetRels.join('')}</Relationships>`);
+  if(imgs.length){add('xl/drawings/drawing1.xml',drawing);add('xl/drawings/_rels/drawing1.xml.rels',drawRels);media.forEach((d,i)=>add(`xl/media/image${i+1}.${mediaOf[d].ext}`,u8(d)))}
+  save(await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:MIME_XLSX}),fname('xlsx'),MIME_XLSX);
   toast('Đã xuất Excel');
  }catch(e){console.error(e);alert('Không tạo được file Excel: '+(e&&e.message||e))}
 }
