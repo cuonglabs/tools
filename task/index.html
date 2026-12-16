@@ -682,20 +682,7 @@
         </button>
       </form>
 
-      <div class="mt-4 pt-3 border-top">
-        <div class="small text-secondary mb-2">Đăng nhập nhanh (tài khoản mẫu):</div>
-        <div class="d-flex gap-2 flex-wrap">
-          <button type="button" class="btn btn-sm btn-outline-primary flex-fill" id="quickAdminBtn">
-            <i class="bi bi-shield-lock me-1"></i> Admin (admin / 123456)
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-info flex-fill" id="quickManagerBtn">
-            <i class="bi bi-person-check me-1"></i> Quản lý (quanly1 / 123456)
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" id="quickUserBtn">
-            <i class="bi bi-person-badge me-1"></i> Nhân viên (kythuat1 / 123456)
-          </button>
-        </div>
-      </div>
+
     </div>
   </div>
 
@@ -1245,7 +1232,7 @@
                     <i class="bi bi-plug me-1"></i> Kiểm tra Supabase
                   </button>
                   <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="btnResetDemoData">
-                    <i class="bi bi-arrow-counterclockwise me-1"></i> Khôi phục dữ liệu mẫu
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Xóa bộ nhớ đệm
                   </button>
                 </div>
               </div>
@@ -1774,17 +1761,10 @@
       };
 
       const DEFAULT_USERS = [
-        { username: 'admin', password: '123456', full_name: 'Quản Trị Viên', role: 'admin', department: 'Điều hành' },
-        { username: 'quanly1', password: '123456', full_name: 'Lê Minh Quản Lý', role: 'manager', department: 'Quản lý xưởng' },
-        { username: 'kythuat1', password: '123456', full_name: 'Nguyễn Văn An', role: 'user', department: 'Bảo trì' },
-        { username: 'kythuat2', password: '123456', full_name: 'Trần Thị Bình', role: 'user', department: 'Sản xuất' }
+        { username: 'admin', password: '123456', full_name: 'Quản Trị Viên', role: 'admin', department: 'Điều hành' }
       ];
 
-      const DEFAULT_MACHINES = [
-        { code: 'CNC-01', name: 'Máy phay CNC Haas VF-2', department: 'Xưởng Cơ Khí' },
-        { code: 'LASER-02', name: 'Máy cắt Laser Fiber 3kW', department: 'Xưởng Gia Công Tấm' },
-        { code: 'COMP-01', name: 'Máy nén khí Atlas Copco GA30', department: 'Phòng Tiện Ích' }
-      ];
+      const DEFAULT_MACHINES = [];
 
       const DEFAULT_STEPS = [
         'Tiếp nhận & khảo sát',
@@ -1793,87 +1773,7 @@
         'Kiểm tra & nghiệm thu'
       ];
 
-      const DEFAULT_TASKS = [
-        {
-          id: 'TSK-1001',
-          title: 'Kiểm tra & thay dầu trục chính CNC-01 định kỳ cuối năm',
-          description: 'Kiểm tra độ ồn bạc đạn, xả dầu cũ và châm dầu thủy lực ISO VG 32.',
-          category: 'Bảo trì định kỳ',
-          machine_code: 'CNC-01',
-          status: 'doing',
-          progress: 65,
-          assignee: 'Nguyễn Văn An',
-          created_by: 'kythuat1',
-          updated_by: 'Quản Trị Viên',
-          updated_at: '2026-12-15T09:30:00',
-          start_date: '2026-12-14',
-          is_approved: false,
-          is_closed: false,
-          due_date: '2026-12-18',
-          history: [
-            { at: '2026-12-14T08:00:00', by: 'Quản Trị Viên', detail: 'Tạo công việc mới (0%)' },
-            { at: '2026-12-15T09:30:00', by: 'Nguyễn Văn An', detail: 'Cập nhật tiến độ 0% → 65%, Bước 3/4' }
-          ],
-          steps: ['Tiếp nhận & khảo sát', 'Xả dầu cũ & vệ sinh lọc', 'Châm dầu mới ISO VG 32', 'Chạy thử & nghiệm thu'],
-          current_step_index: 2,
-          thumbnail: '',
-          attachments: [
-            { name: 'HuongDan_BaoDuong_CNC01.pdf', url: 'https://drive.google.com', type: 'drive', size: 2457600 }
-          ]
-        },
-        {
-          id: 'TSK-1002',
-          title: 'Vệ sinh thấu kính đầu cắt Laser',
-          description: 'Thay kính bảo vệ và căn chỉnh tâm tia laser trước ca sản xuất chiều.',
-          category: 'Kiểm tra / An toàn',
-          machine_code: 'LASER-02',
-          status: 'done',
-          progress: 100,
-          assignee: 'Trần Thị Bình',
-          created_by: 'kythuat2',
-          updated_by: 'Trần Thị Bình',
-          updated_at: '2026-12-15T11:15:00',
-          start_date: '2026-12-15',
-          is_approved: true,
-          approved_by: 'Lê Minh Quản Lý',
-          is_closed: true,
-          closed_by: 'Lê Minh Quản Lý',
-          closed_at: '2026-12-15T11:15:00',
-          due_date: '2026-12-15',
-          history: [
-            { at: '2026-12-15T07:30:00', by: 'Trần Thị Bình', detail: 'Tạo công việc mới' },
-            { at: '2026-12-15T11:15:00', by: 'Trần Thị Bình', detail: 'Hoàn thành công việc (100%)' }
-          ],
-          steps: ['Tiếp nhận & khảo sát', 'Chuẩn bị vật tư / dụng cụ', 'Thực hiện xử lý', 'Kiểm tra & nghiệm thu'],
-          current_step_index: 3,
-          thumbnail: '',
-          attachments: []
-        },
-        {
-          id: 'TSK-1003',
-          title: 'Thay lọc gió & kiểm tra áp suất máy nén khí',
-          description: 'Đo áp suất đầu ra đạt 7.5 bar, ghi nhận nhiệt độ dầu.',
-          category: 'Sự cố',
-          machine_code: 'COMP-01',
-          status: 'todo',
-          progress: 15,
-          assignee: 'Nguyễn Văn An',
-          created_by: 'admin',
-          updated_by: 'Quản Trị Viên',
-          updated_at: '2026-12-14T16:45:00',
-          start_date: '2026-12-10',
-          is_approved: false,
-          is_closed: false,
-          due_date: '2026-12-12',
-          history: [
-            { at: '2026-12-10T09:00:00', by: 'Quản Trị Viên', detail: 'Tạo công việc mới (15%)' }
-          ],
-          steps: ['Tiếp nhận & khảo sát', 'Chuẩn bị vật tư / dụng cụ', 'Thực hiện xử lý', 'Kiểm tra & nghiệm thu'],
-          current_step_index: 0,
-          thumbnail: '',
-          attachments: []
-        }
-      ];
+      const DEFAULT_TASKS = [];
 
       const SQL_SCHEMA = `-- Chạy đoạn SQL này trong Supabase SQL Editor
 create table if not exists app_users (
@@ -1932,7 +1832,12 @@ create policy "Allow all anon" on app_users for all to anon, authenticated using
 create policy "Allow all anon" on app_machines for all to anon, authenticated using (true) with check (true);
 create policy "Allow all anon" on app_tasks for all to anon, authenticated using (true) with check (true);
 -- Bật Realtime cho bảng app_tasks:
-alter publication supabase_realtime add table app_tasks;`;
+alter publication supabase_realtime add table app_tasks;
+
+-- Tạo tài khoản admin mặc định lần đầu:
+insert into public.app_users (username, password, full_name, role, department)
+values ('admin', '123456', 'Quản Trị Viên', 'admin', 'Điều hành')
+on conflict (username) do nothing;`;
 
       const GAS_SCRIPT = `// Dán vào Google Apps Script -> Deploy as Web App (Anyone)
 function doPost(e) {
@@ -3967,9 +3872,7 @@ function doPost(e) {
           attemptLogin(document.getElementById('loginUsername').value, document.getElementById('loginPassword').value);
         });
 
-        document.getElementById('quickAdminBtn').addEventListener('click', () => attemptLogin('admin', '123456'));
-        document.getElementById('quickManagerBtn').addEventListener('click', () => attemptLogin('quanly1', '123456'));
-        document.getElementById('quickUserBtn').addEventListener('click', () => attemptLogin('kythuat1', '123456'));
+
 
 
 
@@ -4378,13 +4281,12 @@ function doPost(e) {
         });
 
         document.getElementById('btnResetDemoData').addEventListener('click', () => {
-          openConfirm('Khôi phục dữ liệu mẫu', 'Thao tác này sẽ đặt lại dữ liệu cục bộ về mặc định ban đầu?', () => {
-            state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-            state.machines = JSON.parse(JSON.stringify(DEFAULT_MACHINES));
-            state.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
-            saveLocalBackup();
+          openConfirm('Xóa bộ nhớ đệm cục bộ', 'Xóa dữ liệu tạm trên trình duyệt và tải lại từ máy chủ?', async () => {
+            lsRemove(STORAGE_KEYS.USERS);
+            lsRemove(STORAGE_KEYS.MACHINES);
+            lsRemove(STORAGE_KEYS.TASKS);
+            await loadAllData(true);
             renderAll();
-            showToast('Đã khôi phục dữ liệu mẫu.', 'success');
           });
         });
 
@@ -4402,13 +4304,41 @@ function doPost(e) {
       }
 
       // Init
+      async function loadExternalConfig() {
+        const urls = ['https://cuonglabs.github.io/tools/task/config.json'];
+        if (window.location && window.location.protocol === 'https:') {
+          urls.unshift('./config.json');
+        }
+        for (const u of urls) {
+          try {
+            const res = await fetch(u, { cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && (data.supabaseUrl || data.driveScriptUrl)) {
+                return data;
+              }
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
       async function init() {
         applyPrefs(lsGet(STORAGE_KEYS.PREFS, DEFAULT_PREFS));
         document.getElementById('sqlSnippetBox').textContent = SQL_SCHEMA;
         document.getElementById('gasSnippetBox').textContent = GAS_SCRIPT;
 
         const savedCfg = lsGet(STORAGE_KEYS.CONFIG, null);
-        if (savedCfg) state.config = savedCfg;
+        const remoteCfg = await loadExternalConfig();
+        if (remoteCfg) {
+          state.config = {
+            supabaseUrl: (savedCfg && savedCfg.supabaseUrl) ? savedCfg.supabaseUrl : (remoteCfg.supabaseUrl || ''),
+            supabaseKey: (savedCfg && savedCfg.supabaseKey) ? savedCfg.supabaseKey : (remoteCfg.supabaseKey || ''),
+            driveScriptUrl: (savedCfg && savedCfg.driveScriptUrl) ? savedCfg.driveScriptUrl : (remoteCfg.driveScriptUrl || '')
+          };
+        } else if (savedCfg) {
+          state.config = savedCfg;
+        }
         document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
         document.getElementById('cfgSupabaseKey').value = state.config.supabaseKey || '';
         document.getElementById('cfgDriveScriptUrl').value = state.config.driveScriptUrl || '';
