@@ -1,5 +1,8 @@
 {
-  "supabaseUrl": "https://pqlgmovsojhoxjfnzire.supabase.co",
-  "supabaseKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxbGdtb3Zzb2pob3hqZm56aXJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2NTY3MTMsImV4cCI6MjExMTIzMjcxM30.-zxWV5IZvOOXVymq2dL2sOVdSGfR1O6jBCzo03UCz4k",
-  "driveScriptUrl": "https://script.google.com/macros/s/AKfycbwOAtGOz328j0x-QczIc9Og9hJjKlTVInitnaisv8ZooGYemZo1ftBknPnO7tvdXzTY/exec"
+  "v": 1,
+  "enc": "aes-256-gcm",
+  "iter": 120000,
+  "salt": "MC/ZWM1yg60hZU4wk/ZFTg==",
+  "iv": "NImRckdEgjr35qdU",
+  "data": "CbtPsczim8RjYCCRhFppLUmqQiCSIIlGK05RFXBdm/D+VtD8CSpnYJ6YlXZPEjU8tQMU0+tG95UAP2I01qy3ulnxj5dzF66o6xeLdrwHQJ1k2onesvRbWx4aMZcTieaOIJ86iE146kKpWSQY97k2dSig6j/r/PR1gL6dpN0FDFRxw8hpfdLIQUySByxms6obp8OeDuM88zosmSwHer0Cf2LQaVCdHIQYZiG3kwGon53HmcoDP1E2PfdMsPcCcBzM41w5MV2BvOxDrJHz4CmZX5rXjX1ztT4tMw1Ha3tvPkcbhIhoTfzEuePRw+8110zUxtmaI8gHvHGL4dDF+OMc1LiR4w96qEUc9IdlxM0d6m6+Sctlhd/FeY5ZivVgkSaLh1PGpOg0fSVnDVLKVE7bwKjrhl+NY3Q4bO+/QH1y8gu0+wmb6NhaXwtXGabCDgbj6qsGeV2VOa0/kom19bICEm0VVu9cguek2qdteWommlPEnsHivJgPOVLY+9Pdv3uvNKZqDW8gBGD91WQmqIUInv+udExoChkm+1P0tkEIZqDZiLvP4L2xqGtUrtqEmcwMfR3eJLeUBRiAUl0GQbVPcTLLI8F7iN4="
 }
