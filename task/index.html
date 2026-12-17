@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Quản Lý Công Việc & Thiết Bị</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Crect x='14' y='16' width='10' height='32' rx='3' fill='%23fff'/%3E%3Crect x='27' y='16' width='10' height='22' rx='3' fill='%23fff'/%3E%3Crect x='40' y='16' width='10' height='28' rx='3' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -203,8 +204,8 @@
     }
 
     .task-thumb {
-      width: 72px;
-      height: 72px;
+      width: 88px;
+      height: 88px;
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid var(--app-border);
@@ -213,10 +214,21 @@
       cursor: pointer;
     }
 
+    .task-card-meta {
+      height: 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
     @media (min-width: 768px) {
       .task-thumb {
-        width: 84px;
-        height: 84px;
+        width: 92px;
+        height: 92px;
+      }
+      .task-card-meta {
+        height: 92px;
       }
     }
 
@@ -1852,7 +1864,7 @@ function doPost(e) {
         deleted: data.fileId
       })).setMimeType(ContentService.MimeType.JSON);
     }
-    var folderId = "DIEN_ID_THU_MUC_GOOGLE_DRIVE_CUA_BAN";
+    var folderId = "1VJzChCIEGaXDtKcu7Fl8pWCERg4GPNK4";
     var folder = DriveApp.getFolderById(folderId);
     var decoded = Utilities.base64Decode(data.base64);
     var blob = Utilities.newBlob(decoded, data.mimeType || "application/octet-stream", data.fileName);
@@ -2326,6 +2338,44 @@ function doPost(e) {
         return false;
       }
 
+      function computeCrc32(str) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < str.length; i++) {
+          crc ^= str.charCodeAt(i);
+          for (let j = 0; j < 8; j++) {
+            crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+          }
+        }
+        return ((crc ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0');
+      }
+
+      function computeTaskContentHash(t) {
+        const steps = (Array.isArray(t.steps) ? t.steps : DEFAULT_STEPS).map(x => String(x || '').trim()).filter(Boolean);
+        const atts = (Array.isArray(t.attachments) ? t.attachments : []).map(a => ({
+          fileId: a.fileId || '',
+          name: a.name || '',
+          url: a.url || '',
+          size: Number(a.size) || 0,
+          type: a.type || ''
+        }));
+        const canonical = JSON.stringify({
+          title: String(t.title || '').trim(),
+          description: String(t.description || '').trim(),
+          category: String(t.category || 'Khác').trim(),
+          machine_code: String(t.machine_code || '').trim(),
+          status: String(t.status || 'todo'),
+          progress: Number(t.progress) || 0,
+          assignee: String(t.assignee || '').trim(),
+          start_date: String(t.start_date || ''),
+          due_date: String(t.due_date || ''),
+          steps,
+          current_step_index: Number(t.current_step_index) || 0,
+          thumbnail: String(t.thumbnail || '').trim(),
+          attachments: atts
+        });
+        return computeCrc32(canonical);
+      }
+
       function formatBytes(bytes) {
         const b = Number(bytes) || 0;
         if (b <= 0) return 'Không rõ';
@@ -2480,13 +2530,13 @@ function doPost(e) {
           col.innerHTML =
             '<div class="task-card ' + (overdueDays > 0 ? 'task-overdue ' : '') + 'h-100 d-flex flex-column justify-content-between gap-2">' +
               '<div>' +
-                '<div class="d-flex gap-2 align-items-start">' +
+                '<div class="d-flex gap-2 align-items-center">' +
                   '<img src="' + escapeHtml(thumbSrc) + '" alt="Thumb" class="task-thumb" data-preview-src="' + escapeHtml(thumbSrc) + '" data-preview-title="' + escapeHtml(t.title) + '" />' +
-                  '<div class="flex-grow-1 min-w-0">' +
-                    '<div class="d-flex justify-content-between align-items-start gap-1">' +
-                      '<h3 class="h6 fw-bold mb-1 text-truncate flex-grow-1 min-w-0" title="' + escapeHtml(t.title) + '">' + escapeHtml(t.title) + '</h3>' +
+                  '<div class="flex-grow-1 task-card-meta">' +
+                    '<div class="d-flex justify-content-between align-items-center gap-1 min-w-0" style="height:22px;">' +
+                      '<h3 class="h6 fw-bold mb-0 text-truncate flex-grow-1 min-w-0" style="font-size:0.9rem;line-height:1.2;" title="' + escapeHtml(t.title) + '">' + escapeHtml(t.title) + '</h3>' +
                       '<div class="dropdown flex-shrink-0">' +
-                        '<button type="button" class="card-kebab-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tùy chọn">' +
+                        '<button type="button" class="card-kebab-btn" style="width:24px;height:22px;" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tùy chọn">' +
                           '<i class="bi bi-three-dots-vertical"></i>' +
                         '</button>' +
                         '<ul class="dropdown-menu dropdown-menu-end shadow-sm">' +
@@ -2499,10 +2549,15 @@ function doPost(e) {
                         '</ul>' +
                       '</div>' +
                     '</div>' +
-                    '<div class="d-flex align-items-center gap-1 mb-1 min-w-0"><span class="cat-badge flex-shrink-0">' + escapeHtml(t.category || 'Khác') + '</span><span class="small text-primary fw-medium text-truncate"><i class="bi bi-cpu me-1"></i>' + escapeHtml(getMachineLabel(t.machine_code)) + '</span></div>' +
-                    '<div class="d-flex align-items-center gap-2">' +
+                    '<div class="d-flex align-items-center min-w-0" style="height:20px;">' +
+                      '<span class="cat-badge text-truncate" style="max-width:100%;">' + escapeHtml(t.category || 'Khác') + '</span>' +
+                    '</div>' +
+                    '<div class="small text-primary fw-medium text-truncate" style="height:20px;line-height:20px;font-size:0.78rem;" title="' + escapeHtml(getMachineLabel(t.machine_code)) + '">' +
+                      '<i class="bi bi-cpu me-1"></i>' + escapeHtml(getMachineLabel(t.machine_code)) +
+                    '</div>' +
+                    '<div class="d-flex align-items-center gap-2" style="height:18px;">' +
                       '<div class="progress flex-grow-1" style="height:6px;"><div class="progress-bar ' + st.bar + '" style="width:' + pct + '%"></div></div>' +
-                      '<span class="fw-bold" style="font-size:0.72rem;">' + pct + '%</span>' +
+                      '<span class="fw-bold flex-shrink-0" style="font-size:0.72rem;">' + pct + '%</span>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
@@ -3161,6 +3216,28 @@ function doPost(e) {
           showToast('Chỉ người tạo hoặc Admin mới có quyền chỉnh sửa công việc này.', 'error');
           return;
         }
+        const nextDraft = {
+          title,
+          description: document.getElementById('taskDescription').value.trim(),
+          category: document.getElementById('taskCategory').value || 'Khác',
+          machine_code: document.getElementById('taskMachineCode').value,
+          status,
+          progress,
+          assignee,
+          start_date: document.getElementById('taskStartDate').value,
+          due_date: document.getElementById('taskDueDate').value,
+          steps: state.tempSteps.map(x => x.trim()).filter(Boolean),
+          current_step_index: state.tempCurrentStep,
+          thumbnail: document.getElementById('taskThumbUrl').value.trim(),
+          attachments: state.tempAttachments
+        };
+
+        if (oldTask && computeTaskContentHash(oldTask) === computeTaskContentHash(nextDraft)) {
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('taskModal')).hide();
+          showToast('Không có thay đổi nào để cập nhật.', 'warning');
+          return;
+        }
+
         const actor = state.currentUser ? state.currentUser.full_name : 'Admin';
         const nowIso = new Date().toISOString();
         const prevHistory = oldTask && Array.isArray(oldTask.history) ? JSON.parse(JSON.stringify(oldTask.history)) : [];
@@ -3169,24 +3246,25 @@ function doPost(e) {
         if (!oldTask) {
           changeParts.push('Tạo công việc mới (' + progress + '%)');
         } else {
+          if ((oldTask.title || '') !== nextDraft.title) changeParts.push('Đổi tiêu đề');
+          if ((oldTask.category || 'Khác') !== nextDraft.category) changeParts.push('Phân loại: ' + nextDraft.category);
+          if ((oldTask.machine_code || '') !== nextDraft.machine_code) changeParts.push('Đổi mã máy');
           if (oldTask.status !== status) changeParts.push('Trạng thái: ' + getStatusMeta(oldTask.status).label + ' → ' + getStatusMeta(status).label);
           if (Number(oldTask.progress) !== progress) changeParts.push('Tiến độ: ' + (oldTask.progress || 0) + '% → ' + progress + '%');
           if ((oldTask.current_step_index || 0) !== state.tempCurrentStep) changeParts.push('Bước ' + (state.tempCurrentStep + 1));
-          if ((oldTask.due_date || '') !== document.getElementById('taskDueDate').value) changeParts.push('Đổi hạn hoàn thành');
+          if (JSON.stringify(oldTask.steps || []) !== JSON.stringify(nextDraft.steps)) changeParts.push('Cập nhật danh sách bước');
+          if ((oldTask.start_date || '') !== nextDraft.start_date) changeParts.push('Đổi ngày bắt đầu');
+          if ((oldTask.due_date || '') !== nextDraft.due_date) changeParts.push('Đổi hạn hoàn thành');
           if ((oldTask.assignee || '') !== assignee) changeParts.push('Người làm: ' + assignee);
-          if (!changeParts.length) changeParts.push('Cập nhật thông tin công việc');
+          if ((oldTask.description || '') !== nextDraft.description) changeParts.push('Sửa mô tả chi tiết');
+          if ((oldTask.thumbnail || '') !== nextDraft.thumbnail) changeParts.push('Đổi ảnh minh họa');
+          if (JSON.stringify(oldTask.attachments || []) !== JSON.stringify(nextDraft.attachments)) changeParts.push('Cập nhật tệp đính kèm');
+          if (!changeParts.length) changeParts.push('Cập nhật nội dung');
         }
         prevHistory.unshift({ at: nowIso, by: actor, detail: changeParts.join(' • ') });
 
-        const payload = {
+        const payload = Object.assign({
           id,
-          title,
-          description: document.getElementById('taskDescription').value.trim(),
-          category: document.getElementById('taskCategory').value || 'Khác',
-          machine_code: document.getElementById('taskMachineCode').value,
-          status,
-          progress,
-          assignee,
           created_by: oldTask ? (oldTask.created_by || (state.currentUser ? state.currentUser.username : 'admin')) : (state.currentUser ? state.currentUser.username : 'admin'),
           updated_by: actor,
           updated_at: nowIso,
@@ -3194,14 +3272,9 @@ function doPost(e) {
           approved_by: oldTask ? (oldTask.approved_by || '') : '',
           is_closed: oldTask ? Boolean(oldTask.is_closed) : false,
           closed_by: oldTask ? (oldTask.closed_by || '') : '',
-          start_date: document.getElementById('taskStartDate').value,
-          due_date: document.getElementById('taskDueDate').value,
-          steps: state.tempSteps.map(x => x.trim()).filter(Boolean),
-          current_step_index: state.tempCurrentStep,
-          history: prevHistory,
-          thumbnail: document.getElementById('taskThumbUrl').value.trim(),
-          attachments: state.tempAttachments
-        };
+          closed_at: oldTask ? (oldTask.closed_at || null) : null,
+          history: prevHistory
+        }, nextDraft);
 
         if (existingIdx >= 0) state.tasks[existingIdx] = payload;
         else state.tasks.unshift(payload);
