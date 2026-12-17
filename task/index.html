@@ -876,13 +876,13 @@
 
             <!-- Filters -->
             <div class="row g-2">
-              <div class="col-12 col-md-4">
+              <div class="col-12 col-md-4 col-lg-3">
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                   <input type="text" class="form-control" id="filterSearch" placeholder="Tìm tiêu đề, mô tả, người làm..." />
                 </div>
               </div>
-              <div class="col-6 col-md-3">
+              <div class="col-6 col-md-4 col-lg-2">
                 <select class="form-select form-select-sm" id="filterStatus">
                   <option value="">Tất cả trạng thái</option>
                   <option value="todo">Chờ làm</option>
@@ -892,12 +892,12 @@
                   <option value="overdue">Quá hạn (trễ tiến độ)</option>
                 </select>
               </div>
-              <div class="col-6 col-md-2">
+              <div class="col-6 col-md-4 col-lg-2">
                 <select class="form-select form-select-sm" id="filterMachine">
                   <option value="">Tất cả máy</option>
                 </select>
               </div>
-              <div class="col-6 col-md-2">
+              <div class="col-6 col-md-4 col-lg-2">
                 <select class="form-select form-select-sm" id="filterCategory">
                   <option value="">Tất cả phân loại</option>
                   <option value="Sự cố">Sự cố</option>
@@ -908,7 +908,12 @@
                   <option value="Khác">Khác</option>
                 </select>
               </div>
-              <div class="col-6 col-md-1">
+              <div class="col-6 col-md-4 col-lg-2">
+                <select class="form-select form-select-sm" id="filterAssignee">
+                  <option value="">Tất cả người làm</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-4 col-lg-1">
                 <button type="button" class="btn btn-sm btn-light border w-100 btn-filter-reset" id="btnResetFilters">
                   <i class="bi bi-x-circle me-1"></i> Xóa lọc
                 </button>
@@ -964,13 +969,13 @@
 
             <!-- Timeline Filters (giống trang Công việc) -->
             <div class="row g-2 mb-3">
-              <div class="col-12 col-md-4">
+              <div class="col-12 col-md-4 col-lg-3">
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                   <input type="text" class="form-control" id="tlFilterSearch" placeholder="Tìm tiêu đề, mô tả, người làm..." />
                 </div>
               </div>
-              <div class="col-6 col-md-3">
+              <div class="col-6 col-md-4 col-lg-2">
                 <select class="form-select form-select-sm" id="tlFilterStatus">
                   <option value="">Tất cả trạng thái</option>
                   <option value="todo">Chờ làm</option>
@@ -980,12 +985,12 @@
                   <option value="overdue">Quá hạn (trễ tiến độ)</option>
                 </select>
               </div>
-              <div class="col-6 col-md-2">
+              <div class="col-6 col-md-4 col-lg-2">
                 <select class="form-select form-select-sm" id="tlFilterMachine">
                   <option value="">Tất cả máy</option>
                 </select>
               </div>
-              <div class="col-6 col-md-2">
+              <div class="col-6 col-md-4 col-lg-2">
                 <select class="form-select form-select-sm" id="tlFilterCategory">
                   <option value="">Tất cả phân loại</option>
                   <option value="Sự cố">Sự cố</option>
@@ -996,7 +1001,12 @@
                   <option value="Khác">Khác</option>
                 </select>
               </div>
-              <div class="col-6 col-md-1">
+              <div class="col-6 col-md-4 col-lg-2">
+                <select class="form-select form-select-sm" id="tlFilterAssignee">
+                  <option value="">Tất cả người làm</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-4 col-lg-1">
                 <button type="button" class="btn btn-sm btn-light border w-100 btn-filter-reset" id="btnTlResetFilters">
                   <i class="bi bi-x-circle me-1"></i> Xóa lọc
                 </button>
@@ -1042,17 +1052,38 @@
                     <label class="dropdown-item small mb-0" for="inputImportMachinesCsv" style="cursor:pointer;"><i class="bi bi-upload me-2 text-success"></i>Nhập từ file CSV</label>
                     <input type="file" id="inputImportMachinesCsv" accept=".csv,text/csv" class="d-none" />
                   </li>
-                  <li id="machinesCsvHintItem"><button type="button" class="dropdown-item small text-secondary" id="btnMachineCsvSample"><i class="bi bi-filetype-csv me-2"></i>Cột CSV: code, name, department</button></li>
+                  <li id="machinesCsvHintItem"><button type="button" class="dropdown-item small text-secondary" id="btnMachineCsvSample"><i class="bi bi-filetype-csv me-2"></i>Cột CSV: code, name, category, department</button></li>
                 </ul>
               </div>
             </div>
 
             <div class="row g-2 mb-3">
-              <div class="col-12 col-md-6">
+              <div class="col-12 col-md-4">
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                  <input type="text" class="form-control" id="filterMachineSearch" placeholder="Tìm mã code, tên máy, bộ phận..." />
+                  <input type="text" class="form-control" id="filterMachineSearch" placeholder="Tìm mã code, tên máy, nhóm, bộ phận..." />
                 </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <select class="form-select form-select-sm" id="filterMachineCategory">
+                  <option value="">Tất cả nhóm máy</option>
+                  <option value="Sản xuất / Gia công">Sản xuất / Gia công</option>
+                  <option value="Cơ khí / CNC">Cơ khí / CNC</option>
+                  <option value="Tiện ích / Nguồn">Tiện ích / Nguồn</option>
+                  <option value="Kiểm tra / Đo lường">Kiểm tra / Đo lường</option>
+                  <option value="Vận chuyển / Nâng hạ">Vận chuyển / Nâng hạ</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <select class="form-select form-select-sm" id="filterMachineDept">
+                  <option value="">Tất cả bộ phận</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-2">
+                <button type="button" class="btn btn-sm btn-light border w-100 btn-filter-reset" id="btnResetMachineFilters">
+                  <i class="bi bi-x-circle me-1"></i> Xóa lọc
+                </button>
               </div>
             </div>
 
@@ -1060,11 +1091,12 @@
               <table class="table table-hover align-middle mb-0 small">
                 <thead class="table-light">
                   <tr>
-                    <th>Mã Code</th>
-                    <th>Tên máy</th>
-                    <th>Bộ phận chủ quản</th>
-                    <th>Số việc</th>
-                    <th class="text-end">Thao tác</th>
+                    <th class="text-nowrap">Mã Code</th>
+                    <th class="text-nowrap">Tên máy</th>
+                    <th class="text-nowrap">Nhóm máy</th>
+                    <th class="text-nowrap">Bộ phận chủ quản</th>
+                    <th class="text-nowrap">Số việc</th>
+                    <th class="text-end text-nowrap">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody id="machinesTableBody"></tbody>
@@ -1635,6 +1667,17 @@
               <label class="form-label small fw-semibold" for="machineName">Tên máy *</label>
               <input type="text" class="form-control" id="machineName" required placeholder="VD: Máy phay CNC Haas VF-2" />
             </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold" for="machineCategory">Nhóm / Loại máy *</label>
+              <select class="form-select" id="machineCategory" required>
+                <option value="Sản xuất / Gia công">Sản xuất / Gia công</option>
+                <option value="Cơ khí / CNC">Cơ khí / CNC</option>
+                <option value="Tiện ích / Nguồn">Tiện ích / Nguồn</option>
+                <option value="Kiểm tra / Đo lường">Kiểm tra / Đo lường</option>
+                <option value="Vận chuyển / Nâng hạ">Vận chuyển / Nâng hạ</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
             <div class="mb-0">
               <label class="form-label small fw-semibold" for="machineDept">Bộ phận chủ quản *</label>
               <input type="text" class="form-control" id="machineDept" required placeholder="VD: Xưởng Cơ Khí" />
@@ -1871,8 +1914,10 @@ create table if not exists app_users (
 create table if not exists app_machines (
   code text primary key,
   name text not null,
+  category text default 'Khác',
   department text not null
 );
+alter table public.app_machines add column if not exists category text default 'Khác';
 
 create table if not exists app_tasks (
   id text primary key,
@@ -1952,7 +1997,7 @@ function doPost(e) {
     var decoded = Utilities.base64Decode(data.base64);
     var blob = Utilities.newBlob(decoded, data.mimeType || "application/octet-stream", data.fileName);
     var file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    try { file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (shareErr) {}
     return ContentService.createTextOutput(JSON.stringify({
       ok: true,
       fileId: file.getId(),
@@ -2408,9 +2453,11 @@ function doPost(e) {
         try {
           const res = await fetch(scriptUrl, {
             method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
             body: JSON.stringify({ action: 'delete', fileId, fileName: att.name || '' })
           });
-          const data = await res.json();
+          const data = JSON.parse(await res.text());
           if (data && data.ok) {
             showToast('Đã xóa tệp "' + (att.name || '') + '" khỏi kho lưu trữ (không còn liên kết).', 'success');
             return true;
@@ -2502,9 +2549,11 @@ function doPost(e) {
         try {
           const res = await fetch(scriptUrl, {
             method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
             body: JSON.stringify({ action: 'download', fileId })
           });
-          const data = await res.json();
+          const data = JSON.parse(await res.text());
           if (!data || !data.ok || !data.base64) {
             throw new Error((data && data.error) || 'Không đọc được nội dung tệp');
           }
@@ -2608,12 +2657,14 @@ function doPost(e) {
         const st = document.getElementById('filterStatus').value;
         const mc = document.getElementById('filterMachine').value;
         const cat = document.getElementById('filterCategory').value;
+        const asg = document.getElementById('filterAssignee').value;
 
         return state.tasks.filter(t => {
           if (st === 'overdue') { if (getOverdueDays(t) <= 0) return false; }
           else if (st && t.status !== st) return false;
           if (mc && t.machine_code !== mc) return false;
           if (cat && (t.category || 'Khác') !== cat) return false;
+          if (asg && String(t.assignee || '').trim() !== asg) return false;
           if (q) {
             const hay = [t.title, t.description, t.assignee, t.updated_by, t.machine_code, getMachineLabel(t.machine_code)].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
@@ -2627,12 +2678,14 @@ function doPost(e) {
         const st = document.getElementById('tlFilterStatus').value;
         const mc = document.getElementById('tlFilterMachine').value;
         const cat = document.getElementById('tlFilterCategory').value;
+        const asg = document.getElementById('tlFilterAssignee').value;
 
         return state.tasks.filter(t => {
           if (st === 'overdue') { if (getOverdueDays(t) <= 0) return false; }
           else if (st && t.status !== st) return false;
           if (mc && t.machine_code !== mc) return false;
           if (cat && (t.category || 'Khác') !== cat) return false;
+          if (asg && String(t.assignee || '').trim() !== asg) return false;
           if (q) {
             const hay = [t.title, t.description, t.assignee, t.updated_by, t.machine_code, getMachineLabel(t.machine_code)].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
@@ -2689,10 +2742,32 @@ function doPost(e) {
       function renderUsersDatalist() {
         const dl = document.getElementById('usersDatalist');
         dl.innerHTML = '';
+        const namesSet = new Set();
         state.users.forEach(u => {
+          if (u.full_name) namesSet.add(u.full_name.trim());
+        });
+        state.tasks.forEach(t => {
+          if (t.assignee) namesSet.add(String(t.assignee).trim());
+        });
+        const sortedNames = Array.from(namesSet).filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi'));
+        sortedNames.forEach(n => {
           const opt = document.createElement('option');
-          opt.value = u.full_name;
+          opt.value = n;
           dl.appendChild(opt);
+        });
+
+        ['filterAssignee', 'tlFilterAssignee'].forEach(selId => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          const prev = sel.value;
+          sel.innerHTML = '<option value="">Tất cả người làm</option>';
+          sortedNames.forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = n;
+            sel.appendChild(opt);
+          });
+          sel.value = prev;
         });
       }
 
@@ -2835,26 +2910,49 @@ function doPost(e) {
       }
 
       function renderMachines() {
+        const deptSel = document.getElementById('filterMachineDept');
+        if (deptSel) {
+          const prevDept = deptSel.value;
+          const depts = Array.from(new Set(state.machines.map(m => String(m.department || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
+          deptSel.innerHTML = '<option value="">Tất cả bộ phận</option>';
+          depts.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d;
+            opt.textContent = d;
+            deptSel.appendChild(opt);
+          });
+          deptSel.value = prevDept;
+        }
+
         const q = (document.getElementById('filterMachineSearch').value || '').trim().toLowerCase();
+        const catFilter = document.getElementById('filterMachineCategory') ? document.getElementById('filterMachineCategory').value : '';
+        const deptFilter = deptSel ? deptSel.value : '';
         const tbody = document.getElementById('machinesTableBody');
         tbody.innerHTML = '';
 
         const filtered = state.machines.filter(m => {
-          if (!q) return true;
-          return (m.code + ' ' + m.name + ' ' + m.department).toLowerCase().includes(q);
+          const mCat = m.category || 'Khác';
+          if (catFilter && mCat !== catFilter) return false;
+          if (deptFilter && String(m.department || '').trim() !== deptFilter) return false;
+          if (q) {
+            return (m.code + ' ' + m.name + ' ' + mCat + ' ' + m.department).toLowerCase().includes(q);
+          }
+          return true;
         });
 
         if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary py-4">Không có máy nào.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">Không có máy nào phù hợp bộ lọc.</td></tr>';
           return;
         }
 
         filtered.forEach(m => {
+          const mCat = m.category || 'Khác';
           const count = state.tasks.filter(t => t.machine_code === m.code).length;
           const tr = document.createElement('tr');
           tr.innerHTML =
             '<td><span class="badge text-bg-light border text-dark font-monospace">' + escapeHtml(m.code) + '</span></td>' +
             '<td class="fw-semibold">' + escapeHtml(m.name) + '</td>' +
+            '<td><span class="cat-badge">' + escapeHtml(mCat) + '</span></td>' +
             '<td>' + escapeHtml(m.department) + '</td>' +
             '<td><span class="badge text-bg-primary">' + count + '</span></td>' +
             '<td class="text-end text-nowrap">' +
@@ -3298,9 +3396,15 @@ function doPost(e) {
               const base64 = await fileToBase64Pure(file);
               const res = await fetch(scriptUrl, {
                 method: 'POST',
-                body: JSON.stringify({ fileName: file.name, mimeType: file.type, base64 })
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                redirect: 'follow',
+                body: JSON.stringify({ action: 'upload', fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
               });
-              const data = await res.json();
+              const rawText = await res.text();
+              let data = null;
+              try { data = JSON.parse(rawText); } catch (parseErr) {
+                throw new Error('Phản hồi không hợp lệ từ máy chủ tải tệp (kiểm tra quyền Anyone & bản Deploy mới nhất)');
+              }
               if (data && data.ok) {
                 task.attachments.push({
                   fileId: data.fileId || '',
@@ -3627,9 +3731,12 @@ function doPost(e) {
               const base64 = await fileToBase64Pure(file);
               const res = await fetch(scriptUrl, {
                 method: 'POST',
-                body: JSON.stringify({ fileName: file.name, mimeType: file.type, base64 })
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                redirect: 'follow',
+                body: JSON.stringify({ action: 'upload', fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
               });
-              const data = await res.json();
+              const rawText = await res.text();
+              const data = JSON.parse(rawText);
               if (data && data.ok) {
                 state.tempAttachments.push({
                   fileId: data.fileId || '',
@@ -3680,6 +3787,7 @@ function doPost(e) {
         document.getElementById('machineCode').value = m ? m.code : '';
         document.getElementById('machineCode').disabled = Boolean(m);
         document.getElementById('machineName').value = m ? m.name : '';
+        document.getElementById('machineCategory').value = m ? (m.category || 'Khác') : 'Sản xuất / Gia công';
         document.getElementById('machineDept').value = m ? m.department : '';
         bootstrap.Modal.getOrCreateInstance(document.getElementById('machineModal')).show();
       }
@@ -3688,6 +3796,7 @@ function doPost(e) {
         const oldCode = document.getElementById('machineEditOldCode').value;
         const code = document.getElementById('machineCode').value.trim().toUpperCase();
         const name = document.getElementById('machineName').value.trim();
+        const category = document.getElementById('machineCategory').value || 'Khác';
         const department = document.getElementById('machineDept').value.trim();
         if (!code || !name || !department) {
           showToast('Vui lòng nhập đầy đủ mã code, tên máy và bộ phận.', 'warning');
@@ -3697,7 +3806,7 @@ function doPost(e) {
           showToast('Mã code máy đã tồn tại.', 'error');
           return;
         }
-        const obj = { code, name, department };
+        const obj = { code, name, category, department };
         const idx = state.machines.findIndex(x => x.code === (oldCode || code));
         if (idx >= 0) state.machines[idx] = obj;
         else state.machines.push(obj);
@@ -3867,9 +3976,9 @@ function doPost(e) {
       // CSV Export / Import for Machines
       function exportMachinesCsv() {
         if (!isAdminUser()) { showToast('Chỉ Admin mới được xuất CSV.', 'error'); return; }
-        const header = 'code,name,department';
+        const header = 'code,name,category,department';
         const rows = state.machines.map(m =>
-          [m.code, m.name, m.department]
+          [m.code, m.name, m.category || 'Khác', m.department]
             .map(v => '"' + String(v || '').replace(/"/g, '""') + '"')
             .join(',')
         );
@@ -3891,10 +4000,12 @@ function doPost(e) {
         for (let i = 1; i < lines.length; i++) {
           const cols = parseCsvLine(lines[i]);
           if (cols.length < 2 || !cols[0]) continue;
+          const hasCat = cols.length >= 4;
           const m = {
             code: cols[0].trim().toUpperCase(),
             name: cols[1].trim(),
-            department: (cols[2] || 'Chưa phân bộ phận').trim()
+            category: hasCat ? (cols[2] || 'Khác').trim() : 'Khác',
+            department: ((hasCat ? cols[3] : cols[2]) || 'Chưa phân bộ phận').trim()
           };
           const idx = state.machines.findIndex(x => x.code === m.code);
           if (idx >= 0) state.machines[idx] = m;
@@ -4259,7 +4370,7 @@ function doPost(e) {
         });
 
         // Filters & View Mode
-        ['filterSearch', 'filterStatus', 'filterMachine', 'filterCategory'].forEach(id => {
+        ['filterSearch', 'filterStatus', 'filterMachine', 'filterCategory', 'filterAssignee'].forEach(id => {
           document.getElementById(id).addEventListener('input', renderTasks);
           document.getElementById(id).addEventListener('change', renderTasks);
         });
@@ -4268,6 +4379,7 @@ function doPost(e) {
           document.getElementById('filterStatus').value = '';
           document.getElementById('filterMachine').value = '';
           document.getElementById('filterCategory').value = '';
+          document.getElementById('filterAssignee').value = '';
           renderTasks();
         });
 
@@ -4457,7 +4569,16 @@ function doPost(e) {
         // Machines
         document.getElementById('btnAddMachine').addEventListener('click', () => openMachineModal(null));
         document.getElementById('btnSaveMachine').addEventListener('click', saveMachine);
-        document.getElementById('filterMachineSearch').addEventListener('input', renderMachines);
+        ['filterMachineSearch', 'filterMachineCategory', 'filterMachineDept'].forEach(id => {
+          document.getElementById(id).addEventListener('input', renderMachines);
+          document.getElementById(id).addEventListener('change', renderMachines);
+        });
+        document.getElementById('btnResetMachineFilters').addEventListener('click', () => {
+          document.getElementById('filterMachineSearch').value = '';
+          document.getElementById('filterMachineCategory').value = '';
+          document.getElementById('filterMachineDept').value = '';
+          renderMachines();
+        });
         document.getElementById('machinesTableBody').addEventListener('click', e => {
           const editBtn = e.target.closest('.btn-edit-machine');
           if (editBtn) return openMachineModal(editBtn.dataset.code);
@@ -4489,7 +4610,7 @@ function doPost(e) {
           if (state.bellSoundEnabled) playBellSound();
           showToast(state.bellSoundEnabled ? 'Đã bật âm thanh chuông thông báo' : 'Đã tắt âm thanh chuông', 'success');
         });
-        ['tlFilterSearch', 'tlFilterStatus', 'tlFilterMachine', 'tlFilterCategory'].forEach(id => {
+        ['tlFilterSearch', 'tlFilterStatus', 'tlFilterMachine', 'tlFilterCategory', 'tlFilterAssignee'].forEach(id => {
           document.getElementById(id).addEventListener('input', renderTimeline);
           document.getElementById(id).addEventListener('change', renderTimeline);
         });
@@ -4498,6 +4619,7 @@ function doPost(e) {
           document.getElementById('tlFilterStatus').value = '';
           document.getElementById('tlFilterMachine').value = '';
           document.getElementById('tlFilterCategory').value = '';
+          document.getElementById('tlFilterAssignee').value = '';
           renderTimeline();
         });
         document.getElementById('filterFilesSearch').addEventListener('input', renderFiles);
@@ -4593,7 +4715,7 @@ function doPost(e) {
         document.getElementById('filterUserSearch').addEventListener('input', renderUsers);
         document.getElementById('btnMachineCsvSample').addEventListener('click', () => {
           if (!isAdminUser()) return;
-          downloadBlob('\uFEFFcode,name,department\nCNC-99,Máy mẫu,Xưởng Cơ Khí', 'mau-danh-sach-may.csv', 'text/csv;charset=utf-8;');
+          downloadBlob('\uFEFFcode,name,category,department\nCNC-99,Máy mẫu,Cơ khí / CNC,Xưởng Cơ Khí', 'mau-danh-sach-may.csv', 'text/csv;charset=utf-8;');
           showToast('Đã tải file CSV mẫu danh sách máy (cột: code, name, department).', 'success');
         });
         document.getElementById('btnUserCsvSample').addEventListener('click', () => {
