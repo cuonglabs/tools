@@ -2207,6 +2207,24 @@
         return { ok: String(plain) === String(stored), needsUpgrade: true };
       }
 
+      async function signGasPayload(action, target) {
+        const secret = String((state.config && state.config.driveSecret) || '').trim();
+        if (!secret) return { ts: 0, sig: '' };
+        const ts = Date.now();
+        const canonical = String(action || '') + ':' + String(target || '') + ':' + String(ts);
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(secret),
+          { name: 'HMAC', hash: 'SHA-256' },
+          false,
+          ['sign']
+        );
+        const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(canonical));
+        const sig = Array.from(new Uint8Array(sigBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        return { ts, sig };
+      }
+
       const DEFAULT_MACHINES = [];
 
       const DEFAULT_STEPS = [
@@ -2290,14 +2308,42 @@ on conflict (username) do nothing;`;
       const GAS_SCRIPT = `// Dán vào Google Apps Script -> Deploy as Web App (Anyone)
 // Đặt mã bí mật trùng với mục "Google Apps Script APP_SECRET" trong Cài đặt Admin (để trống nếu chưa dùng)
 var APP_SECRET = "";
+var MAX_SKEW_MS = 120000; // Chữ ký hết hạn sau 2 phút (chống replay attack)
+
+function _bytesToHex(bytes) {
+  var out = [];
+  for (var i = 0; i < bytes.length; i++) {
+    var b = (bytes[i] + 256) % 256;
+    out.push(("0" + b.toString(16)).slice(-2));
+  }
+  return out.join("");
+}
+
+function _verifyGasSignature(data) {
+  if (!APP_SECRET) return true;
+  var ts = Number(data.ts || 0);
+  var sig = String(data.sig || "").toLowerCase();
+  if (!ts || !sig) return false;
+  if (Math.abs(Date.now() - ts) > MAX_SKEW_MS) return false;
+  var target = String(data.fileId || data.fileName || "");
+  var canonical = String(data.action || "") + ":" + target + ":" + String(ts);
+  var rawSig = Utilities.computeHmacSha256Signature(canonical, APP_SECRET, Utilities.Charset.UTF_8);
+  var expected = _bytesToHex(rawSig);
+  if (expected.length !== sig.length) return false;
+  var diff = 0;
+  for (var i = 0; i < expected.length; i++) {
+    diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
+  }
+  return diff === 0;
+}
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    if (APP_SECRET && data.secret !== APP_SECRET) {
+    if (!_verifyGasSignature(data)) {
       return ContentService.createTextOutput(JSON.stringify({
         ok: false,
-        error: "Unauthorized: sai hoặc thiếu APP_SECRET"
+        error: "Unauthorized: chữ ký HMAC không hợp lệ hoặc đã hết hạn"
       })).setMimeType(ContentService.MimeType.JSON);
     }
     if (data.action === "download" && data.fileId) {
@@ -2795,11 +2841,12 @@ function doPost(e) {
         const scriptUrl = (state.config.driveScriptUrl || '').trim();
         if (!fileId || !scriptUrl.startsWith('https://')) return false;
         try {
+          const auth = await signGasPayload('delete', fileId);
           const res = await fetch(scriptUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             redirect: 'follow',
-            body: JSON.stringify({ action: 'delete', secret: (state.config && state.config.driveSecret) || '', fileId, fileName: att.name || '' })
+            body: JSON.stringify({ action: 'delete', ts: auth.ts, sig: auth.sig, fileId, fileName: att.name || '' })
           });
           const data = JSON.parse(await res.text());
           if (data && data.ok) {
@@ -2891,11 +2938,12 @@ function doPost(e) {
         }
 
         try {
+          const auth = await signGasPayload('download', fileId);
           const res = await fetch(scriptUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             redirect: 'follow',
-            body: JSON.stringify({ action: 'download', secret: (state.config && state.config.driveSecret) || '', fileId })
+            body: JSON.stringify({ action: 'download', ts: auth.ts, sig: auth.sig, fileId })
           });
           const data = JSON.parse(await res.text());
           if (!data || !data.ok || !data.base64) {
@@ -3797,11 +3845,12 @@ function doPost(e) {
           if (scriptUrl && scriptUrl.startsWith('https://')) {
             try {
               const base64 = await fileToBase64Pure(file);
+              const auth = await signGasPayload('upload', file.name);
               const res = await fetch(scriptUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 redirect: 'follow',
-                body: JSON.stringify({ action: 'upload', secret: (state.config && state.config.driveSecret) || '', fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
+                body: JSON.stringify({ action: 'upload', ts: auth.ts, sig: auth.sig, fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
               });
               const rawText = await res.text();
               let data = null;
@@ -4288,11 +4337,12 @@ function doPost(e) {
           if (scriptUrl && scriptUrl.startsWith('https://')) {
             try {
               const base64 = await fileToBase64Pure(file);
+              const auth = await signGasPayload('upload', file.name);
               const res = await fetch(scriptUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 redirect: 'follow',
-                body: JSON.stringify({ action: 'upload', secret: (state.config && state.config.driveSecret) || '', fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
+                body: JSON.stringify({ action: 'upload', ts: auth.ts, sig: auth.sig, fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
               });
               const rawText = await res.text();
               const data = JSON.parse(rawText);
