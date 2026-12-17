@@ -1116,6 +1116,7 @@
                   <tr>
                     <th class="text-nowrap">Tên tệp</th>
                     <th class="text-nowrap">Kích thước <i class="bi bi-sort-down text-primary"></i></th>
+                    <th class="text-nowrap">Liên kết</th>
                     <th class="text-nowrap">Công việc liên quan</th>
                     <th class="text-end text-nowrap">Thao tác</th>
                   </tr>
@@ -1843,6 +1844,14 @@ on conflict (username) do nothing;`;
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
+    if (data.action === "delete" && data.fileId) {
+      var target = DriveApp.getFileById(data.fileId);
+      target.setTrashed(true);
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: true,
+        deleted: data.fileId
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
     var folderId = "DIEN_ID_THU_MUC_GOOGLE_DRIVE_CUA_BAN";
     var folder = DriveApp.getFolderById(folderId);
     var decoded = Utilities.base64Decode(data.base64);
@@ -1851,6 +1860,7 @@ function doPost(e) {
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     return ContentService.createTextOutput(JSON.stringify({
       ok: true,
+      fileId: file.getId(),
       name: file.getName(),
       url: file.getUrl(),
       size: file.getSize()
@@ -2262,6 +2272,58 @@ function doPost(e) {
         const steps = Array.isArray(task.steps) && task.steps.length ? task.steps : DEFAULT_STEPS;
         const idx = Math.max(0, Math.min(steps.length - 1, Number(task.current_step_index) || 0));
         return 'Bước ' + (idx + 1) + '/' + steps.length + ': ' + steps[idx];
+      }
+
+      function extractDriveFileId(att) {
+        if (att && att.fileId) return att.fileId;
+        const url = String((att && att.url) || '');
+        const m1 = url.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+        if (m1) return m1[1];
+        const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+        if (m2) return m2[1];
+        return '';
+      }
+
+      function getAttachmentKey(att) {
+        const fid = extractDriveFileId(att);
+        if (fid) return 'id:' + fid;
+        const url = String((att && att.url) || '').trim();
+        if (url && url !== 'https://drive.google.com' && url !== '#') return 'url:' + url;
+        return 'name:' + String((att && att.name) || '') + '|size:' + String((att && att.size) || 0);
+      }
+
+      function countAttachmentLinks(att) {
+        const key = getAttachmentKey(att);
+        const taskIds = new Set();
+        state.tasks.forEach(t => {
+          (t.attachments || []).forEach(a => {
+            if (getAttachmentKey(a) === key) taskIds.add(t.id);
+          });
+        });
+        return taskIds.size;
+      }
+
+      async function deleteDriveFileIfOrphan(att) {
+        if (!att) return false;
+        const remaining = countAttachmentLinks(att);
+        if (remaining > 0) return false;
+        const fileId = extractDriveFileId(att);
+        const scriptUrl = (state.config.driveScriptUrl || '').trim();
+        if (!fileId || !scriptUrl.startsWith('https://')) return false;
+        try {
+          const res = await fetch(scriptUrl, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete', fileId, fileName: att.name || '' })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            showToast('Đã xóa tệp "' + (att.name || '') + '" khỏi kho lưu trữ (không còn liên kết).', 'success');
+            return true;
+          }
+        } catch (err) {
+          showToast('Đã gỡ liên kết nhưng không xóa được tệp trên kho lưu trữ.', 'warning');
+        }
+        return false;
       }
 
       function formatBytes(bytes) {
@@ -2874,10 +2936,12 @@ function doPost(e) {
               taskId: t.id,
               taskTitle: t.title,
               attachIdx: idx,
+              fileId: a.fileId || '',
               name: a.name || 'Tệp không tên',
               url: a.url || '#',
               type: a.type || 'drive',
               size: Number(a.size) || 0,
+              linkCount: countAttachmentLinks(a),
               editable: canEditTask(t)
             });
           });
@@ -2898,15 +2962,17 @@ function doPost(e) {
 
         tbody.innerHTML = '';
         if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="text-center text-secondary py-4">Chưa có tệp đính kèm nào.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary py-4">Chưa có tệp đính kèm nào.</td></tr>';
           return;
         }
 
         filtered.forEach(f => {
+          const linkBadgeCls = f.linkCount > 1 ? 'text-bg-primary' : (f.linkCount === 1 ? 'text-bg-light border text-dark' : 'text-bg-warning');
           const tr = document.createElement('tr');
           tr.innerHTML =
             '<td class="fw-semibold"><i class="bi bi-file-earmark-text text-primary me-1"></i>' + escapeHtml(f.name) + '</td>' +
             '<td class="text-nowrap fw-medium">' + escapeHtml(formatBytes(f.size)) + '</td>' +
+            '<td class="text-nowrap"><span class="badge ' + linkBadgeCls + '">' + f.linkCount + ' việc</span></td>' +
             '<td><div class="text-truncate" style="max-width:240px;" title="' + escapeHtml(f.taskTitle) + '">' + escapeHtml(f.taskTitle) + '</div></td>' +
             '<td class="text-end text-nowrap">' +
               '<a href="' + escapeHtml(f.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary me-1" title="Mở / Tải xuống"><i class="bi bi-box-arrow-up-right"></i></a>' +
@@ -2959,7 +3025,11 @@ function doPost(e) {
         const scriptUrl = (state.config.driveScriptUrl || '').trim();
         let okCount = 0;
 
+        const MAX_WARN_BYTES = 10 * 1024 * 1024;
         for (const file of files) {
+          if (file.size > MAX_WARN_BYTES) {
+            showToast('Cảnh báo: Tệp "' + file.name + '" (' + formatBytes(file.size) + ') lớn hơn 10 MB. Vẫn đang tiếp tục tải lên...', 'warning');
+          }
           if (scriptUrl && scriptUrl.startsWith('https://')) {
             try {
               const base64 = await fileToBase64Pure(file);
@@ -2969,7 +3039,13 @@ function doPost(e) {
               });
               const data = await res.json();
               if (data && data.ok) {
-                task.attachments.push({ name: data.name || file.name, url: data.url, type: 'drive', size: data.size || file.size || 0 });
+                task.attachments.push({
+                  fileId: data.fileId || '',
+                  name: data.name || file.name,
+                  url: data.url,
+                  type: 'drive',
+                  size: data.size || file.size || 0
+                });
                 okCount++;
               }
             } catch (err) {}
@@ -3031,7 +3107,7 @@ function doPost(e) {
           item.className = 'attachment-chip';
           item.innerHTML =
             '<i class="bi bi-file-earmark-check text-success"></i>' +
-            '<a href="' + escapeHtml(a.url) + '" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-dark">' + escapeHtml(a.name) + '</a>' +
+            '<a href="' + escapeHtml(a.url) + '" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-dark">' + escapeHtml(a.name) + (a.size ? (' <span class="text-secondary">(' + escapeHtml(formatBytes(a.size)) + ')</span>') : '') + '</a>' +
             (allowDel ? '<button type="button" class="btn-close ms-1" style="font-size:0.65rem;" data-remove-attach="' + idx + '" aria-label="Gỡ tệp"></button>' : '');
           box.appendChild(item);
         });
@@ -3238,6 +3314,7 @@ function doPost(e) {
           showToast('Bạn không có quyền xóa công việc này (chỉ người tạo khi chưa duyệt/đóng hoặc Admin).', 'error');
           return;
         }
+        const removedAttachments = Array.isArray(target.attachments) ? target.attachments.slice() : [];
         state.tasks = state.tasks.filter(x => x.id !== id);
         saveLocalBackup();
         if (isSupabaseConfigured()) {
@@ -3245,9 +3322,11 @@ function doPost(e) {
             await sbRequest('app_tasks', 'DELETE', null, '?id=eq.' + encodeURIComponent(id));
           } catch (e) {}
         }
-        renderTasks();
-        renderMachines();
-        showToast('Đã xóa công việc.', 'success');
+        for (const att of removedAttachments) {
+          await deleteDriveFileIfOrphan(att);
+        }
+        renderAll();
+        showToast('Đã xóa công việc' + (removedAttachments.length ? ' và kiểm tra dọn tệp đính kèm.' : '.'), 'success');
       }
 
       // Google Drive Upload Handler
@@ -3257,7 +3336,11 @@ function doPost(e) {
         const statusEl = document.getElementById('uploadDriveStatus');
         statusEl.classList.remove('d-none');
 
+        const MAX_WARN_BYTES = 10 * 1024 * 1024;
         for (const file of files) {
+          if (file.size > MAX_WARN_BYTES) {
+            showToast('Cảnh báo: Tệp "' + file.name + '" (' + formatBytes(file.size) + ') lớn hơn 10 MB. Vẫn đang tiếp tục tải lên...', 'warning');
+          }
           if (scriptUrl && scriptUrl.startsWith('https://')) {
             try {
               const base64 = await fileToBase64Pure(file);
@@ -3267,13 +3350,19 @@ function doPost(e) {
               });
               const data = await res.json();
               if (data && data.ok) {
-                state.tempAttachments.push({ name: data.name || file.name, url: data.url, type: 'drive', size: data.size || file.size || 0 });
-                showToast('Đã tải "' + file.name + '" lên Google Drive', 'success');
+                state.tempAttachments.push({
+                  fileId: data.fileId || '',
+                  name: data.name || file.name,
+                  url: data.url,
+                  type: 'drive',
+                  size: data.size || file.size || 0
+                });
+                showToast('Đã tải tệp "' + file.name + '" (' + formatBytes(data.size || file.size) + ')', 'success');
               } else {
                 throw new Error(data.error || 'Upload thất bại');
               }
             } catch (err) {
-              showToast('Lỗi tải "' + file.name + '" lên Drive: ' + err.message, 'error');
+              showToast('Lỗi tải tệp "' + file.name + '": ' + err.message, 'error');
             }
           } else {
             state.tempAttachments.push({
@@ -3282,7 +3371,7 @@ function doPost(e) {
               type: 'demo',
               size: file.size || 0
             });
-            showToast('Đã gắn tệp "' + file.name + '" (Chế độ Demo - chưa cấu hình Apps Script)', 'warning');
+            showToast('Đã gắn tệp "' + file.name + '" (' + formatBytes(file.size) + ')', 'warning');
           }
         }
 
@@ -4129,14 +4218,15 @@ function doPost(e) {
           }
           const t = state.tasks.find(x => x.id === taskId);
           if (!t) return;
-          openConfirm('Gỡ tệp đính kèm', 'Gỡ tệp này khỏi công việc "' + t.title + '"?', async () => {
-            t.attachments.splice(idx, 1);
+          openConfirm('Xóa tệp đính kèm', 'Gỡ tệp này khỏi công việc "' + t.title + '"? Nếu tệp không còn liên kết với công việc nào khác, hệ thống sẽ xóa luôn tệp khỏi kho lưu trữ.', async () => {
+            const [removed] = t.attachments.splice(idx, 1);
             saveLocalBackup();
             if (isSupabaseConfigured()) {
               try { await sbRequest('app_tasks', 'POST', [t]); } catch (err) {}
             }
+            await deleteDriveFileIfOrphan(removed);
             renderAll();
-            showToast('Đã gỡ tệp đính kèm.', 'success');
+            showToast('Đã xóa liên kết tệp đính kèm.', 'success');
           });
         });
         document.getElementById('btnAdminDownloadAllFiles').addEventListener('click', adminDownloadAllFiles);
