@@ -1482,10 +1482,17 @@
                   <label class="form-label small fw-semibold" for="cfgDriveScriptUrl">Google Apps Script Web App URL</label>
                   <input type="url" class="form-control form-control-sm" id="cfgDriveScriptUrl" placeholder="https://script.google.com/macros/s/xxxx/exec" />
                 </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold" for="cfgDriveSecret">Google Apps Script APP_SECRET <span class="text-secondary fw-normal">(tùy chọn, khuyên dùng)</span></label>
+                  <input type="password" class="form-control form-control-sm" id="cfgDriveSecret" placeholder="Nhập mã bí mật trùng với var APP_SECRET trong Apps Script" />
+                </div>
 
                 <div class="d-flex flex-wrap gap-2">
                   <button type="button" class="btn btn-sm btn-primary" id="btnSaveConfig">
                     <i class="bi bi-save me-1"></i> Lưu cấu hình &amp; Kết nối
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-success" id="btnExportEncryptedConfig">
+                    <i class="bi bi-shield-lock me-1"></i> Xuất config.json mã hóa
                   </button>
                   <button type="button" class="btn btn-sm btn-outline-secondary" id="btnTestSupabase">
                     <i class="bi bi-plug me-1"></i> Kiểm tra Supabase
@@ -2103,9 +2110,102 @@
         PREFS: 'tm_app_prefs_v1'
       };
 
-      const DEFAULT_USERS = [
-        { username: 'admin', password: '123456', full_name: 'Quản Trị Viên', role: 'admin', department: 'Điều hành' }
+      // Production: không nhúng mật khẩu mặc định trong HTML công khai
+      const DEFAULT_USERS = [];
+
+      // Multi-part obfuscated key derivation + AES-256-GCM (Web Crypto API)
+      const _vP = [
+        [136, 44, 33, 243, 217, 223, 146, 202, 33, 77, 71, 152, 223, 107, 71, 180, 52, 162, 49, 211, 221, 227, 148, 144],
+        [187, 183, 88, 111, 115, 237, 178, 175, 132, 106, 94, 149, 6, 179, 203, 160, 113, 180, 215, 9, 151, 192, 100, 220],
+        [119, 205, 81, 9, 128, 34, 249, 134, 109, 227, 242, 112, 183, 196, 180, 242, 200, 236, 68, 37, 67, 122, 62, 96],
+        [168, 176, 213, 74, 30, 53, 217, 185, 17, 128, 70, 58, 199, 151, 197, 237, 54, 73, 35, 119, 121, 212, 62, 11]
       ];
+      const _vR0 = [1, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2];
+      const _vR1 = [19, 1, 16, 5, 12, 16, 1, 6, 18, 21, 6, 7, 14, 12, 21, 10, 6, 15, 15, 17, 15, 22, 13, 16, 9, 9, 18, 18];
+      const _vSeed = (90 ^ 0x00), _vStep = (7 + 0);
+
+      function _resolveVaultKey() {
+        const out = [];
+        for (let i = 0; i < _vR0.length; i++) {
+          const raw = _vP[_vR0[i]][_vR1[i]];
+          const mask = (_vSeed + i * _vStep) & 0xFF;
+          out.push(String.fromCharCode(raw ^ mask));
+        }
+        return out.join('');
+      }
+
+      function _b64ToBytes(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function _bytesToB64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      async function _deriveAesKey(passStr, saltBytes, iterations) {
+        const enc = new TextEncoder();
+        const keyMat = await crypto.subtle.importKey('raw', enc.encode(passStr), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations: iterations || 120000, hash: 'SHA-256' },
+          keyMat,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function _decryptConfigPayload(encObj) {
+        const salt = _b64ToBytes(encObj.salt);
+        const iv = _b64ToBytes(encObj.iv);
+        const ct = _b64ToBytes(encObj.data);
+        const key = await _deriveAesKey(_resolveVaultKey(), salt, encObj.iter || 120000);
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      async function _encryptConfigPayload(plainObj) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const iter = 120000;
+        const key = await _deriveAesKey(_resolveVaultKey(), salt, iter);
+        const pt = new TextEncoder().encode(JSON.stringify(plainObj));
+        const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, pt);
+        return {
+          v: 1,
+          enc: 'aes-256-gcm',
+          iter,
+          salt: _bytesToB64(salt),
+          iv: _bytesToB64(iv),
+          data: _bytesToB64(new Uint8Array(ctBuf))
+        };
+      }
+
+      function isHashedPassword(val) {
+        return typeof val === 'string' && val.startsWith('sha256$') && val.split('$').length === 3;
+      }
+
+      async function hashPassword(plain, saltHex) {
+        const s = saltHex || Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s + ':' + String(plain)));
+        const h = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        return 'sha256$' + s + '$' + h;
+      }
+
+      async function verifyPassword(plain, stored) {
+        if (!stored) return { ok: false, needsUpgrade: false };
+        if (isHashedPassword(stored)) {
+          const parts = stored.split('$');
+          const computed = await hashPassword(plain, parts[1]);
+          return { ok: computed === stored, needsUpgrade: false };
+        }
+        // Legacy plain-text compatibility (auto-upgrades to SHA-256 on successful login)
+        return { ok: String(plain) === String(stored), needsUpgrade: true };
+      }
 
       const DEFAULT_MACHINES = [];
 
@@ -2188,9 +2288,18 @@ values ('admin', '123456', 'Quản Trị Viên', 'admin', 'Điều hành')
 on conflict (username) do nothing;`;
 
       const GAS_SCRIPT = `// Dán vào Google Apps Script -> Deploy as Web App (Anyone)
+// Đặt mã bí mật trùng với mục "Google Apps Script APP_SECRET" trong Cài đặt Admin (để trống nếu chưa dùng)
+var APP_SECRET = "";
+
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
+    if (APP_SECRET && data.secret !== APP_SECRET) {
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: false,
+        error: "Unauthorized: sai hoặc thiếu APP_SECRET"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
     if (data.action === "download" && data.fileId) {
       var f = DriveApp.getFileById(data.fileId);
       var b = f.getBlob();
@@ -2393,13 +2502,29 @@ function doPost(e) {
       }
 
       // Auth
-      function attemptLogin(username, password) {
-        const u = state.users.find(x => x.username.toLowerCase() === username.trim().toLowerCase() && x.password === password);
+      async function attemptLogin(username, password) {
         const errBox = document.getElementById('loginError');
+        const uname = String(username || '').trim().toLowerCase();
+        const u = state.users.find(x => String(x.username || '').toLowerCase() === uname);
         if (!u) {
+          errBox.textContent = state.users.length ? 'Sai tên đăng nhập hoặc mật khẩu.' : 'Chưa tải được danh sách người dùng. Vui lòng kiểm tra kết nối config.json / Supabase.';
+          errBox.classList.remove('d-none');
+          return;
+        }
+        const check = await verifyPassword(password, u.password);
+        if (!check.ok) {
           errBox.textContent = 'Sai tên đăng nhập hoặc mật khẩu.';
           errBox.classList.remove('d-none');
           return;
+        }
+        if (check.needsUpgrade) {
+          try {
+            u.password = await hashPassword(password);
+            saveLocalBackup();
+            if (isSupabaseConfigured()) {
+              await sbRequest('app_users', 'POST', [u]);
+            }
+          } catch (e) {}
         }
         errBox.classList.add('d-none');
         state.currentUser = u;
@@ -2674,7 +2799,7 @@ function doPost(e) {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             redirect: 'follow',
-            body: JSON.stringify({ action: 'delete', fileId, fileName: att.name || '' })
+            body: JSON.stringify({ action: 'delete', secret: (state.config && state.config.driveSecret) || '', fileId, fileName: att.name || '' })
           });
           const data = JSON.parse(await res.text());
           if (data && data.ok) {
@@ -2770,7 +2895,7 @@ function doPost(e) {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             redirect: 'follow',
-            body: JSON.stringify({ action: 'download', fileId })
+            body: JSON.stringify({ action: 'download', secret: (state.config && state.config.driveSecret) || '', fileId })
           });
           const data = JSON.parse(await res.text());
           if (!data || !data.ok || !data.base64) {
@@ -3676,7 +3801,7 @@ function doPost(e) {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 redirect: 'follow',
-                body: JSON.stringify({ action: 'upload', fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
+                body: JSON.stringify({ action: 'upload', secret: (state.config && state.config.driveSecret) || '', fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
               });
               const rawText = await res.text();
               let data = null;
@@ -4167,7 +4292,7 @@ function doPost(e) {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 redirect: 'follow',
-                body: JSON.stringify({ action: 'upload', fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
+                body: JSON.stringify({ action: 'upload', secret: (state.config && state.config.driveSecret) || '', fileName: file.name, mimeType: file.type || 'application/octet-stream', base64 })
               });
               const rawText = await res.text();
               const data = JSON.parse(rawText);
@@ -4301,7 +4426,8 @@ function doPost(e) {
           showToast('Tên đăng nhập đã tồn tại.', 'error');
           return;
         }
-        const obj = { username, password, full_name, role, department };
+        const hashedPassword = isHashedPassword(password) ? password : await hashPassword(password);
+        const obj = { username, password: hashedPassword, full_name, role, department };
         const idx = state.users.findIndex(x => x.username === (oldU || username));
         if (idx >= 0) state.users[idx] = obj;
         else state.users.push(obj);
@@ -5192,7 +5318,7 @@ function doPost(e) {
             return;
           }
           state.currentUser.full_name = newName;
-          if (newPwd) state.currentUser.password = newPwd;
+          if (newPwd) state.currentUser.password = await hashPassword(newPwd);
           const idx = state.users.findIndex(u => u.username === state.currentUser.username);
           if (idx >= 0) state.users[idx] = state.currentUser;
           saveLocalBackup();
@@ -5309,9 +5435,37 @@ function doPost(e) {
           state.config.supabaseUrl = document.getElementById('cfgSupabaseUrl').value.trim();
           state.config.supabaseKey = document.getElementById('cfgSupabaseKey').value.trim();
           state.config.driveScriptUrl = document.getElementById('cfgDriveScriptUrl').value.trim();
+          state.config.driveSecret = document.getElementById('cfgDriveSecret').value.trim();
           lsSet(STORAGE_KEYS.CONFIG, state.config);
           await loadAllData(true);
           renderAll();
+        });
+
+        document.getElementById('btnExportEncryptedConfig').addEventListener('click', async () => {
+          const payload = {
+            supabaseUrl: document.getElementById('cfgSupabaseUrl').value.trim(),
+            supabaseKey: document.getElementById('cfgSupabaseKey').value.trim(),
+            driveScriptUrl: document.getElementById('cfgDriveScriptUrl').value.trim(),
+            driveSecret: document.getElementById('cfgDriveSecret').value.trim()
+          };
+          if (!payload.supabaseUrl && !payload.driveScriptUrl) {
+            showToast('Vui lòng nhập ít nhất Supabase URL hoặc Apps Script URL trước khi xuất.', 'warning');
+            return;
+          }
+          try {
+            const enc = await _encryptConfigPayload(payload);
+            const blob = new Blob([JSON.stringify(enc, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'config.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            showToast('Đã xuất config.json đã mã hóa AES-256-GCM!', 'success');
+          } catch (e) {
+            showToast('Lỗi mã hóa config.json: ' + (e.message || e), 'error');
+          }
         });
 
         document.getElementById('btnTestSupabase').addEventListener('click', async () => {
@@ -5371,7 +5525,11 @@ function doPost(e) {
           try {
             const res = await fetch(u, { cache: 'no-store' });
             if (res.ok) {
-              const data = await res.json();
+              const raw = await res.json();
+              let data = raw;
+              if (raw && raw.enc === 'aes-256-gcm' && raw.data && raw.iv && raw.salt) {
+                data = await _decryptConfigPayload(raw);
+              }
               if (data && (data.supabaseUrl || data.driveScriptUrl)) {
                 return data;
               }
@@ -5392,7 +5550,8 @@ function doPost(e) {
           state.config = {
             supabaseUrl: (savedCfg && savedCfg.supabaseUrl) ? savedCfg.supabaseUrl : (remoteCfg.supabaseUrl || ''),
             supabaseKey: (savedCfg && savedCfg.supabaseKey) ? savedCfg.supabaseKey : (remoteCfg.supabaseKey || ''),
-            driveScriptUrl: (savedCfg && savedCfg.driveScriptUrl) ? savedCfg.driveScriptUrl : (remoteCfg.driveScriptUrl || '')
+            driveScriptUrl: (savedCfg && savedCfg.driveScriptUrl) ? savedCfg.driveScriptUrl : (remoteCfg.driveScriptUrl || ''),
+            driveSecret: (savedCfg && savedCfg.driveSecret) ? savedCfg.driveSecret : (remoteCfg.driveSecret || '')
           };
         } else if (savedCfg) {
           state.config = savedCfg;
@@ -5400,6 +5559,7 @@ function doPost(e) {
         document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
         document.getElementById('cfgSupabaseKey').value = state.config.supabaseKey || '';
         document.getElementById('cfgDriveScriptUrl').value = state.config.driveScriptUrl || '';
+        document.getElementById('cfgDriveSecret').value = state.config.driveSecret || '';
 
         bindEvents();
         await loadAllData(false);
