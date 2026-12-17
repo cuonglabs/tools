@@ -641,6 +641,39 @@
       padding: 2px 6px;
     }
 
+    .admin-card-toggle {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .admin-card-toggle .admin-chevron {
+      transition: transform 0.2s ease;
+    }
+
+    .admin-card-toggle[aria-expanded="true"] .admin-chevron {
+      transform: rotate(180deg);
+    }
+
+    .file-viewer-pre {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      max-height: 60vh;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    [data-theme="dark"] .file-viewer-pre {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
     .nav-pill-desktop .nav-link.active {
       background: var(--app-primary-soft);
       color: var(--app-primary);
@@ -1215,9 +1248,10 @@
 
         <div class="row g-3" id="adminSystemSettingsWrap">
           <div class="col-12 col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card border-0 shadow-sm rounded-4">
               <div class="card-body p-3">
-                <h2 class="h6 fw-bold mb-3"><i class="bi bi-database text-primary me-1"></i> Kết nối Supabase (Database)</h2>
+                <div class="d-flex align-items-center justify-content-between gap-2 admin-card-toggle" data-bs-toggle="collapse" data-bs-target="#admColConnect" aria-expanded="false" aria-controls="admColConnect"><h3 class="h6 fw-bold mb-0"><i class="bi bi-database text-primary me-1"></i> Kết nối Supabase &amp; Google Drive</h3><button type="button" class="btn btn-sm btn-light border py-0 px-2" tabindex="-1" aria-label="Mở rộng"><i class="bi bi-chevron-down admin-chevron"></i></button></div>
+                <div class="collapse mt-3" id="admColConnect">
                 <p class="small text-secondary">Lưu danh sách tài khoản, máy móc và công việc lên Supabase (HTTPS). Để trống để dùng chế độ Demo LocalStorage.</p>
                 <div class="mb-2">
                   <label class="form-label small fw-semibold" for="cfgSupabaseUrl">Supabase Project URL</label>
@@ -1248,13 +1282,16 @@
                     <i class="bi bi-arrow-counterclockwise me-1"></i> Xóa bộ nhớ đệm
                   </button>
                 </div>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="col-12 col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card border-0 shadow-sm rounded-4">
               <div class="card-body p-3">
+                <div class="d-flex align-items-center justify-content-between gap-2 admin-card-toggle" data-bs-toggle="collapse" data-bs-target="#admColScripts" aria-expanded="false" aria-controls="admColScripts"><h3 class="h6 fw-bold mb-0"><i class="bi bi-code-square text-primary me-1"></i> Mã SQL Supabase &amp; Google Apps Script</h3><button type="button" class="btn btn-sm btn-light border py-0 px-2" tabindex="-1" aria-label="Mở rộng"><i class="bi bi-chevron-down admin-chevron"></i></button></div>
+                <div class="collapse mt-3" id="admColScripts">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <h3 class="h6 fw-bold mb-0">1. SQL tạo bảng trên Supabase</h3>
                   <button type="button" class="btn btn-sm btn-outline-primary" id="btnCopySql">Copy SQL</button>
@@ -1266,13 +1303,15 @@
                   <button type="button" class="btn btn-sm btn-outline-primary" id="btnCopyGas">Copy Script</button>
                 </div>
                 <div class="code-box" id="gasSnippetBox"></div>
+                </div>
               </div>
             </div>
           </div>
           <div class="col-12 col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card border-0 shadow-sm rounded-4">
               <div class="card-body p-3">
-                <h3 class="h6 fw-bold mb-2"><i class="bi bi-filetype-csv text-primary me-1"></i> Xuất / Nhập CSV toàn bộ bảng CSDL &amp; Tệp tin</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2 admin-card-toggle" data-bs-toggle="collapse" data-bs-target="#admColCsv" aria-expanded="false" aria-controls="admColCsv"><h3 class="h6 fw-bold mb-0"><i class="bi bi-filetype-csv text-primary me-1"></i> Xuất / Nhập CSV toàn bộ bảng CSDL &amp; Tệp tin</h3><button type="button" class="btn btn-sm btn-light border py-0 px-2" tabindex="-1" aria-label="Mở rộng"><i class="bi bi-chevron-down admin-chevron"></i></button></div>
+                <div class="collapse mt-3" id="admColCsv">
                 <p class="small text-secondary mb-3">Quản lý dữ liệu hàng loạt theo từng bảng hoặc danh sách toàn bộ tệp đính kèm.</p>
 
                 <div class="d-flex flex-column gap-2">
@@ -1324,14 +1363,16 @@
                     </div>
                   </div>
                 </div>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="col-12 col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card border-0 shadow-sm rounded-4">
               <div class="card-body p-3">
-                <h3 class="h6 fw-bold mb-2"><i class="bi bi-shield-check text-success me-1"></i> Backup &amp; Khôi phục toàn bộ Setting hệ thống</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2 admin-card-toggle" data-bs-toggle="collapse" data-bs-target="#admColBackup" aria-expanded="false" aria-controls="admColBackup"><h3 class="h6 fw-bold mb-0"><i class="bi bi-shield-check text-success me-1"></i> Backup &amp; Khôi phục toàn bộ Setting hệ thống</h3><button type="button" class="btn btn-sm btn-light border py-0 px-2" tabindex="-1" aria-label="Mở rộng"><i class="bi bi-chevron-down admin-chevron"></i></button></div>
+                <div class="collapse mt-3" id="admColBackup">
                 <p class="small text-secondary mb-3">
                   Sao lưu toàn bộ cấu hình kết nối (Supabase URL/Key, Google Drive URL), cài đặt giao diện người dùng (chủ đề, cỡ chữ, màu) và tùy chọn kèm toàn bộ dữ liệu CSDL vào một file JSON duy nhất.
                 </p>
@@ -1357,6 +1398,7 @@
                   <i class="bi bi-info-circle text-primary me-1"></i>
                   Khi chuyển sang thiết bị hoặc trình duyệt mới, chỉ cần chọn file Backup để khôi phục ngay toàn bộ cấu hình Database, Google Drive và giao diện.
                 </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1364,7 +1406,8 @@
           <div class="col-12">
             <div class="card border-0 shadow-sm rounded-4">
               <div class="card-body p-3">
-                <h3 class="h6 fw-bold mb-2"><i class="bi bi-cloud-arrow-up-down text-primary me-1"></i> Tải xuống &amp; Tải lên tất cả tệp đính kèm (Admin)</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2 admin-card-toggle" data-bs-toggle="collapse" data-bs-target="#admColBulkFiles" aria-expanded="false" aria-controls="admColBulkFiles"><h3 class="h6 fw-bold mb-0"><i class="bi bi-cloud-arrow-up-down text-primary me-1"></i> Tải xuống &amp; Tải lên tất cả tệp đính kèm (Admin)</h3><button type="button" class="btn btn-sm btn-light border py-0 px-2" tabindex="-1" aria-label="Mở rộng"><i class="bi bi-chevron-down admin-chevron"></i></button></div>
+                <div class="collapse mt-3" id="admColBulkFiles">
                 <p class="small text-secondary mb-3">Tải xuống toàn bộ tệp đính kèm hiện có hoặc tải lên hàng loạt tệp mới vào Google Drive và gắn vào công việc.</p>
                 <div class="row g-2 align-items-center">
                   <div class="col-12 col-md-5 d-flex flex-wrap gap-2">
@@ -1385,6 +1428,7 @@
                       <input type="file" id="inputAdminUploadAllFiles" multiple class="d-none" />
                     </div>
                   </div>
+                </div>
                 </div>
               </div>
             </div>
@@ -1715,6 +1759,33 @@
     </div>
   </div>
 
+  <!-- MODAL: IN-APP FILE VIEWER (NO DRIVE URL EXPOSURE) -->
+  <div class="modal fade" id="fileViewerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content rounded-4">
+        <div class="modal-header py-2">
+          <div class="min-w-0">
+            <h6 class="modal-title fw-bold text-truncate mb-0" id="fileViewerTitle">Xem tệp đính kèm</h6>
+            <div class="small text-secondary" id="fileViewerMeta">-</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body" id="fileViewerBody">
+          <div class="text-center py-5 text-secondary">
+            <div class="spinner-border text-primary mb-2" role="status"></div>
+            <div class="small">Đang tải nội dung tệp...</div>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-sm btn-primary d-none" id="btnFileViewerDownload">
+            <i class="bi bi-download me-1"></i> Tải xuống tệp
+          </button>
+          <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: IMAGE PREVIEW -->
   <div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -1856,6 +1927,18 @@ on conflict (username) do nothing;`;
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
+    if (data.action === "download" && data.fileId) {
+      var f = DriveApp.getFileById(data.fileId);
+      var b = f.getBlob();
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: true,
+        fileId: f.getId(),
+        name: f.getName(),
+        mimeType: b.getContentType() || "application/octet-stream",
+        size: f.getSize(),
+        base64: Utilities.base64Encode(b.getBytes())
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
     if (data.action === "delete" && data.fileId) {
       var target = DriveApp.getFileById(data.fileId);
       target.setTrashed(true);
@@ -2376,6 +2459,131 @@ function doPost(e) {
         return computeCrc32(canonical);
       }
 
+      let currentViewerBlobUrl = null;
+      let currentViewerFileName = '';
+
+      function base64ToBlob(base64, mimeType) {
+        const binStr = atob(base64);
+        const len = binStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+        return new Blob([bytes], { type: mimeType || 'application/octet-stream' });
+      }
+
+      async function openAttachmentViewer(att) {
+        if (!att) return;
+        const modalEl = document.getElementById('fileViewerModal');
+        const titleEl = document.getElementById('fileViewerTitle');
+        const metaEl = document.getElementById('fileViewerMeta');
+        const bodyEl = document.getElementById('fileViewerBody');
+        const dlBtn = document.getElementById('btnFileViewerDownload');
+
+        if (currentViewerBlobUrl) {
+          URL.revokeObjectURL(currentViewerBlobUrl);
+          currentViewerBlobUrl = null;
+        }
+        dlBtn.classList.add('d-none');
+        titleEl.textContent = att.name || 'Tệp đính kèm';
+        metaEl.textContent = att.size ? formatBytes(att.size) : 'Đang kiểm tra dung lượng...';
+        bodyEl.innerHTML = '<div class="text-center py-5 text-secondary"><div class="spinner-border text-primary mb-2" role="status"></div><div class="small">Đang tải dữ liệu tệp...</div></div>';
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+        const fileId = extractDriveFileId(att);
+        const scriptUrl = (state.config.driveScriptUrl || '').trim();
+
+        if (!fileId || !scriptUrl.startsWith('https://')) {
+          bodyEl.innerHTML = '<div class="alert alert-light border small mb-0 text-center py-4">' +
+            '<i class="bi bi-file-earmark-lock fs-2 text-secondary d-block mb-2"></i>' +
+            'Tệp này chưa có mã nội bộ hoặc chưa kết nối dịch vụ tải tệp để xem trực tiếp.' +
+          '</div>';
+          return;
+        }
+
+        try {
+          const res = await fetch(scriptUrl, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'download', fileId })
+          });
+          const data = await res.json();
+          if (!data || !data.ok || !data.base64) {
+            throw new Error((data && data.error) || 'Không đọc được nội dung tệp');
+          }
+
+          const mime = data.mimeType || 'application/octet-stream';
+          const fName = data.name || att.name || 'tep-dinh-kem';
+          const blob = base64ToBlob(data.base64, mime);
+          currentViewerBlobUrl = URL.createObjectURL(blob);
+          currentViewerFileName = fName;
+          titleEl.textContent = fName;
+          metaEl.textContent = formatBytes(data.size || blob.size) + ' • ' + mime;
+
+          dlBtn.classList.remove('d-none');
+          dlBtn.onclick = () => {
+            const a = document.createElement('a');
+            a.href = currentViewerBlobUrl;
+            a.download = currentViewerFileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          };
+
+          const lowerName = fName.toLowerCase();
+          const isHtml = mime.includes('text/html') || lowerName.endsWith('.html') || lowerName.endsWith('.htm');
+          const isText = mime.startsWith('text/') || mime.includes('json') || mime.includes('xml') || mime.includes('javascript') ||
+            /\.(txt|md|csv|json|log|xml|js|css|sql|yaml|yml|ini)$/i.test(lowerName);
+          const isImage = mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(lowerName);
+          const isPdf = mime === 'application/pdf' || lowerName.endsWith('.pdf');
+
+          if (isImage) {
+            bodyEl.innerHTML = '<div class="text-center"><img src="' + currentViewerBlobUrl + '" alt="' + escapeHtml(fName) + '" class="img-fluid rounded-3" style="max-height:65vh;" /></div>';
+          } else if (isPdf) {
+            bodyEl.innerHTML = '<iframe src="' + currentViewerBlobUrl + '" class="w-100 rounded-3 border" style="height:65vh;" title="PDF Preview"></iframe>';
+          } else if (isHtml) {
+            const textContent = await blob.text();
+            bodyEl.innerHTML = '<ul class="nav nav-pills nav-sm mb-2 gap-1" role="tablist">' +
+              '<li class="nav-item"><button type="button" class="nav-link active py-1 px-2 small" id="fvTabRender">Xem trước</button></li>' +
+              '<li class="nav-item"><button type="button" class="nav-link py-1 px-2 small" id="fvTabSource">Mã nguồn</button></li>' +
+            '</ul>' +
+            '<iframe id="fvHtmlFrame" class="w-100 rounded-3 border bg-white" style="height:58vh;" sandbox="allow-same-origin" title="HTML Preview"></iframe>' +
+            '<pre id="fvHtmlSource" class="file-viewer-pre d-none"></pre>';
+            const frame = document.getElementById('fvHtmlFrame');
+            const srcPre = document.getElementById('fvHtmlSource');
+            frame.srcdoc = textContent;
+            srcPre.textContent = textContent;
+            document.getElementById('fvTabRender').addEventListener('click', () => {
+              document.getElementById('fvTabRender').classList.add('active');
+              document.getElementById('fvTabSource').classList.remove('active');
+              frame.classList.remove('d-none');
+              srcPre.classList.add('d-none');
+            });
+            document.getElementById('fvTabSource').addEventListener('click', () => {
+              document.getElementById('fvTabSource').classList.add('active');
+              document.getElementById('fvTabRender').classList.remove('active');
+              srcPre.classList.remove('d-none');
+              frame.classList.add('d-none');
+            });
+          } else if (isText) {
+            const textContent = await blob.text();
+            const pre = document.createElement('pre');
+            pre.className = 'file-viewer-pre';
+            pre.textContent = textContent;
+            bodyEl.innerHTML = '';
+            bodyEl.appendChild(pre);
+          } else {
+            bodyEl.innerHTML = '<div class="text-center py-4">' +
+              '<i class="bi bi-file-earmark-arrow-down fs-1 text-primary d-block mb-2"></i>' +
+              '<div class="fw-semibold mb-1">' + escapeHtml(fName) + '</div>' +
+              '<div class="small text-secondary mb-2">Định dạng tệp này không hỗ trợ xem trước trực tiếp. Bấm <strong>Tải xuống tệp</strong> bên dưới để mở trên thiết bị.</div>' +
+            '</div>';
+          }
+        } catch (err) {
+          bodyEl.innerHTML = '<div class="alert alert-danger small mb-0">' +
+            '<i class="bi bi-exclamation-triangle me-1"></i> Không thể tải tệp: ' + escapeHtml(err.message) +
+            '<div class="mt-2 text-secondary">Hãy đảm bảo Google Apps Script đã cập nhật phiên bản mới (hỗ trợ <code>action: "download"</code>).</div>' +
+          '</div>';
+        }
+      }
+
       function formatBytes(bytes) {
         const b = Number(bytes) || 0;
         if (b <= 0) return 'Không rõ';
@@ -2599,8 +2807,8 @@ function doPost(e) {
                     (t.is_closed ? '<span class="badge text-bg-dark" style="font-size:0.65rem;"><i class="bi bi-lock-fill me-1"></i>Đã đóng</span>' : (t.is_approved ? '<span class="badge text-bg-info" style="font-size:0.65rem;"><i class="bi bi-check2-all me-1"></i>Đã duyệt</span>' : '')) +
                   '</div>' +
                   '<div class="d-flex align-items-center gap-2">' +
-                    (attachCount ? '<div class="d-flex align-items-center gap-1">' + t.attachments.map(a =>
-                      '<a href="' + escapeHtml(a.url || '#') + '" target="_blank" rel="noopener noreferrer" class="attachment-icon-btn" title="' + escapeHtml(a.name) + '" aria-label="' + escapeHtml(a.name) + '"><i class="bi bi-paperclip"></i></a>'
+                    (attachCount ? '<div class="d-flex align-items-center gap-1">' + t.attachments.map((a, aIdx) =>
+                      '<button type="button" class="attachment-icon-btn btn-view-attach" data-task-id="' + escapeHtml(t.id) + '" data-attach-idx="' + aIdx + '" title="' + escapeHtml(a.name) + '" aria-label="' + escapeHtml(a.name) + '"><i class="bi bi-paperclip"></i></button>'
                     ).join('') + '</div>' : '') +
                     '<span class="small text-secondary fw-medium" title="' + escapeHtml(t.assignee || '') + '"><i class="bi bi-person-fill text-dark me-1"></i>' + escapeHtml(shortAssignee) + '</span>' +
                   '</div>' +
@@ -2616,7 +2824,7 @@ function doPost(e) {
             '<td><div class="fw-bold">' + escapeHtml(t.title) + '</div><div class="text-primary" style="font-size:0.75rem;"><i class="bi bi-cpu me-1"></i>' + escapeHtml(getMachineLabel(t.machine_code)) + '</div></td>' +
             '<td style="min-width:150px;"><div class="d-flex align-items-center gap-2"><span class="status-pill ' + st.cls + '">' + st.label + '</span><span class="fw-bold">' + pct + '%</span></div><div class="progress mt-1"><div class="progress-bar ' + st.bar + '" style="width:' + pct + '%"></div></div></td>' +
             '<td><div><strong>Làm:</strong> ' + escapeHtml(t.assignee || '-') + '</div><div class="text-secondary" style="font-size:0.75rem;">Cập nhật: ' + escapeHtml(t.updated_by || '-') + '</div></td>' +
-            '<td>' + (attachCount ? t.attachments.map(a => '<a href="' + escapeHtml(a.url || '#') + '" target="_blank" rel="noopener noreferrer" class="attachment-chip mb-1"><i class="bi bi-paperclip"></i>' + escapeHtml(a.name) + '</a>').join(' ') : '<span class="text-secondary">-</span>') + '</td>' +
+            '<td>' + (attachCount ? t.attachments.map((a, aIdx) => '<button type="button" class="attachment-chip mb-1 btn-view-attach" data-task-id="' + escapeHtml(t.id) + '" data-attach-idx="' + aIdx + '"><i class="bi bi-paperclip"></i>' + escapeHtml(a.name) + '</button>').join(' ') : '<span class="text-secondary">-</span>') + '</td>' +
             '<td class="text-end text-nowrap">' +
               (canEditTask(t) ? '<button type="button" class="btn btn-sm btn-outline-primary me-1 btn-edit-task" data-id="' + escapeHtml(t.id) + '"><i class="bi bi-pencil"></i></button>' : '') +
               '<button type="button" class="btn btn-sm btn-outline-secondary me-1 btn-history-task" data-id="' + escapeHtml(t.id) + '"><i class="bi bi-clock-history"></i></button>' +
@@ -3030,7 +3238,7 @@ function doPost(e) {
             '<td class="text-nowrap"><span class="badge ' + linkBadgeCls + '">' + f.linkCount + ' việc</span></td>' +
             '<td><div class="text-truncate" style="max-width:240px;" title="' + escapeHtml(f.taskTitle) + '">' + escapeHtml(f.taskTitle) + '</div></td>' +
             '<td class="text-end text-nowrap">' +
-              '<a href="' + escapeHtml(f.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary me-1" title="Mở / Tải xuống"><i class="bi bi-box-arrow-up-right"></i></a>' +
+              '<button type="button" class="btn btn-sm btn-outline-primary me-1 btn-view-attach" data-task-id="' + escapeHtml(f.taskId) + '" data-attach-idx="' + f.attachIdx + '" title="Xem / Tải xuống"><i class="bi bi-eye"></i></button>' +
               (isAdminUser() ? '<button type="button" class="btn btn-sm btn-outline-danger btn-del-file-ref" data-task-id="' + escapeHtml(f.taskId) + '" data-attach-idx="' + f.attachIdx + '" title="Xóa tệp (Chỉ Admin)"><i class="bi bi-trash"></i></button>' : '') +
             '</td>';
           tbody.appendChild(tr);
@@ -3162,7 +3370,7 @@ function doPost(e) {
           item.className = 'attachment-chip';
           item.innerHTML =
             '<i class="bi bi-file-earmark-check text-success"></i>' +
-            '<a href="' + escapeHtml(a.url) + '" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-dark">' + escapeHtml(a.name) + (a.size ? (' <span class="text-secondary">(' + escapeHtml(formatBytes(a.size)) + ')</span>') : '') + '</a>' +
+            '<button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-dark btn-view-temp-attach" data-view-attach="' + idx + '">' + escapeHtml(a.name) + (a.size ? (' <span class="text-secondary">(' + escapeHtml(formatBytes(a.size)) + ')</span>') : '') + '</button>' +
             (allowDel ? '<button type="button" class="btn-close ms-1" style="font-size:0.65rem;" data-remove-attach="' + idx + '" aria-label="Gỡ tệp"></button>' : '');
           box.appendChild(item);
         });
@@ -4170,6 +4378,12 @@ function doPost(e) {
         });
 
         document.getElementById('taskAttachmentsList').addEventListener('click', e => {
+          const viewBtn = e.target.closest('.btn-view-temp-attach');
+          if (viewBtn) {
+            const idx = Number(viewBtn.dataset.viewAttach);
+            openAttachmentViewer(state.tempAttachments[idx]);
+            return;
+          }
           const btn = e.target.closest('[data-remove-attach]');
           if (!btn) return;
           if (!isAdminUser()) {
@@ -4207,6 +4421,14 @@ function doPost(e) {
 
           const reopenBtn = e.target.closest('.btn-reopen-task');
           if (reopenBtn) return reopenTask(reopenBtn.dataset.id);
+
+          const viewAttBtn = e.target.closest('.btn-view-attach');
+          if (viewAttBtn) {
+            const t = state.tasks.find(x => x.id === viewAttBtn.dataset.taskId);
+            const att = t && t.attachments ? t.attachments[Number(viewAttBtn.dataset.attachIdx)] : null;
+            if (att) openAttachmentViewer(att);
+            return;
+          }
 
           const histBtn = e.target.closest('.btn-history-task');
           if (histBtn) return openTaskHistoryModal(histBtn.dataset.id);
@@ -4281,6 +4503,13 @@ function doPost(e) {
         document.getElementById('filterFilesSearch').addEventListener('input', renderFiles);
         document.getElementById('btnFilesExportCsv').addEventListener('click', exportAttachmentsCsv);
         document.getElementById('filesTableBody').addEventListener('click', e => {
+          const viewAttBtn = e.target.closest('.btn-view-attach');
+          if (viewAttBtn) {
+            const t = state.tasks.find(x => x.id === viewAttBtn.dataset.taskId);
+            const att = t && t.attachments ? t.attachments[Number(viewAttBtn.dataset.attachIdx)] : null;
+            if (att) openAttachmentViewer(att);
+            return;
+          }
           const btn = e.target.closest('.btn-del-file-ref');
           if (!btn) return;
           const taskId = btn.dataset.taskId;
@@ -4465,6 +4694,13 @@ function doPost(e) {
           }
         });
       }
+
+      document.addEventListener('hidden.bs.modal', e => {
+        if (e.target && e.target.id === 'fileViewerModal' && currentViewerBlobUrl) {
+          URL.revokeObjectURL(currentViewerBlobUrl);
+          currentViewerBlobUrl = null;
+        }
+      });
 
       // Init
       async function loadExternalConfig() {
