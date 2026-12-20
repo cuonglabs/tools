@@ -1180,6 +1180,14 @@
                     </div>
                   </div>
                 </div>
+                <div class="dropdown">
+                  <button type="button" class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tùy chọn lịch trình" title="Tùy chọn">
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><button type="button" class="dropdown-item small" id="btnExportTimelineXlsx"><i class="bi bi-file-earmark-excel me-2 text-success"></i>Xuất lịch trình Excel (.xlsx - Shapes)</button></li>
+                  </ul>
+                </div>
               </div>
             </div>
 
@@ -1483,11 +1491,36 @@
           <form id="taskForm">
             <input type="hidden" id="taskId" />
             <div class="row g-3">
-              <div class="col-12">
+              <!-- Row 1: Title (left) + Thumbnail (right) -->
+              <div class="col-12 col-md-8">
                 <label class="form-label small fw-semibold" for="taskTitle">Tiêu đề công việc *</label>
                 <input type="text" class="form-control" id="taskTitle" required placeholder="VD: Bảo dưỡng định kỳ trục chính máy CNC..." />
               </div>
 
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" for="taskThumbUrl">Ảnh minh họa thu nhỏ</label>
+                <div class="d-flex align-items-center gap-2">
+                  <img id="taskThumbPreview" src="" alt="Xem trước ảnh" class="task-thumb-table flex-shrink-0" />
+                  <div class="input-group input-group-sm flex-grow-1 min-w-0">
+                    <input type="url" class="form-control" id="taskThumbUrl" placeholder="Dán URL hoặc chọn..." />
+                    <label class="btn btn-outline-primary mb-0 d-flex align-items-center" for="taskThumbFile" style="cursor:pointer;" title="Chọn ảnh từ máy">
+                      <i class="bi bi-image"></i>
+                    </label>
+                    <input type="file" id="taskThumbFile" accept="image/*" class="d-none" />
+                    <button type="button" class="btn btn-outline-secondary" id="btnClearThumb" title="Xóa ảnh (về mặc định)">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 2: Description -->
+              <div class="col-12">
+                <label class="form-label small fw-semibold" for="taskDescription">Mô tả chi tiết / Ghi chú tiến độ</label>
+                <textarea class="form-control" id="taskDescription" rows="3" placeholder="Nội dung công việc, hạng mục cần kiểm tra..."></textarea>
+              </div>
+
+              <!-- Row 3: Category / Machine / Assignee -->
               <div class="col-12 col-md-4">
                 <label class="form-label small fw-semibold" for="taskCategory">Phân loại *</label>
                 <select class="form-select" id="taskCategory" required>
@@ -1514,6 +1547,17 @@
                 </select>
               </div>
 
+              <!-- Row 4: Start / Due / Status / Progress -->
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" for="taskStartDate">Ngày bắt đầu</label>
+                <input type="date" class="form-control" id="taskStartDate" />
+              </div>
+
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" for="taskDueDate">Hạn hoàn thành</label>
+                <input type="date" class="form-control" id="taskDueDate" />
+              </div>
+
               <div class="col-6 col-md-3">
                 <label class="form-label small fw-semibold" for="taskStatus">Trạng thái</label>
                 <select class="form-select" id="taskStatus">
@@ -1529,22 +1573,7 @@
                 <input type="range" class="form-range mt-2" id="taskProgress" min="0" max="100" step="5" value="0" />
               </div>
 
-              <div class="col-6 col-md-3">
-                <label class="form-label small fw-semibold" for="taskStartDate">Ngày bắt đầu</label>
-                <input type="date" class="form-control" id="taskStartDate" />
-              </div>
-
-              <div class="col-6 col-md-3">
-                <label class="form-label small fw-semibold" for="taskDueDate">Hạn hoàn thành</label>
-                <input type="date" class="form-control" id="taskDueDate" />
-              </div>
-
-              <div class="col-12">
-                <label class="form-label small fw-semibold" for="taskDescription">Mô tả chi tiết / Ghi chú tiến độ</label>
-                <textarea class="form-control" id="taskDescription" rows="3" placeholder="Nội dung công việc, hạng mục cần kiểm tra..."></textarea>
-              </div>
-
-              <!-- Steps Management -->
+              <!-- Row 5: Steps Management -->
               <div class="col-12">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                   <label class="form-label small fw-semibold mb-0">Các bước thực hiện (chọn bước đang làm)</label>
@@ -1555,41 +1584,28 @@
                 <div id="taskStepsList" class="border rounded-3 p-2 bg-light d-flex flex-column gap-2"></div>
               </div>
 
-              <!-- Thumbnail Image (1 row compact) -->
-              <div class="col-12">
-                <label class="form-label small fw-semibold" for="taskThumbUrl">Ảnh minh họa thu nhỏ</label>
-                <div class="d-flex align-items-center gap-2">
-                  <img id="taskThumbPreview" src="" alt="Xem trước ảnh" class="task-thumb-table flex-shrink-0" />
-                  <div class="input-group input-group-sm flex-grow-1 min-w-0">
-                    <input type="url" class="form-control" id="taskThumbUrl" placeholder="Dán URL ảnh hoặc chọn..." />
-                    <label class="btn btn-outline-primary mb-0 d-flex align-items-center" for="taskThumbFile" style="cursor:pointer;" title="Chọn ảnh từ máy">
-                      <i class="bi bi-image"></i>
-                    </label>
-                    <input type="file" id="taskThumbFile" accept="image/*" class="d-none" />
-                    <button type="button" class="btn btn-outline-secondary" id="btnClearThumb" title="Xóa ảnh (về mặc định)">
-                      <i class="bi bi-x-lg"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Attachments (Google Drive) -->
+              <!-- Row 6: Attachments (files left, actions stacked right) -->
               <div class="col-12">
                 <label class="form-label small fw-semibold">Tệp đính kèm</label>
                 <div class="border rounded-3 p-3 bg-light">
-                  <div class="d-flex flex-wrap gap-2 mb-2">
-                    <label class="btn btn-sm btn-success mb-0" for="taskDriveFileInput" style="cursor:pointer;">
-                      <i class="bi bi-cloud-arrow-up me-1"></i> Tải tệp đính kèm
-                    </label>
-                    <input type="file" id="taskDriveFileInput" multiple class="d-none" />
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnToggleManualDriveLink">
-                      <i class="bi bi-link-45deg me-1"></i> Dán liên kết tệp
-                    </button>
+                  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-start gap-2">
+                    <div class="flex-grow-1 min-w-0">
+                      <div id="uploadDriveStatus" class="small text-primary d-none mb-2">
+                        <span class="spinner-border spinner-border-sm me-1"></span> Đang tải tệp đính kèm...
+                      </div>
+                      <div id="taskAttachmentsList" class="d-flex flex-wrap gap-2"></div>
+                    </div>
+                    <div class="d-flex flex-row flex-sm-column gap-2 flex-shrink-0">
+                      <label class="btn btn-sm btn-success mb-0 text-nowrap" for="taskDriveFileInput" style="cursor:pointer;">
+                        <i class="bi bi-cloud-arrow-up me-1"></i> Tải tệp đính kèm
+                      </label>
+                      <input type="file" id="taskDriveFileInput" multiple class="d-none" />
+                      <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" id="btnToggleManualDriveLink">
+                        <i class="bi bi-link-45deg me-1"></i> Dán liên kết tệp
+                      </button>
+                    </div>
                   </div>
-                  <div id="uploadDriveStatus" class="small text-primary d-none mb-2">
-                    <span class="spinner-border spinner-border-sm me-1"></span> Đang tải tệp đính kèm...
-                  </div>
-                  <div id="manualDriveLinkBox" class="row g-2 mb-2 d-none">
+                  <div id="manualDriveLinkBox" class="row g-2 mt-2 d-none">
                     <div class="col-12 col-sm-5">
                       <input type="text" class="form-control form-control-sm" id="manualAttachName" placeholder="Tên tệp (VD: BanVe.pdf)" />
                     </div>
@@ -1600,7 +1616,6 @@
                       <button type="button" class="btn btn-sm btn-primary w-100" id="btnAddManualAttach">Thêm</button>
                     </div>
                   </div>
-                  <div id="taskAttachmentsList" class="d-flex flex-wrap gap-2"></div>
                 </div>
               </div>
             </div>
@@ -2897,20 +2912,18 @@
                     '<div class="small text-primary fw-medium text-truncate" style="height:20px;line-height:20px;font-size:0.78rem;" title="' + escapeHtml(getMachineLabel(t.machine_code)) + '">' +
                       '<i class="bi bi-cpu me-1"></i>' + escapeHtml(getMachineLabel(t.machine_code)) +
                     '</div>' +
-                    '<div class="d-flex align-items-center gap-2" style="height:18px;">' +
+                    '<div class="d-flex align-items-center gap-2" style="height:24px;">' +
                       '<div class="progress flex-grow-1" style="height:6px;"><div class="progress-bar ' + st.bar + '" style="width:' + pct + '%"></div></div>' +
                       '<span class="fw-bold flex-shrink-0" style="font-size:0.72rem;">' + pct + '%</span>' +
+                      '<button type="button" class="btn-expand-desc flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#' + descId + '" aria-expanded="false" aria-label="Xem chi tiết công việc">' +
+                        '<i class="bi bi-chevron-down"></i>' +
+                      '</button>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
-                '<div class="d-flex align-items-center justify-content-between gap-2 mt-2 mb-1">' +
-                  '<div class="small fw-medium text-truncate" title="' + escapeHtml(stepText) + '"><i class="bi bi-play-circle text-primary me-1"></i>' + escapeHtml(stepText) + '</div>' +
-                  '<button type="button" class="btn-expand-desc" data-bs-toggle="collapse" data-bs-target="#' + descId + '" aria-expanded="false" aria-label="Xem mô tả chi tiết">' +
-                    '<i class="bi bi-chevron-down"></i>' +
-                  '</button>' +
-                '</div>' +
-                '<div class="collapse" id="' + descId + '">' +
-                  '<div class="p-2 rounded-3 bg-light border small text-secondary mb-2">' +
+                '<div class="collapse mt-2" id="' + descId + '">' +
+                  '<div class="small fw-medium text-truncate mb-2" title="' + escapeHtml(stepText) + '"><i class="bi bi-play-circle text-primary me-1"></i>' + escapeHtml(stepText) + '</div>' +
+                  '<div class="p-2 rounded-3 bg-light border small text-secondary mb-1">' +
                     '<div class="fw-semibold text-dark mb-1" style="font-size:0.75rem;">Các bước thực hiện:</div>' +
                     '<div class="d-flex flex-column gap-1 mb-2">' +
                       ((Array.isArray(t.steps) && t.steps.length ? t.steps : DEFAULT_STEPS).map((sName, sIdx) => {
@@ -4900,6 +4913,299 @@
           state.timelineOffsetDays -= 7;
           renderTimeline();
         });
+
+      // Zero-dependency XLSX export with native Excel Drawing Shapes (roundRect)
+      function _xmlEsc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function _colLetter(idx0) {
+        let n = idx0 + 1, out = '';
+        while (n > 0) {
+          const r = (n - 1) % 26;
+          out = String.fromCharCode(65 + r) + out;
+          n = Math.floor((n - 1) / 26);
+        }
+        return out;
+      }
+
+      function _crc32Bytes(bytes) {
+        let c = 0 ^ (-1);
+        for (let i = 0; i < bytes.length; i++) {
+          let v = (c ^ bytes[i]) & 0xFF;
+          for (let j = 0; j < 8; j++) v = (v & 1) ? (0xEDB88320 ^ (v >>> 1)) : (v >>> 1);
+          c = (c >>> 8) ^ v;
+        }
+        return (c ^ (-1)) >>> 0;
+      }
+
+      function _makeZipBlob(files) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        const u16 = (arr, p, v) => { arr[p] = v & 0xFF; arr[p + 1] = (v >>> 8) & 0xFF; };
+        const u32 = (arr, p, v) => { arr[p] = v & 0xFF; arr[p + 1] = (v >>> 8) & 0xFF; arr[p + 2] = (v >>> 16) & 0xFF; arr[p + 3] = (v >>> 24) & 0xFF; };
+
+        files.forEach(f => {
+          const nameB = enc.encode(f.name);
+          const dataB = (typeof f.data === 'string') ? enc.encode(f.data) : f.data;
+          const crc = _crc32Bytes(dataB);
+
+          const lh = new Uint8Array(30 + nameB.length);
+          u32(lh, 0, 0x04034b50);
+          u16(lh, 4, 20); u16(lh, 6, 0x0800); u16(lh, 8, 0);
+          u16(lh, 10, 0); u16(lh, 12, 0x5421);
+          u32(lh, 14, crc); u32(lh, 18, dataB.length); u32(lh, 22, dataB.length);
+          u16(lh, 26, nameB.length); u16(lh, 28, 0);
+          lh.set(nameB, 30);
+          localParts.push(lh, dataB);
+
+          const ch = new Uint8Array(46 + nameB.length);
+          u32(ch, 0, 0x02014b50);
+          u16(ch, 4, 20); u16(ch, 6, 20); u16(ch, 8, 0x0800); u16(ch, 10, 0);
+          u16(ch, 12, 0); u16(ch, 14, 0x5421);
+          u32(ch, 16, crc); u32(ch, 20, dataB.length); u32(ch, 24, dataB.length);
+          u16(ch, 28, nameB.length); u16(ch, 30, 0); u16(ch, 32, 0);
+          u16(ch, 34, 0); u16(ch, 36, 0); u32(ch, 38, 0); u32(ch, 42, offset);
+          ch.set(nameB, 46);
+          centralParts.push(ch);
+
+          offset += lh.length + dataB.length;
+        });
+
+        let centralSize = 0;
+        centralParts.forEach(p => { centralSize += p.length; });
+        const eocd = new Uint8Array(22);
+        u32(eocd, 0, 0x06054b50);
+        u16(eocd, 4, 0); u16(eocd, 6, 0);
+        u16(eocd, 8, files.length); u16(eocd, 10, files.length);
+        u32(eocd, 12, centralSize); u32(eocd, 16, offset);
+        u16(eocd, 20, 0);
+
+        return new Blob([...localParts, ...centralParts, eocd], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+      }
+
+      function exportTimelineToXlsxShapes() {
+        const DAYS = 35;
+        const now = new Date();
+        const todayStr = addDaysStr(now, 0);
+        const startWin = new Date(now.getFullYear(), now.getMonth(), now.getDate() + state.timelineOffsetDays);
+        const list = getFilteredTimelineTasks();
+
+        const META_COLS = 7; // A..G: STT, Mã, Tiêu đề, Người làm, Trạng thái, Bắt đầu, Hạn
+        const totalCols = META_COLS + DAYS;
+        const statusColorHex = (t) => {
+          if (getOverdueDays(t) > 0) return 'DC2626';
+          switch (t.status) {
+            case 'doing': return '2563EB';
+            case 'done': return '16A34A';
+            case 'paused': return 'D97706';
+            default: return '64748B';
+          }
+        };
+
+        const colsXml = [
+          '<col min="1" max="1" width="6" customWidth="1"/>',
+          '<col min="2" max="2" width="12" customWidth="1"/>',
+          '<col min="3" max="3" width="32" customWidth="1"/>',
+          '<col min="4" max="4" width="16" customWidth="1"/>',
+          '<col min="5" max="5" width="14" customWidth="1"/>',
+          '<col min="6" max="6" width="12" customWidth="1"/>',
+          '<col min="7" max="7" width="12" customWidth="1"/>',
+          '<col min="8" max="' + totalCols + '" width="5.5" customWidth="1"/>'
+        ].join('');
+
+        const cellStr = (c0, r1, val, styleIdx) =>
+          '<c r="' + _colLetter(c0) + r1 + '" t="inlineStr" s="' + styleIdx + '"><is><t>' + _xmlEsc(val) + '</t></is></c>';
+
+        let rowsXml = '';
+        // Row 1: Title
+        rowsXml += '<row r="1" ht="28" customHeight="1">' +
+          cellStr(0, 1, 'LỊCH TRÌNH CÔNG VIỆC 5 TUẦN (' + formatShortDate(addDaysStr(startWin, 0)) + ' → ' + formatShortDate(addDaysStr(startWin, DAYS - 1)) + ')', 3) +
+          '</row>';
+
+        // Row 2: Header
+        const headers = ['STT', 'Mã việc', 'Tiêu đề công việc', 'Người làm', 'Trạng thái', 'Bắt đầu', 'Hạn HT'];
+        let hCells = headers.map((h, i) => cellStr(i, 2, h, 1)).join('');
+        for (let d = 0; d < DAYS; d++) {
+          const dStr = addDaysStr(startWin, d);
+          const dObj = parseYmd(dStr);
+          const wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dObj.getDay()];
+          const label = wd + '\n' + String(dObj.getDate()).padStart(2, '0') + '/' + String(dObj.getMonth() + 1).padStart(2, '0');
+          hCells += cellStr(META_COLS + d, 2, label, dStr === todayStr ? 4 : 1);
+        }
+        rowsXml += '<row r="2" ht="30" customHeight="1">' + hCells + '</row>';
+
+        // Task rows & Drawing shapes
+        let anchorsXml = '';
+        let shapeId = 2;
+        list.forEach((t, idx) => {
+          const r1 = 3 + idx; // 1-based Excel row
+          const r0 = r1 - 1;  // 0-based anchor row
+          const draft = state.timelineDraftDates && state.timelineDraftDates[t.id];
+          const sStr = draft ? draft.start_date : (t.start_date || t.due_date || todayStr);
+          const eStr = draft ? draft.due_date : (t.due_date || t.start_date || todayStr);
+          const sDate = parseYmd(sStr) || startWin;
+          let eDate = parseYmd(eStr) || sDate;
+          if (eDate < sDate) eDate = sDate;
+          const stLabel = getOverdueDays(t) > 0 ? 'Quá hạn' : getStatusMeta(t.status).label;
+          const pct = Math.max(0, Math.min(100, Number(t.progress) || 0));
+
+          let rCells = [
+            cellStr(0, r1, String(idx + 1), 2),
+            cellStr(1, r1, t.id || '', 2),
+            cellStr(2, r1, t.title || '', 5),
+            cellStr(3, r1, getShortName(t.assignee), 2),
+            cellStr(4, r1, stLabel + ' (' + pct + '%)', 2),
+            cellStr(5, r1, formatShortDate(addDaysStr(sDate, 0)), 2),
+            cellStr(6, r1, formatShortDate(addDaysStr(eDate, 0)), 2)
+          ].join('');
+          for (let d = 0; d < DAYS; d++) {
+            const dStr = addDaysStr(startWin, d);
+            rCells += '<c r="' + _colLetter(META_COLS + d) + r1 + '" s="' + (dStr === todayStr ? 6 : 2) + '"/>';
+          }
+          rowsXml += '<row r="' + r1 + '" ht="26" customHeight="1">' + rCells + '</row>';
+
+          // Compute shape column span clamped to [0, DAYS - 1]
+          const startIdx = diffDays(startWin, sDate);
+          const endIdx = diffDays(startWin, eDate);
+          if (!(endIdx < 0 || startIdx >= DAYS)) {
+            const fromCol = META_COLS + Math.max(0, startIdx);
+            const toCol = META_COLS + Math.min(DAYS - 1, endIdx) + 1;
+            const fillHex = statusColorHex(t);
+            const barText = formatShortDate(addDaysStr(sDate, 0)).slice(0, 5) + '–' + formatShortDate(addDaysStr(eDate, 0)).slice(0, 5) + ' (' + pct + '%)';
+
+            anchorsXml +=
+              '<xdr:twoCellAnchor editAs="oneCell">' +
+                '<xdr:from><xdr:col>' + fromCol + '</xdr:col><xdr:colOff>19050</xdr:colOff><xdr:row>' + r0 + '</xdr:row><xdr:rowOff>44450</xdr:rowOff></xdr:from>' +
+                '<xdr:to><xdr:col>' + toCol + '</xdr:col><xdr:colOff>-19050</xdr:colOff><xdr:row>' + (r0 + 1) + '</xdr:row><xdr:rowOff>-44450</xdr:rowOff></xdr:to>' +
+                '<xdr:sp macro="" textlink="">' +
+                  '<xdr:nvSpPr><xdr:cNvPr id="' + shapeId + '" name="TaskBar_' + _xmlEsc(t.id) + '"/><xdr:cNvSpPr/></xdr:nvSpPr>' +
+                  '<xdr:spPr>' +
+                    '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 22000"/></a:avLst></a:prstGeom>' +
+                    '<a:solidFill><a:srgbClr val="' + fillHex + '"/></a:solidFill>' +
+                    '<a:ln w="6350"><a:solidFill><a:srgbClr val="' + fillHex + '"/></a:solidFill></a:ln>' +
+                  '</xdr:spPr>' +
+                  '<xdr:txBody>' +
+                    '<a:bodyPr vertOverflow="clip" horzOverflow="clip" wrap="none" lIns="36000" rIns="36000" tIns="0" bIns="0" anchor="ctr"/>' +
+                    '<a:lstStyle/>' +
+                    '<a:p><a:pPr algn="ctr"/>' +
+                      '<a:r><a:rPr lang="vi-VN" sz="800" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>' + _xmlEsc(barText) + '</a:t></a:r>' +
+                    '</a:p>' +
+                  '</xdr:txBody>' +
+                '</xdr:sp>' +
+                '<xdr:clientData/>' +
+              '</xdr:twoCellAnchor>';
+            shapeId++;
+          }
+        });
+
+        const contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+            '<Default Extension="xml" ContentType="application/xml"/>' +
+            '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+            '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+            '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+            '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' +
+          '</Types>';
+
+        const rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+          '</Relationships>';
+
+        const workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<sheets><sheet name="LichTrinh" sheetId="1" r:id="rId1"/></sheets>' +
+          '</workbook>';
+
+        const wbRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+            '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+          '</Relationships>';
+
+        const stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+            '<fonts count="4">' +
+              '<font><sz val="10"/><name val="Arial"/></font>' +
+              '<font><b/><sz val="9"/><color rgb="FF0F172A"/><name val="Arial"/></font>' +
+              '<font><b/><sz val="13"/><color rgb="FF1E3A8A"/><name val="Arial"/></font>' +
+              '<font><b/><sz val="9"/><color rgb="FF1D4ED8"/><name val="Arial"/></font>' +
+            '</fonts>' +
+            '<fills count="5">' +
+              '<fill><patternFill patternType="none"/></fill>' +
+              '<fill><patternFill patternType="gray125"/></fill>' +
+              '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>' +
+              '<fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>' +
+              '<fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/></patternFill></fill>' +
+            '</fills>' +
+            '<borders count="2">' +
+              '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+              '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>' +
+            '</borders>' +
+            '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+            '<cellXfs count="7">' +
+              '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+              '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+              '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+              '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+              '<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+              '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+              '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>' +
+            '</cellXfs>' +
+          '</styleSheet>';
+
+        const sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<sheetViews><sheetView workbookViewId="0"><pane xSplit="7" ySplit="2" topLeftCell="H3" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>' +
+            '<cols>' + colsXml + '</cols>' +
+            '<sheetData>' + rowsXml + '</sheetData>' +
+            '<mergeCells count="1"><mergeCell ref="A1:' + _colLetter(totalCols - 1) + '1"/></mergeCells>' +
+            '<drawing r:id="rId1"/>' +
+          '</worksheet>';
+
+        const sheetRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>' +
+          '</Relationships>';
+
+        const drawingXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+            anchorsXml +
+          '</xdr:wsDr>';
+
+        const blob = _makeZipBlob([
+          { name: '[Content_Types].xml', data: contentTypesXml },
+          { name: '_rels/.rels', data: rootRelsXml },
+          { name: 'xl/workbook.xml', data: workbookXml },
+          { name: 'xl/_rels/workbook.xml.rels', data: wbRelsXml },
+          { name: 'xl/styles.xml', data: stylesXml },
+          { name: 'xl/worksheets/sheet1.xml', data: sheetXml },
+          { name: 'xl/worksheets/_rels/sheet1.xml.rels', data: sheetRelsXml },
+          { name: 'xl/drawings/drawing1.xml', data: drawingXml }
+        ]);
+
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'lich-trinh-cong-viec-' + todayStr + '.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('Đã xuất lịch trình Excel (.xlsx) gồm ' + (shapeId - 2) + ' shapes!', 'success');
+      }
+
+        document.getElementById('btnExportTimelineXlsx').addEventListener('click', exportTimelineToXlsxShapes);
         document.getElementById('btnTimelineToday').addEventListener('click', () => {
           state.timelineOffsetDays = -7;
           renderTimeline();
