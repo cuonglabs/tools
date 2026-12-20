@@ -781,6 +781,56 @@
       margin-top: 0.25rem;
     }
 
+    .btn-card-chat {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      border: 1px solid var(--app-border);
+      background: var(--app-card);
+      color: var(--app-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-card-chat:hover {
+      background: var(--app-primary-soft);
+      color: var(--app-primary);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-card-chat.has-msgs {
+      color: var(--app-primary);
+      border-color: rgba(37, 99, 235, 0.3);
+      background: var(--app-primary-soft);
+    }
+
+    .modal-thumb-row .modal-thumb-preview {
+      width: 38px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--app-border);
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .modal-thumb-row .input-group {
+      height: 38px;
+    }
+
+    .modal-thumb-row .input-group .form-control,
+    .modal-thumb-row .input-group .btn {
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .step-item-active {
       background: var(--app-primary-soft);
       color: var(--app-primary);
@@ -1186,6 +1236,7 @@
                   </button>
                   <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                     <li><button type="button" class="dropdown-item small" id="btnExportTimelineXlsx"><i class="bi bi-file-earmark-excel me-2 text-success"></i>Xuất lịch trình Excel (.xlsx - Shapes)</button></li>
+                    <li><button type="button" class="dropdown-item small" id="btnExportAllTasksXlsx"><i class="bi bi-table me-2 text-primary"></i>Xuất tất cả danh sách công việc (.xlsx)</button></li>
                   </ul>
                 </div>
               </div>
@@ -1499,15 +1550,15 @@
 
               <div class="col-12 col-md-4">
                 <label class="form-label small fw-semibold" for="taskThumbUrl">Ảnh minh họa thu nhỏ</label>
-                <div class="d-flex align-items-center gap-2">
-                  <img id="taskThumbPreview" src="" alt="Xem trước ảnh" class="task-thumb-table flex-shrink-0" />
-                  <div class="input-group input-group-sm flex-grow-1 min-w-0">
+                <div class="d-flex align-items-center gap-2 modal-thumb-row">
+                  <img id="taskThumbPreview" src="" alt="Xem trước ảnh" class="modal-thumb-preview" />
+                  <div class="input-group flex-grow-1 min-w-0">
                     <input type="url" class="form-control" id="taskThumbUrl" placeholder="Dán URL hoặc chọn..." />
-                    <label class="btn btn-outline-primary mb-0 d-flex align-items-center" for="taskThumbFile" style="cursor:pointer;" title="Chọn ảnh từ máy">
+                    <label class="btn btn-outline-primary mb-0 px-2" for="taskThumbFile" style="cursor:pointer;" title="Chọn ảnh từ máy">
                       <i class="bi bi-image"></i>
                     </label>
                     <input type="file" id="taskThumbFile" accept="image/*" class="d-none" />
-                    <button type="button" class="btn btn-outline-secondary" id="btnClearThumb" title="Xóa ảnh (về mặc định)">
+                    <button type="button" class="btn btn-outline-secondary px-2" id="btnClearThumb" title="Xóa ảnh (về mặc định)">
                       <i class="bi bi-x-lg"></i>
                     </button>
                   </div>
@@ -2951,6 +3002,9 @@
                       '</div>'
                     ) : '') +
                     '<span class="status-pill ' + st.cls + '">' + st.label + '</span>' +
+                    '<button type="button" class="btn-card-chat btn-chat-task' + ((Array.isArray(t.chat) && t.chat.length) ? ' has-msgs' : '') + '" data-id="' + escapeHtml(t.id) + '" title="Chat / Yêu cầu" aria-label="Chat / Yêu cầu">' +
+                      '<i class="bi bi-chat-dots"></i><span>' + (Array.isArray(t.chat) ? t.chat.length : 0) + '</span>' +
+                    '</button>' +
                     (t.is_closed ? '<span class="badge text-bg-dark" style="font-size:0.65rem;"><i class="bi bi-lock-fill me-1"></i>Đã đóng</span>' : (t.is_approved ? '<span class="badge text-bg-info" style="font-size:0.65rem;"><i class="bi bi-check2-all me-1"></i>Đã duyệt</span>' : '')) +
                   '</div>' +
                   '<div class="d-flex align-items-center gap-2">' +
@@ -5205,7 +5259,155 @@
         showToast('Đã xuất lịch trình Excel (.xlsx) gồm ' + (shapeId - 2) + ' shapes!', 'success');
       }
 
+      function exportAllTasksToXlsx() {
+        const now = new Date();
+        const todayStr = addDaysStr(now, 0);
+        const list = Array.isArray(state.tasks) ? state.tasks : [];
+
+        const headers = [
+          'STT',
+          'Tên công việc',
+          'Mô tả',
+          'Người làm',
+          'Link ảnh',
+          'Ngày bắt đầu',
+          'Ngày kết thúc',
+          'Trạng thái',
+          'Tiến độ (%)',
+          'Link các tệp đính kèm',
+          'Tin nhắn / Yêu cầu'
+        ];
+        const colWidths = [6, 32, 36, 18, 28, 13, 13, 15, 11, 42, 46];
+        const colsXml = colWidths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('');
+
+        const cellStr = (c0, r1, val, styleIdx) =>
+          '<c r="' + _colLetter(c0) + r1 + '" t="inlineStr" s="' + styleIdx + '"><is><t>' + _xmlEsc(val) + '</t></is></c>';
+
+        let rowsXml = '<row r="1" ht="28" customHeight="1">' +
+          cellStr(0, 1, 'DANH SÁCH TOÀN BỘ CÔNG VIỆC (' + list.length + ' việc — Xuất ngày ' + formatShortDate(todayStr) + ')', 3) +
+          '</row>';
+        rowsXml += '<row r="2" ht="28" customHeight="1">' +
+          headers.map((h, i) => cellStr(i, 2, h, 1)).join('') +
+          '</row>';
+
+        list.forEach((t, idx) => {
+          const r1 = 3 + idx;
+          const overdue = getOverdueDays(t);
+          const stLabel = overdue > 0 ? ('Quá hạn (' + overdue + 'd)') : getStatusMeta(t.status).label;
+          const pct = Math.max(0, Math.min(100, Number(t.progress) || 0));
+          const thumbVal = t.thumbnail ? (String(t.thumbnail).startsWith('data:') ? '[Ảnh nhúng trực tiếp]' : String(t.thumbnail)) : '';
+          const attLines = (Array.isArray(t.attachments) ? t.attachments : []).map(a => {
+            const nm = a.name || 'Tệp';
+            const u = a.url || (a.fileId ? ('https://drive.google.com/file/d/' + a.fileId + '/view') : '');
+            return u ? (nm + ': ' + u) : nm;
+          }).join('\n');
+          const chatLines = (Array.isArray(t.chat) ? t.chat : []).map(m => {
+            const who = m.by || m.by_username || 'Ẩn danh';
+            const when = m.updated_at || m.at ? (' (' + formatDateTime(m.updated_at || m.at) + ')') : '';
+            return who + when + ': ' + (m.text || '');
+          }).join('\n');
+
+          const rowVals = [
+            [String(idx + 1), 2],
+            [t.title || '', 5],
+            [t.description || '', 5],
+            [t.assignee || '', 2],
+            [thumbVal, 5],
+            [formatShortDate(t.start_date) || '', 2],
+            [formatShortDate(t.due_date) || '', 2],
+            [stLabel, 2],
+            [pct + '%', 2],
+            [attLines, 5],
+            [chatLines, 5]
+          ];
+          const maxLines = Math.max(1, attLines.split('\n').length, chatLines.split('\n').length);
+          const rowH = Math.min(120, Math.max(24, maxLines * 15 + 8));
+          rowsXml += '<row r="' + r1 + '" ht="' + rowH + '" customHeight="1">' +
+            rowVals.map(([v, sIdx], ci) => cellStr(ci, r1, v, sIdx)).join('') +
+            '</row>';
+        });
+
+        const contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+            '<Default Extension="xml" ContentType="application/xml"/>' +
+            '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+            '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+            '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+          '</Types>';
+
+        const rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+          '</Relationships>';
+
+        const workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<sheets><sheet name="DanhSachCongViec" sheetId="1" r:id="rId1"/></sheets>' +
+          '</workbook>';
+
+        const wbRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+            '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+          '</Relationships>';
+
+        const stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+            '<fonts count="3">' +
+              '<font><sz val="10"/><name val="Arial"/></font>' +
+              '<font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Arial"/></font>' +
+              '<font><b/><sz val="13"/><color rgb="FF1E3A8A"/><name val="Arial"/></font>' +
+            '</fonts>' +
+            '<fills count="3">' +
+              '<fill><patternFill patternType="none"/></fill>' +
+              '<fill><patternFill patternType="gray125"/></fill>' +
+              '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>' +
+            '</fills>' +
+            '<borders count="2">' +
+              '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+              '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>' +
+            '</borders>' +
+            '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+            '<cellXfs count="6">' +
+              '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+              '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+              '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+              '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+              '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+              '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>' +
+            '</cellXfs>' +
+          '</styleSheet>';
+
+        const sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+            '<sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+            '<cols>' + colsXml + '</cols>' +
+            '<sheetData>' + rowsXml + '</sheetData>' +
+            '<mergeCells count="1"><mergeCell ref="A1:' + _colLetter(headers.length - 1) + '1"/></mergeCells>' +
+          '</worksheet>';
+
+        const blob = _makeZipBlob([
+          { name: '[Content_Types].xml', data: contentTypesXml },
+          { name: '_rels/.rels', data: rootRelsXml },
+          { name: 'xl/workbook.xml', data: workbookXml },
+          { name: 'xl/_rels/workbook.xml.rels', data: wbRelsXml },
+          { name: 'xl/styles.xml', data: stylesXml },
+          { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+        ]);
+
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'danh-sach-cong-viec-' + todayStr + '.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('Đã xuất danh sách ' + list.length + ' công việc ra Excel (.xlsx)!', 'success');
+      }
+
         document.getElementById('btnExportTimelineXlsx').addEventListener('click', exportTimelineToXlsxShapes);
+        document.getElementById('btnExportAllTasksXlsx').addEventListener('click', exportAllTasksToXlsx);
         document.getElementById('btnTimelineToday').addEventListener('click', () => {
           state.timelineOffsetDays = -7;
           renderTimeline();
