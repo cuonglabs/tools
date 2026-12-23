@@ -371,7 +371,7 @@
           container.innerHTML = `<div class="docx-view shadow-xs border border-slate-200">${res.value || '<p>Không có nội dung.</p>'}</div>`;
           return;
         }
-        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Để xem trước Word (.docx) trực tiếp, hãy thêm tệp <code>mammoth.browser.min.js</code> vào thư mục <code>./libs/</code> hoặc bấm <strong>Tải về</strong>.</p></div>`;
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
         return;
       }
       // Excel (.xlsx / .xls) - tự nạp ./libs/xlsx.full.min.js nếu có
@@ -400,7 +400,7 @@
           }));
           return;
         }
-        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Để xem trước Excel (.xlsx/.xls) trực tiếp, hãy thêm tệp <code>xlsx.full.min.js</code> vào thư mục <code>./libs/</code> hoặc bấm <strong>Tải về</strong>.</p></div>`;
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
         return;
       }
       // PowerPoint (.pptx) - tự nạp ./libs/jszip.min.js nếu có để trích nội dung từng slide
@@ -423,7 +423,7 @@
             return;
           }
         }
-        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Để xem trước nội dung PowerPoint (.pptx), hãy thêm tệp <code>jszip.min.js</code> vào thư mục <code>./libs/</code> hoặc bấm <strong>Tải về</strong>.</p></div>`;
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
         return;
       }
 
@@ -496,7 +496,12 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', initDownloadPage);
+    window.addEventListener('DOMContentLoaded', () => {
+      const _themeBtn = document.getElementById('btn-theme');
+      if (_themeBtn) _themeBtn.addEventListener('click', toggleTheme);
+      applyThemeIcon();
+      initDownloadPage();
+    });
     window.addEventListener('beforeunload', () => {
       if (cachedBlobUrl) URL.revokeObjectURL(cachedBlobUrl);
     });

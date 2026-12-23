@@ -97,7 +97,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btn-room" title="Đổi phòng" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        <button id="btn-room" title="Đổi ngăn chứa" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           <i data-lucide="hash" class="w-3.5 h-3.5 text-slate-500"></i>
           <span id="header-room-label">phong-chinh</span>
         </button>
@@ -200,7 +200,7 @@
               <p id="stat-size" class="text-sm font-semibold text-slate-900 mt-0.5">0 B</p>
             </div>
             <div class="text-right">
-              <p class="text-[11px] font-medium text-slate-500">Mã phòng</p>
+              <p class="text-[11px] font-medium text-slate-500">Ngăn chứa</p>
               <p id="stat-room" class="text-sm font-semibold text-indigo-600 mt-0.5">phong-chinh</p>
             </div>
           </div>
@@ -238,9 +238,22 @@
           <button data-filter="other" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Khác</button>
         </div>
 
-        <div class="relative w-full md:w-64">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="text" placeholder="Tìm tệp, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex items-center gap-2 w-full md:w-auto">
+          <div class="relative flex-1 md:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Tìm tệp, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div id="view-modes" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="group" aria-label="Chế độ hiển thị">
+            <button type="button" data-view="detail" title="Hiển thị chi tiết" class="view-btn p-1.5 rounded-lg transition">
+              <i data-lucide="list" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-view="grid" title="Hiển thị dạng lưới" class="view-btn p-1.5 rounded-lg transition">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-view="compact" title="Hiển thị gọn nhẹ" class="view-btn p-1.5 rounded-lg transition">
+              <i data-lucide="align-justify" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -259,7 +272,7 @@
   <div id="modal-room" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Đổi phòng</h3>
+        <h3 class="text-base font-bold text-slate-900">Đổi ngăn chứa</h3>
         <button data-close="modal-room" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -399,6 +412,7 @@
       files: [],
       unreadIds: new Set(),
       filter: 'all',
+      viewMode: (function(){try{const v=localStorage.getItem('filedrop_view_mode');return ['detail','grid','compact'].includes(v)?v:'detail';}catch(e){return 'detail';}})(),
       search: '',
       pendingDeleteId: null,
       baseTitle: document.title,
@@ -654,6 +668,7 @@
         .limit(100);
       if (error) throw error;
       state.files = Array.isArray(data) ? data : [];
+      syncUnreadFromStorage(state.files);
       renderFiles();
     }
 
@@ -707,6 +722,73 @@
         badge.classList.add('hidden');
         document.title = state.baseTitle;
       }
+    }
+
+
+    function getSeenKey() {
+      return `filedrop_seen_v1_${state.config.room || 'default'}`;
+    }
+
+    function loadSeenState() {
+      const saved = safeGetStorage(getSeenKey());
+      if (saved && typeof saved === 'object') {
+        return {
+          lastSeenAt: Number(saved.lastSeenAt) || 0,
+          seenIds: new Set(Array.isArray(saved.seenIds) ? saved.seenIds : []),
+        };
+      }
+      return null;
+    }
+
+    function saveSeenState(lastSeenAt, seenIdsSet) {
+      const arr = Array.from(seenIdsSet).slice(-500);
+      safeSetStorage(getSeenKey(), { lastSeenAt, seenIds: arr });
+    }
+
+    function syncUnreadFromStorage(files) {
+      let seen = loadSeenState();
+      if (!seen) {
+        const maxTs = files.reduce((m, f) => Math.max(m, new Date(f.created_at || 0).getTime() || 0), 0);
+        const ids = new Set(files.map((f) => f.id));
+        saveSeenState(maxTs || Date.now(), ids);
+        state.unreadIds.clear();
+        return;
+      }
+      const nextUnread = new Set();
+      for (const f of files) {
+        const ts = new Date(f.created_at || 0).getTime() || 0;
+        if (!seen.seenIds.has(f.id) && ts > seen.lastSeenAt) {
+          nextUnread.add(f.id);
+        }
+      }
+      state.unreadIds = nextUnread;
+    }
+
+    function markFileSeen(fileId) {
+      state.unreadIds.delete(fileId);
+      const seen = loadSeenState() || { lastSeenAt: 0, seenIds: new Set() };
+      seen.seenIds.add(fileId);
+      saveSeenState(seen.lastSeenAt, seen.seenIds);
+      updateUnreadBadge();
+    }
+
+    function markAllSeen() {
+      state.unreadIds.clear();
+      const maxTs = state.files.reduce((m, f) => Math.max(m, new Date(f.created_at || 0).getTime() || 0), Date.now());
+      const seen = loadSeenState() || { lastSeenAt: 0, seenIds: new Set() };
+      for (const f of state.files) seen.seenIds.add(f.id);
+      saveSeenState(Math.max(seen.lastSeenAt, maxTs), seen.seenIds);
+      updateUnreadBadge();
+      renderFiles();
+    }
+
+    function updateViewModeUI() {
+      document.querySelectorAll('.view-btn').forEach((b) => {
+        const active = b.dataset.view === state.viewMode;
+        b.className = active
+          ? 'view-btn p-1.5 rounded-lg bg-white text-indigo-600 shadow-xs transition'
+          : 'view-btn p-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition';
+      });
     }
 
     function showUploadRow(id, name, statusText, percent, isError = false) {
@@ -778,6 +860,7 @@
           if (dbError) throw dbError;
           if (inserted && !state.files.some((f) => f.id === inserted.id)) {
             state.files.unshift(inserted);
+            markFileSeen(inserted.id);
             renderFiles();
           }
           showUploadRow(tempId, file.name, 'Hoàn tất', 100);
@@ -808,55 +891,136 @@
       document.getElementById('stat-total').textContent = String(state.files.length);
       document.getElementById('stat-size').textContent = formatBytes(totalBytes);
       updateUnreadBadge();
+      updateViewModeUI();
 
       if (!filtered.length) {
         listEl.innerHTML = '';
+        listEl.className = 'p-4';
         emptyEl.classList.remove('hidden');
         return;
       }
       emptyEl.classList.add('hidden');
-      listEl.innerHTML = filtered.map((f) => {
-        const cat = getFileCategory(f.mime_type, f.file_name);
-        const iconMeta = getFileIconMeta(cat);
-        const isUnread = state.unreadIds.has(f.id);
-        const canThumb = cat === 'image' && Boolean(f.file_url);
-        const safeName = escapeHtml(f.file_name);
-        const safeSender = escapeHtml(f.sender_device || 'Thiết bị');
-        const safeNote = escapeHtml(f.note || '');
-        const safeUrl = escapeHtml(f.file_url || '');
-        return `
-          <article class="group rounded-2xl border ${isUnread ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200'} bg-white overflow-hidden flex flex-col hover:shadow-md transition">
-            <div class="relative h-36 bg-slate-50 border-b border-slate-100 flex items-center justify-center overflow-hidden cursor-pointer" data-action="preview" data-id="${escapeHtml(f.id)}">
-              ${canThumb
-                ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />`
-                : `<div class="w-14 h-14 rounded-2xl ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center"><i data-lucide="${iconMeta.icon}" class="w-7 h-7"></i></div>`}
-              ${isUnread ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-sm">MỚI</span>` : ''}
-              <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[10px] font-medium backdrop-blur-xs">${formatBytes(f.file_size)}</span>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col gap-2">
-              <div class="min-w-0">
-                <h3 class="text-xs font-bold text-slate-900 line-clamp-1" title="${safeName}">${safeName}</h3>
-                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1">
-                  <i data-lucide="smartphone" class="w-3 h-3 shrink-0"></i>
-                  <span class="truncate">${safeSender}</span>
-                  <span>•</span>
-                  <span class="shrink-0">${formatRelativeTime(f.created_at)}</span>
-                </div>
-                ${safeNote ? `<p class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-2 line-clamp-1 border border-slate-100" title="${safeNote}">${safeNote}</p>` : ''}
+
+      if (state.viewMode === 'grid') {
+        listEl.className = 'p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+        listEl.innerHTML = filtered.map((f) => {
+          const cat = getFileCategory(f.mime_type, f.file_name);
+          const iconMeta = getFileIconMeta(cat);
+          const isUnread = state.unreadIds.has(f.id);
+          const canThumb = cat === 'image' && Boolean(f.file_url);
+          const safeName = escapeHtml(f.file_name);
+          const safeSender = escapeHtml(f.sender_device || 'Thiết bị');
+          const safeNote = escapeHtml(f.note || '');
+          const safeUrl = escapeHtml(f.file_url || '');
+          const safeId = escapeHtml(f.id);
+          return `
+            <article class="group rounded-2xl border ${isUnread ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200'} bg-white overflow-hidden flex flex-col hover:shadow-md transition">
+              <div class="relative h-36 bg-slate-50 border-b border-slate-100 flex items-center justify-center overflow-hidden cursor-pointer" data-action="preview" data-id="${safeId}">
+                ${canThumb
+                  ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />`
+                  : `<div class="w-14 h-14 rounded-2xl ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center"><i data-lucide="${iconMeta.icon}" class="w-7 h-7"></i></div>`}
+                ${isUnread ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-sm">MỚI</span>` : ''}
+                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[10px] font-medium">${formatBytes(f.file_size)}</span>
               </div>
-              <div class="mt-auto pt-2 flex items-center gap-1.5 border-t border-slate-100">
-                <button data-action="preview" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              <div class="p-3.5 flex-1 flex flex-col gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold text-slate-900 line-clamp-1" title="${safeName}">${safeName}</h3>
+                  <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1">
+                    <i data-lucide="smartphone" class="w-3 h-3 shrink-0"></i>
+                    <span class="truncate">${safeSender}</span>
+                    <span>•</span>
+                    <span class="shrink-0">${formatRelativeTime(f.created_at)}</span>
+                  </div>
+                  ${safeNote ? `<p class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-2 line-clamp-1 border border-slate-100" title="${safeNote}">${safeNote}</p>` : ''}
+                </div>
+                <div class="mt-auto pt-2 flex items-center gap-1.5 border-t border-slate-100">
+                  <button data-action="preview" data-id="${safeId}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
+                  </button>
+                  <button data-action="download" data-id="${safeId}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
+                  </button>
+                  <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      } else if (state.viewMode === 'compact') {
+        listEl.className = 'divide-y divide-slate-100';
+        listEl.innerHTML = filtered.map((f) => {
+          const cat = getFileCategory(f.mime_type, f.file_name);
+          const iconMeta = getFileIconMeta(cat);
+          const isUnread = state.unreadIds.has(f.id);
+          const safeName = escapeHtml(f.file_name);
+          const safeId = escapeHtml(f.id);
+          return `
+            <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition ${isUnread ? 'bg-indigo-50/40' : ''}">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
+                <div class="w-7 h-7 rounded-lg ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0">
+                  <i data-lucide="${iconMeta.icon}" class="w-3.5 h-3.5"></i>
+                </div>
+                <span class="text-xs font-semibold text-slate-900 truncate" title="${safeName}">${safeName}</span>
+                ${isUnread ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-indigo-600 text-white shrink-0">MỚI</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] text-slate-500 hidden sm:inline">${formatBytes(f.file_size)}</span>
+                <span class="text-[11px] text-slate-400 hidden md:inline">${formatRelativeTime(f.created_at)}</span>
+                <button data-action="preview" data-id="${safeId}" title="Xem" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+                <button data-action="download" data-id="${safeId}" title="Tải về" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
+                <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        listEl.className = 'divide-y divide-slate-100';
+        listEl.innerHTML = filtered.map((f) => {
+          const cat = getFileCategory(f.mime_type, f.file_name);
+          const iconMeta = getFileIconMeta(cat);
+          const isUnread = state.unreadIds.has(f.id);
+          const canThumb = cat === 'image' && Boolean(f.file_url);
+          const safeName = escapeHtml(f.file_name);
+          const safeSender = escapeHtml(f.sender_device || 'Thiết bị');
+          const safeNote = escapeHtml(f.note || '');
+          const safeUrl = escapeHtml(f.file_url || '');
+          const safeId = escapeHtml(f.id);
+          return `
+            <article class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition ${isUnread ? 'bg-indigo-50/40' : ''}">
+              <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
+                <div class="w-11 h-11 rounded-xl overflow-hidden ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0 border border-slate-100">
+                  ${canThumb
+                    ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover" loading="lazy" />`
+                    : `<i data-lucide="${iconMeta.icon}" class="w-5 h-5"></i>`}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate" title="${safeName}">${safeName}</h3>
+                    ${isUnread ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shrink-0">MỚI</span>` : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500 mt-0.5">
+                    <span class="font-medium text-slate-700">${formatBytes(f.file_size)}</span>
+                    <span>•</span>
+                    <span class="inline-flex items-center gap-1"><i data-lucide="smartphone" class="w-3 h-3"></i>${safeSender}</span>
+                    <span>•</span>
+                    <span>${formatRelativeTime(f.created_at)}</span>
+                  </div>
+                  ${safeNote ? `<p class="text-[11px] text-slate-600 mt-1 line-clamp-1">${safeNote}</p>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 pl-14 sm:pl-0">
+                <button data-action="preview" data-id="${safeId}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                   <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
                 </button>
-                <button data-action="download" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+                <button data-action="download" data-id="${safeId}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
                 </button>
-                <button data-action="copy" data-id="${escapeHtml(f.id)}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
-                <button data-action="delete" data-id="${escapeHtml(f.id)}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
-            </div>
-          </article>`;
-      }).join('');
+            </article>`;
+        }).join('');
+      }
       refreshIcons();
     }
 
@@ -875,8 +1039,7 @@
 
     async function triggerBlobDownload(fileObj) {
       if (!fileObj || !fileObj.file_url) return;
-      state.unreadIds.delete(fileObj.id);
-      updateUnreadBadge();
+      markFileSeen(fileObj.id);
       showToast({ type: 'info', title: 'Đang tải xuống', message: fileObj.file_name, duration: 2500 });
       try {
         const res = await fetch(fileObj.file_url);
@@ -995,7 +1158,7 @@
           container.innerHTML = `<div class="docx-view shadow-xs border border-slate-200">${res.value || '<p>Không có nội dung.</p>'}</div>`;
           return;
         }
-        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Để xem trước Word (.docx) trực tiếp, hãy thêm tệp <code>mammoth.browser.min.js</code> vào thư mục <code>./libs/</code> hoặc bấm <strong>Tải về</strong>.</p></div>`;
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
         return;
       }
       // Excel (.xlsx / .xls) - tự nạp ./libs/xlsx.full.min.js nếu có
@@ -1024,7 +1187,7 @@
           }));
           return;
         }
-        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Để xem trước Excel (.xlsx/.xls) trực tiếp, hãy thêm tệp <code>xlsx.full.min.js</code> vào thư mục <code>./libs/</code> hoặc bấm <strong>Tải về</strong>.</p></div>`;
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
         return;
       }
       // PowerPoint (.pptx) - tự nạp ./libs/jszip.min.js nếu có để trích nội dung từng slide
@@ -1047,7 +1210,7 @@
             return;
           }
         }
-        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Để xem trước nội dung PowerPoint (.pptx), hãy thêm tệp <code>jszip.min.js</code> vào thư mục <code>./libs/</code> hoặc bấm <strong>Tải về</strong>.</p></div>`;
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
         return;
       }
 
@@ -1057,8 +1220,7 @@
     async function openPreview(fileId) {
       const f = state.files.find((x) => x.id === fileId);
       if (!f) return;
-      state.unreadIds.delete(f.id);
-      updateUnreadBadge();
+      markFileSeen(f.id);
       renderFiles();
       document.getElementById('preview-title').textContent = f.file_name;
       document.getElementById('preview-meta').textContent = `${formatBytes(f.file_size)} • ${f.sender_device || 'Thiết bị'} • ${formatRelativeTime(f.created_at)}`;
@@ -1165,13 +1327,20 @@
         renderFiles();
       });
       document.getElementById('search-input').addEventListener('input', (e) => { state.search = e.target.value; renderFiles(); });
+      document.getElementById('view-modes').addEventListener('click', (e) => {
+        const btn = e.target.closest('.view-btn');
+        if (!btn) return;
+        state.viewMode = btn.dataset.view;
+        try { localStorage.setItem('filedrop_view_mode', state.viewMode); } catch (err) {}
+        renderFiles();
+      });
       document.getElementById('btn-refresh').addEventListener('click', async () => {
         if (!state.connected) { await bootstrap(); return; }
         try { await fetchFiles(); showToast({ type: 'success', title: 'Đã làm mới', message: 'Danh sách đã cập nhật.' }); }
         catch (err) { showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message }); }
       });
       document.getElementById('btn-retry').addEventListener('click', bootstrap);
-      document.getElementById('btn-mark-read').addEventListener('click', () => { state.unreadIds.clear(); updateUnreadBadge(); renderFiles(); });
+      document.getElementById('btn-mark-read').addEventListener('click', markAllSeen);
 
       const toggleSound = () => {
         state.prefs.soundEnabled = !state.prefs.soundEnabled;
@@ -1192,7 +1361,7 @@
         } catch (e) {}
       };
       document.getElementById('btn-notify-perm').addEventListener('click', () => {
-        if (state.unreadIds.size > 0) { state.unreadIds.clear(); updateUnreadBadge(); renderFiles(); }
+        if (state.unreadIds.size > 0) { markAllSeen(); }
         else reqNotifyPerm();
       });
       document.getElementById('btn-toggle-browser-notify').addEventListener('click', reqNotifyPerm);
@@ -1212,6 +1381,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const _themeBtn = document.getElementById('btn-theme');
+      if (_themeBtn) _themeBtn.addEventListener('click', toggleTheme);
+      applyThemeIcon();
       bindEvents();
       updateNotificationUI();
       bootstrap();
