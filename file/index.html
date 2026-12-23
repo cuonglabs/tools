@@ -90,10 +90,7 @@
         </div>
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">Truyền Tệp</h1>
-          <span id="status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
-            <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-            <span id="status-text">Đang kết nối...</span>
-          </span>
+
         </div>
       </div>
 
@@ -143,18 +140,16 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <h2 class="text-sm font-semibold text-slate-900">Gửi tệp</h2>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
-              <i data-lucide="monitor" class="w-3 h-3"></i>
-              <span id="device-tag-text">Máy tính</span>
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <label for="sender-input" class="text-xs text-slate-500">Thiết bị:</label>
-            <input id="sender-input" type="text" placeholder="Tên thiết bị" class="w-32 sm:w-36 px-2.5 py-1 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-slate-900">Tải lên tệp</h2>
+          <span id="device-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium">
+            <i id="device-icon" data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            <span id="device-tag-text">Máy tính</span>
+          </span>
+        </div>
+
+        <div class="mb-3">
+          <input id="note-input" type="text" placeholder="Nhập ghi chú kèm theo tệp..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
         <div id="drop-zone" class="flex-1 min-h-[190px] border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl bg-slate-50/70 transition-all duration-200 flex flex-col items-center justify-center p-6 text-center cursor-pointer select-none">
@@ -176,13 +171,7 @@
           </div>
         </div>
 
-        <div class="mt-3 flex items-center gap-2">
-          <input id="note-input" type="text" placeholder="Ghi chú kèm theo (không bắt buộc)..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button id="btn-refresh" title="Làm mới" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition shrink-0">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Làm mới</span>
-          </button>
-        </div>
+
 
         <div id="upload-progress-list" class="mt-3 space-y-2 hidden"></div>
       </section>
@@ -231,7 +220,7 @@
           <div class="flex items-center justify-between text-xs">
             <span class="text-slate-600 flex items-center gap-1.5">
               <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-400"></i>
-              Âm báo
+              Âm báo tin nhắn
             </span>
             <button id="btn-toggle-sound-text" class="font-semibold text-emerald-600 hover:text-emerald-700">Đang bật</button>
           </div>
@@ -252,7 +241,10 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          <div class="relative flex-1 md:w-64">
+          <button id="btn-refresh" type="button" title="Làm mới danh sách tệp" class="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shrink-0">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <div class="relative flex-1 md:w-60">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="search-input" type="text" placeholder="Tìm tệp, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
@@ -302,14 +294,16 @@
         </div>
       </div>
 
-      <div id="file-list" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="file-list-wrap" class="min-h-[260px] flex flex-col">
+        <div id="file-list" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <div id="empty-state" class="py-14 px-6 text-center">
+        <div id="empty-state" class="flex-1 flex flex-col items-center justify-center py-14 px-6 text-center">
         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
           <i data-lucide="inbox" class="w-6 h-6"></i>
         </div>
         <p class="text-sm font-semibold text-slate-700">Chưa có tệp nào</p>
         <p class="text-xs text-slate-500 mt-1">Kéo thả hoặc chọn tệp để bắt đầu gửi.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -376,6 +370,50 @@
         <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
         Chia sẻ qua ứng dụng khác
       </button>
+    </div>
+  </div>
+
+
+  <div id="modal-edit-note" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-slate-900">Sửa ghi chú</h3>
+          <p id="edit-note-filename" class="text-[11px] text-slate-500 truncate mt-0.5"></p>
+        </div>
+        <button data-close="modal-edit-note" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <textarea id="edit-note-input" rows="3" placeholder="Nhập ghi chú mới cho tệp..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div class="flex justify-end gap-2">
+        <button data-close="modal-edit-note" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+        <button id="btn-save-note" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-zip" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="file-archive" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900">Đang tải & nén tệp</h3>
+            <p id="zip-status-text" class="text-[11px] text-slate-500 truncate">Đang chuẩn bị...</p>
+          </div>
+        </div>
+        <span id="zip-percent" class="text-xs font-bold text-indigo-600 shrink-0">0%</span>
+      </div>
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="zip-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-200" style="width:0%"></div>
+      </div>
+      <div id="zip-file-list" class="max-h-48 overflow-y-auto custom-scroll space-y-1.5 text-[11px] pr-1"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btn-cancel-zip" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition">Hủy tải xuống</button>
+      </div>
     </div>
   </div>
 
@@ -470,8 +508,17 @@
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     }
 
-    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-    const defaultDevice = isMobile ? 'Điện thoại' : 'Máy tính';
+    function detectDeviceInfo() {
+      const ua = navigator.userAgent || '';
+      const isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua)
+        || (/Android/i.test(ua) && !/Mobile/i.test(ua))
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isTablet) return { label: 'Máy tính bảng', icon: 'tablet' };
+      if (/Android|iPhone|iPod|Windows Phone|Mobile/i.test(ua)) return { label: 'Điện thoại', icon: 'smartphone' };
+      return { label: 'Máy tính', icon: 'monitor' };
+    }
+    const deviceInfo = detectDeviceInfo();
+    const defaultDevice = deviceInfo.label;
     const savedPrefs = safeGetStorage(PREFS_KEY) || {};
 
     const state = {
@@ -661,28 +708,16 @@
     }
 
     function setConnectionStatus(status, message) {
-      const badge = document.getElementById('status-badge');
-      const dot = document.getElementById('status-dot');
-      const label = document.getElementById('status-text');
       const pill = document.getElementById('realtime-pill');
       const errBanner = document.getElementById('error-banner');
 
       if (status === 'online') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot';
-        label.textContent = 'Trực tuyến';
-        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span><span class="text-emerald-700 font-semibold">Đang lắng nghe</span>';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span><span class="text-emerald-700 font-semibold">Đang trực tuyến</span>';
         errBanner.classList.add('hidden');
       } else if (status === 'connecting') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 pulse-dot';
-        label.textContent = 'Đang kết nối...';
         pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500 pulse-dot"></span><span class="text-indigo-700">Đang kết nối...</span>';
         errBanner.classList.add('hidden');
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-        label.textContent = 'Mất kết nối';
         pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-600">Ngoại tuyến</span>';
         document.getElementById('error-banner-text').textContent = message || 'Không thể kết nối máy chủ.';
         errBanner.classList.remove('hidden');
@@ -702,10 +737,18 @@
         if (!res.ok) throw new Error('Không thể tải cấu hình.');
         const envelope = await res.json();
         const cfg = await decryptPayload(envelope);
-        try {
-          const savedFolder = localStorage.getItem('filedrop_selected_folder');
-          if (savedFolder && savedFolder.trim()) cfg.room = sanitizeIdent(savedFolder, cfg.room);
-        } catch (e) {}
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlFolder = (urlParams.get('folder') || '').trim();
+        if (urlFolder) {
+          cfg.room = sanitizeIdent(urlFolder, cfg.room);
+          try { localStorage.setItem('filedrop_selected_folder', cfg.room); } catch (e) {}
+        } else {
+          try {
+            const savedFolder = localStorage.getItem('filedrop_selected_folder');
+            if (savedFolder && savedFolder.trim()) cfg.room = sanitizeIdent(savedFolder, cfg.room);
+          } catch (e) {}
+          syncFolderUrlParam(cfg.room);
+        }
         state.config = cfg;
         await connectClient(cfg);
       } catch (err) {
@@ -978,13 +1021,175 @@
       }
     }
 
+    function syncFolderUrlParam(folder) {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('folder', folder);
+        window.history.replaceState(null, '', u.toString());
+      } catch (e) {}
+    }
+
+    let pendingEditNoteId = null;
+    function openEditNoteModal(fileObj) {
+      if (!fileObj) return;
+      pendingEditNoteId = fileObj.id;
+      document.getElementById('edit-note-filename').textContent = fileObj.file_name || '';
+      document.getElementById('edit-note-input').value = fileObj.note || '';
+      openModal('modal-edit-note');
+      setTimeout(() => document.getElementById('edit-note-input').focus(), 50);
+    }
+
+    async function saveEditedNote() {
+      if (!pendingEditNoteId || !state.client) return;
+      const newNote = document.getElementById('edit-note-input').value.trim();
+      const btn = document.getElementById('btn-save-note');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      try {
+        const { error } = await state.client
+          .from(state.config.table)
+          .update({ note: newNote || null })
+          .eq('id', pendingEditNoteId);
+        if (error) throw error;
+        const target = state.files.find(f => f.id === pendingEditNoteId);
+        if (target) target.note = newNote;
+        closeModal('modal-edit-note');
+        pendingEditNoteId = null;
+        renderFiles();
+        showToast({ type: 'success', title: 'Đã cập nhật ghi chú', message: newNote || '(Đã xóa ghi chú)' });
+      } catch (err) {
+        showToast({ type: 'error', title: 'Không thể lưu ghi chú', message: err.message || 'Kiểm tra quyền cập nhật trên bảng.' });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lưu';
+      }
+    }
+
+    let zipAbortController = null;
+    let zipCanceled = false;
+
+    function updateZipItemRow(id, label, cls) {
+      const el = document.getElementById('zip-item-' + id);
+      if (!el) return;
+      el.textContent = label;
+      el.className = 'text-[11px] font-medium shrink-0 ' + cls;
+    }
+
     async function batchDownloadSelected() {
       const selected = state.files.filter(f => state.selectedIds.has(f.id));
       if (!selected.length) return;
-      showToast({ type: 'info', title: `Đang tải ${selected.length} tệp`, message: 'Vui lòng giữ trình duyệt mở trong giây lát.', duration: 3500 });
-      for (let i = 0; i < selected.length; i++) {
-        await triggerBlobDownload(selected[i]);
-        if (i < selected.length - 1) await new Promise(r => setTimeout(r, 350));
+
+      zipCanceled = false;
+      zipAbortController = new AbortController();
+      const statusText = document.getElementById('zip-status-text');
+      const percentEl = document.getElementById('zip-percent');
+      const barEl = document.getElementById('zip-progress-bar');
+      const listBox = document.getElementById('zip-file-list');
+      const cancelBtn = document.getElementById('btn-cancel-zip');
+
+      const setProg = (pct, msg) => {
+        const p = Math.min(100, Math.max(0, Math.round(pct)));
+        barEl.style.width = p + '%';
+        percentEl.textContent = p + '%';
+        if (msg) statusText.textContent = msg;
+      };
+
+      listBox.innerHTML = selected.map((f, i) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+          <span class="truncate text-slate-700">${escapeHtml(f.file_name)}</span>
+          <span id="zip-item-${i}" class="text-[11px] font-medium shrink-0 text-slate-400">Chờ...</span>
+        </div>`).join('');
+
+      cancelBtn.disabled = false;
+      cancelBtn.textContent = 'Hủy tải xuống';
+      setProg(0, 'Đang chuẩn bị bộ nén...');
+      openModal('modal-zip');
+
+      try {
+        const hasZip = window.JSZip ? true : await loadScriptOptional('./libs/jszip.min.js');
+        if (!hasZip || !window.JSZip) {
+          // Dự phòng: tải lần lượt nếu chưa có jszip.min.js
+          for (let i = 0; i < selected.length; i++) {
+            if (zipCanceled) throw new Error('CANCELED');
+            updateZipItemRow(i, 'Đang tải...', 'text-indigo-600');
+            setProg((i / selected.length) * 100, `Đang tải (${i + 1}/${selected.length}): ${selected[i].file_name}`);
+            const res = await fetch(selected[i].file_url, { signal: zipAbortController.signal });
+            if (!res.ok) { updateZipItemRow(i, 'Lỗi', 'text-rose-600'); continue; }
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = selected[i].file_name || 'tai-ve';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            updateZipItemRow(i, 'Xong', 'text-emerald-600');
+          }
+          setProg(100, 'Hoàn tất tải xuống!');
+          setTimeout(() => closeModal('modal-zip'), 700);
+          return;
+        }
+
+        const zip = new window.JSZip();
+        const usedNames = {};
+        let okCount = 0;
+
+        for (let i = 0; i < selected.length; i++) {
+          if (zipCanceled) throw new Error('CANCELED');
+          const f = selected[i];
+          updateZipItemRow(i, 'Đang tải...', 'text-indigo-600');
+          setProg((i / selected.length) * 70, `Đang tải (${i + 1}/${selected.length}): ${f.file_name}`);
+          try {
+            const res = await fetch(f.file_url, { signal: zipAbortController.signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const blob = await res.blob();
+            // Tránh trùng tên trong file zip
+            let name = f.file_name || `tep-${i + 1}`;
+            if (usedNames[name]) {
+              const dot = name.lastIndexOf('.');
+              const stem = dot > 0 ? name.slice(0, dot) : name;
+              const ext = dot > 0 ? name.slice(dot) : '';
+              name = `${stem} (${usedNames[name]})${ext}`;
+            }
+            usedNames[f.file_name || `tep-${i + 1}`] = (usedNames[f.file_name || `tep-${i + 1}`] || 0) + 1;
+            zip.file(name, blob);
+            okCount++;
+            updateZipItemRow(i, 'Đã thêm', 'text-emerald-600');
+          } catch (err) {
+            if (zipCanceled || err.name === 'AbortError') throw new Error('CANCELED');
+            updateZipItemRow(i, 'Lỗi', 'text-rose-600');
+          }
+        }
+
+        if (!okCount) throw new Error('Không tải được tệp nào.');
+        if (zipCanceled) throw new Error('CANCELED');
+
+        cancelBtn.textContent = 'Hủy';
+        setProg(75, `Đang nén ${okCount} tệp thành ZIP...`);
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 5 } }, (meta) => {
+          if (!zipCanceled) setProg(75 + (meta.percent * 0.25), `Đang nén ZIP... ${Math.round(meta.percent)}%`);
+        });
+        if (zipCanceled) throw new Error('CANCELED');
+
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        const zipName = `TruyenTep_${state.config.room}_${stamp}.zip`;
+        const dlUrl = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = dlUrl; a.download = zipName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+
+        setProg(100, `Đã tạo ${zipName}!`);
+        showToast({ type: 'success', title: 'Tải xuống hoàn tất', message: `Đã nén ${okCount} tệp vào ${zipName}.` });
+        setTimeout(() => closeModal('modal-zip'), 900);
+      } catch (err) {
+        if (err.message === 'CANCELED') {
+          showToast({ type: 'info', title: 'Đã hủy tải xuống', message: 'Tiến trình tải & nén tệp đã dừng.' });
+        } else {
+          showToast({ type: 'error', title: 'Không thể tạo tệp ZIP', message: err.message || 'Vui lòng thử lại.' });
+        }
+        closeModal('modal-zip');
+      } finally {
+        zipAbortController = null;
       }
     }
 
@@ -1052,9 +1257,7 @@
       }
 
       const note = document.getElementById('note-input').value.trim();
-      const sender = document.getElementById('sender-input').value.trim() || defaultDevice;
-      state.prefs.senderName = sender;
-      safeSetStorage(PREFS_KEY, state.prefs);
+      const sender = defaultDevice;
 
       for (const file of files) {
         const tempId = Math.random().toString(36).slice(2, 9);
@@ -1176,6 +1379,7 @@
                   <button data-action="download" data-id="${safeId}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
                   </button>
+                  <button data-action="edit-note" data-id="${safeId}" title="Sửa ghi chú" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                   <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
                   <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
                   <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -1209,7 +1413,8 @@
                 <span class="text-[11px] text-slate-400 hidden md:inline">${formatRelativeTime(f.created_at)}</span>
                 <button data-action="preview" data-id="${safeId}" title="Xem" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
                 <button data-action="download" data-id="${safeId}" title="Tải về" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
-                <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                <button data-action="edit-note" data-id="${safeId}" title="Sửa ghi chú" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
                 <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
                 <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
@@ -1261,7 +1466,8 @@
                 <button data-action="download" data-id="${safeId}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
                 </button>
-                <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                <button data-action="edit-note" data-id="${safeId}" title="Sửa ghi chú" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
                 <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
                 <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
@@ -1506,12 +1712,8 @@
     }
 
     function bindEvents() {
-      document.getElementById('device-tag-text').textContent = defaultDevice;
-      document.getElementById('sender-input').value = state.prefs.senderName;
-      document.getElementById('sender-input').addEventListener('change', (e) => {
-        state.prefs.senderName = e.target.value.trim() || defaultDevice;
-        safeSetStorage(PREFS_KEY, state.prefs);
-      });
+      document.getElementById('device-tag-text').textContent = deviceInfo.label;
+      document.getElementById('device-icon').setAttribute('data-lucide', deviceInfo.icon);
 
       const dropZone = document.getElementById('drop-zone');
       const fileInput = document.getElementById('file-input');
@@ -1546,6 +1748,11 @@
         if (action === 'select') {
           if (t.checked) state.selectedIds.add(id); else state.selectedIds.delete(id);
           renderFiles();
+          return;
+        }
+        if (action === 'edit-note') {
+          const f = state.files.find((x) => x.id === id);
+          if (f) openEditNoteModal(f);
           return;
         }
         if (action === 'share') {
@@ -1610,6 +1817,11 @@
         renderFiles();
       });
       document.getElementById('btn-batch-download').addEventListener('click', batchDownloadSelected);
+      document.getElementById('btn-save-note').addEventListener('click', saveEditedNote);
+      document.getElementById('btn-cancel-zip').addEventListener('click', () => {
+        zipCanceled = true;
+        if (zipAbortController) { try { zipAbortController.abort(); } catch (e) {} }
+      });
       document.getElementById('btn-batch-clear').addEventListener('click', () => { state.selectedIds.clear(); renderFiles(); });
       document.getElementById('btn-share-copy').addEventListener('click', () => copyText(currentShareUrl, `Đã sao chép liên kết ${currentShareName}`));
       document.getElementById('btn-share-native').addEventListener('click', async () => {
@@ -1687,6 +1899,7 @@
       document.getElementById('btn-apply-room').addEventListener('click', async () => {
         state.config.room = sanitizeIdent(document.getElementById('quick-room-input').value, 'phong-chinh');
         try { localStorage.setItem('filedrop_selected_folder', state.config.room); } catch (e) {}
+        syncFolderUrlParam(state.config.room);
         state.selectedIds.clear();
         closeModal('modal-room');
         if (state.config.url && state.config.key) await connectClient(state.config);
@@ -1695,7 +1908,7 @@
       document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
       document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); }));
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { ['modal-room', 'modal-preview', 'modal-delete', 'modal-share'].forEach(closeModal); document.getElementById('notify-menu').classList.add('hidden'); }
+        if (e.key === 'Escape') { ['modal-room', 'modal-preview', 'modal-delete', 'modal-share', 'modal-edit-note'].forEach(closeModal); document.getElementById('notify-menu').classList.add('hidden'); }
       });
     }
 
