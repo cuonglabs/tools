@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Truyền Tệp — Điện Thoại & Máy Tính</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M20 26h24m0 0-7-7m7 7-7 7M44 38H20m0 0 7-7m-7 7 7 7' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <script src="./libs/tailwindcss.js"></script>
+  <script src="./libs/lucide.min.js"></script>
+  <script src="./libs/supabase.js"></script>
+  <script>
+    (function(){try{var t=localStorage.getItem('filedrop_theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark-theme');}}catch(e){}})();
+  </script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .drop-zone-active {
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+      transform: scale(1.01);
+    }
+    @keyframes slideIn {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOut {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(110%); opacity: 0; }
+    }
+    .toast-enter { animation: slideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .toast-exit { animation: slideOut 0.22s ease-in forwards; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    .pulse-dot { animation: pulseDot 1.8s infinite ease-in-out; }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+    }
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
+
+    html.dark-theme body { background-color: #0f172a; color: #f1f5f9; }
+    html.dark-theme header, html.dark-theme .bg-white, html.dark-theme .bg-white\/90 { background-color: #1e293b !important; color: #f1f5f9; }
+    html.dark-theme .bg-slate-50, html.dark-theme .bg-slate-50\/70 { background-color: #0f172a !important; }
+    html.dark-theme .bg-slate-100 { background-color: #334155 !important; }
+    html.dark-theme .border-slate-200, html.dark-theme .border-slate-100 { border-color: #334155 !important; }
+    html.dark-theme .text-slate-900 { color: #f8fafc !important; }
+    html.dark-theme .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark-theme .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark-theme .text-slate-600 { color: #94a3b8 !important; }
+    html.dark-theme .text-slate-500 { color: #94a3b8 !important; }
+    html.dark-theme input, html.dark-theme textarea, html.dark-theme select { background-color: #0f172a; color: #f1f5f9; border-color: #334155; }
+    html.dark-theme .bg-indigo-50, html.dark-theme .bg-indigo-50\/70 { background-color: rgba(79,70,229,0.18) !important; }
+    html.dark-theme .border-indigo-100 { border-color: rgba(99,102,241,0.35) !important; }
+    html.dark-theme .drop-zone-active { background-color: rgba(79,70,229,0.22) !important; }
+    html.dark-theme #notify-menu { background-color: #1e293b !important; border-color: #334155 !important; }
+    html.dark-theme .hover\:bg-slate-100:hover, html.dark-theme .hover\:bg-slate-200:hover, html.dark-theme .hover\:bg-slate-50:hover { background-color: #334155 !important; }
+    html.dark-theme table.preview-table th { background-color: #1e293b; color: #e2e8f0; border-color: #334155; }
+    html.dark-theme table.preview-table td { border-color: #334155; color: #cbd5e1; }
+    table.preview-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    table.preview-table th, table.preview-table td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
+    table.preview-table th { background-color: #e2e8f0; font-weight: 600; }
+    .docx-view { background: #fff; color: #0f172a; padding: 20px; border-radius: 12px; max-height: 62vh; overflow: auto; width: 100%; font-size: 13px; line-height: 1.6; }
+    .docx-view h1, .docx-view h2, .docx-view h3 { font-weight: 700; margin: 12px 0 6px; }
+    .docx-view p { margin: 6px 0; }
+    .docx-view table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+    .docx-view td, .docx-view th { border: 1px solid #cbd5e1; padding: 6px 8px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"></div>
+
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">Truyền Tệp</h1>
+
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-room" title="Đổi thư mục" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          <i data-lucide="hash" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span id="header-room-label">phong-chinh</span>
+        </button>
+
+        <button id="btn-theme" title="Chuyển giao diện sáng/tối" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="moon" class="w-4.5 h-4.5"></i>
+        </button>
+        <button id="btn-sound" title="Bật/tắt âm báo" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="volume-2" class="w-4.5 h-4.5"></i>
+        </button>
+
+        <div class="relative" id="notify-wrap">
+          <button id="btn-notify-perm" title="Lịch sử thông báo" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="bell" class="w-4.5 h-4.5"></i>
+            <span id="unread-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <div id="notify-menu" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-50">
+            <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900">Lịch sử thông báo</span>
+              <div class="flex items-center gap-2 text-[11px]">
+                <button type="button" id="btn-noti-mark-all" class="font-semibold text-indigo-600 hover:text-indigo-700">Đã xem hết</button>
+                <span class="text-slate-300">•</span>
+                <button type="button" id="btn-noti-clear" class="text-slate-500 hover:text-rose-600">Xóa</button>
+              </div>
+            </div>
+            <div id="notify-list" class="max-h-80 overflow-y-auto custom-scroll divide-y divide-slate-100"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <div id="error-banner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs text-rose-800">
+        <i data-lucide="wifi-off" class="w-4 h-4 text-rose-600 shrink-0"></i>
+        <span id="error-banner-text">Không thể kết nối máy chủ.</span>
+      </div>
+      <button id="btn-retry" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition shrink-0">Thử lại</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-slate-900">Tải lên tệp</h2>
+          <span id="device-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium">
+            <i id="device-icon" data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            <span id="device-tag-text">Máy tính</span>
+          </span>
+        </div>
+
+        <div class="mb-3">
+          <input id="note-input" type="text" placeholder="Nhập ghi chú kèm theo tệp..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div id="drop-zone" class="flex-1 min-h-[190px] border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl bg-slate-50/70 transition-all duration-200 flex flex-col items-center justify-center p-6 text-center cursor-pointer select-none">
+          <input id="file-input" type="file" multiple class="hidden" />
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 shadow-xs">
+            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-semibold text-slate-800">Kéo thả file vào đây, hoặc <span class="text-indigo-600 underline underline-offset-2">chọn từ thiết bị</span></p>
+          <p class="text-xs text-slate-500 mt-1">Ảnh, PDF, tài liệu, video, tệp nén (tối đa 50 MB / tệp)</p>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" id="btn-pick-files" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
+              <i data-lucide="folder-up" class="w-3.5 h-3.5"></i>
+              Chọn tệp
+            </button>
+            <button type="button" id="btn-paste-hint" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition">
+              <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+              Dán ảnh (Ctrl+V)
+            </button>
+          </div>
+        </div>
+
+
+
+        <div id="upload-progress-list" class="mt-3 space-y-2 hidden"></div>
+      </section>
+
+      <aside class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900">Trạng thái</h2>
+            <span id="realtime-pill" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+              <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+              Chờ kết nối
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <p class="text-[11px] font-medium text-slate-500">Tổng số tệp</p>
+              <p id="stat-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+            </div>
+            <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3">
+              <p class="text-[11px] font-medium text-indigo-600">Tệp mới</p>
+              <p id="stat-unread" class="text-2xl font-bold text-indigo-700 mt-0.5">0</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-100 p-3 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-medium text-slate-500">Dung lượng</p>
+              <p id="stat-size" class="text-sm font-semibold text-slate-900 mt-0.5">0 B</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] font-medium text-slate-500">Thư mục</p>
+              <p id="stat-room" class="text-sm font-semibold text-indigo-600 mt-0.5">phong-chinh</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-slate-400"></i>
+              Thông báo trình duyệt
+            </span>
+            <button id="btn-toggle-browser-notify" class="font-semibold text-indigo-600 hover:text-indigo-700">Bật</button>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-400"></i>
+              Âm báo tin nhắn
+            </span>
+            <button id="btn-toggle-sound-text" class="font-semibold text-emerald-600 hover:text-emerald-700">Đang bật</button>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="filter-tabs">
+          <button data-filter="all" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Tất cả</button>
+          <button data-filter="image" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Ảnh</button>
+          <button data-filter="doc" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Tài liệu</button>
+          <button data-filter="video" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Video</button>
+          <button data-filter="audio" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Nhạc</button>
+          <button data-filter="other" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Khác</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <button id="btn-refresh" type="button" title="Làm mới danh sách tệp" class="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shrink-0">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <div class="relative flex-1 md:w-60">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Tìm tệp, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div id="sort-modes" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="group" aria-label="Sắp xếp tệp">
+            <button type="button" data-sort="date" title="Sắp xếp theo ngày" class="sort-btn p-1.5 rounded-lg transition">
+              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-sort="size" title="Sắp xếp theo dung lượng" class="sort-btn p-1.5 rounded-lg transition">
+              <i data-lucide="hard-drive" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-sort="device" title="Sắp xếp theo thiết bị" class="sort-btn p-1.5 rounded-lg transition">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-sort="type" title="Sắp xếp theo loại tệp" class="sort-btn p-1.5 rounded-lg transition">
+              <i data-lucide="file-type" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="view-modes" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="group" aria-label="Chế độ hiển thị">
+            <button type="button" data-view="detail" title="Hiển thị chi tiết" class="view-btn p-1.5 rounded-lg transition">
+              <i data-lucide="list" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-view="grid" title="Hiển thị dạng lưới" class="view-btn p-1.5 rounded-lg transition">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-view="compact" title="Hiển thị gọn nhẹ" class="view-btn p-1.5 rounded-lg transition">
+              <i data-lucide="align-justify" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="batch-bar" class="hidden px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5">
+          <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
+            <input id="chk-select-all" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span id="batch-count">Đã chọn 0 tệp</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-batch-download" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition shadow-xs">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Tải đã chọn
+          </button>
+          <button type="button" id="btn-batch-clear" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-medium transition">
+            Bỏ chọn
+          </button>
+        </div>
+      </div>
+
+      <div id="file-list-wrap" class="min-h-[260px] flex flex-col">
+        <div id="file-list" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div id="empty-state" class="flex-1 flex flex-col items-center justify-center py-14 px-6 text-center">
+          <div id="empty-icon-wrap" class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="loader-circle" class="w-6 h-6 animate-spin"></i>
+          </div>
+          <p id="empty-title" class="text-sm font-semibold text-slate-700">Đang tải ...</p>
+          <p id="empty-subtitle" class="text-xs text-slate-500 mt-1">Vui lòng chờ trong giây lát.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-room" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Đổi thư mục</h3>
+        <button data-close="modal-room" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <input id="quick-room-input" type="text" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button id="btn-apply-room" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-preview" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="preview-title" class="text-sm font-bold text-slate-900 truncate">Xem trước</h3>
+          <p id="preview-meta" class="text-[11px] text-slate-500 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="preview-download" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Tải về
+          </button>
+          <button data-close="modal-preview" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="preview-body" class="p-4 bg-slate-50 overflow-auto flex-1 flex items-center justify-center min-h-[260px]"></div>
+    </div>
+  </div>
+
+
+  <div id="modal-share" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-slate-900">Chia sẻ liên kết</h3>
+          <p id="share-filename" class="text-[11px] text-slate-500 truncate mt-0.5"></p>
+        </div>
+        <button data-close="modal-share" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="share-url-input" type="text" readonly class="flex-1 px-3 py-2 text-[11px] font-mono rounded-xl border border-slate-200 bg-slate-50 text-slate-700" />
+        <button type="button" id="btn-share-copy" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0">Chép</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <a id="share-zalo" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-100 transition">Zalo</a>
+        <a id="share-fb" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 transition">Facebook</a>
+        <a id="share-tg" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-100 transition">Telegram</a>
+        <a id="share-mail" href="#" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Email</a>
+      </div>
+      <button type="button" id="btn-share-native" class="hidden w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+        Chia sẻ qua ứng dụng khác
+      </button>
+    </div>
+  </div>
+
+
+  <div id="modal-edit-note" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-slate-900">Sửa ghi chú</h3>
+          <p id="edit-note-filename" class="text-[11px] text-slate-500 truncate mt-0.5"></p>
+        </div>
+        <button data-close="modal-edit-note" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <textarea id="edit-note-input" rows="3" placeholder="Nhập ghi chú mới cho tệp..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div class="flex justify-end gap-2">
+        <button data-close="modal-edit-note" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+        <button id="btn-save-note" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-zip" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="file-archive" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900">Đang tải & nén tệp</h3>
+            <p id="zip-status-text" class="text-[11px] text-slate-500 truncate">Đang chuẩn bị...</p>
+          </div>
+        </div>
+        <span id="zip-percent" class="text-xs font-bold text-indigo-600 shrink-0">0%</span>
+      </div>
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="zip-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-200" style="width:0%"></div>
+      </div>
+      <div id="zip-file-list" class="max-h-48 overflow-y-auto custom-scroll space-y-1.5 text-[11px] pr-1"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btn-cancel-zip" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition">Hủy tải xuống</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-delete" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Xóa tệp này?</h3>
+          <p id="delete-filename" class="text-xs text-slate-500 break-all mt-0.5"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button data-close="modal-delete" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+        <button id="btn-confirm-delete" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* VAULT_SECRET_START */
+    function _unmaskSeg(arr, mask, shift) {
+      return arr.map((v, i) => (((v - shift - i * 3) & 0xff) ^ mask));
+    }
+    function _segA() { return _unmaskSeg([35, 40, 132, 120, 125], 0x5a, 7); }
+    function _segB() { return _unmaskSeg([158, 165, 147, 11, 230], 0xa3, 13); }
+    function _segC() { return _unmaskSeg([24, 90, 54, 137, 112], 0x3c, 19); }
+    function _segD() { return _unmaskSeg([96, 39, 95, 102], 0x77, 29); }
+
+    async function _deriveVaultSecret(hashRounds = 256) {
+      const merged = new Uint8Array([..._segA(), ..._segB(), ..._segC(), ..._segD()]);
+      let digest = await crypto.subtle.digest('SHA-256', merged);
+      const rounds = Math.max(16, Math.min(5000, Number(hashRounds) || 256));
+      for (let i = 0; i < rounds; i++) {
+        const prev = new Uint8Array(digest);
+        const buf = new Uint8Array(prev.length + 4);
+        buf.set(prev, 0);
+        buf[prev.length] = (i >>> 24) & 0xff;
+        buf[prev.length + 1] = (i >>> 16) & 0xff;
+        buf[prev.length + 2] = (i >>> 8) & 0xff;
+        buf[prev.length + 3] = i & 0xff;
+        digest = await crypto.subtle.digest('SHA-256', buf);
+      }
+      return new Uint8Array(digest);
+    }
+    /* VAULT_SECRET_END */
+
+    function _b64ToBytes(b64) {
+      const bin = atob(String(b64 || ''));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptPayload(env) {
+      if (!env || !env.data || !env.iv || !env.salt) throw new Error('ERR_CFG');
+      if (!window.crypto || !window.crypto.subtle) throw new Error('ERR_CRYPTO');
+      const salt = _b64ToBytes(env.salt);
+      const iv = _b64ToBytes(env.iv);
+      const cipher = _b64ToBytes(env.data);
+      const rounds = Number(env.rounds) || 100000;
+      const hashRounds = Number(env.hashRounds) || 256;
+
+      const secretBytes = await _deriveVaultSecret(hashRounds);
+      const km = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+        km,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+      const cfg = JSON.parse(new TextDecoder().decode(plainBuf));
+      if (!cfg.url || !cfg.key) throw new Error('ERR_CFG');
+      return {
+        url: String(cfg.url).trim().replace(/\/+$/, ''),
+        key: String(cfg.key).trim(),
+        bucket: sanitizeIdent(cfg.bucket, 'transfers'),
+        table: sanitizeIdent(cfg.table, 'file_transfers'),
+        room: sanitizeIdent(cfg.room, 'phong-chinh'),
+        vapidPublicKey: String(cfg.vapidPublicKey || '').trim(),
+      };
+    }
+
+    const PREFS_KEY = 'filedrop_prefs';
+    function safeGetStorage(k) {
+      try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+    }
+    function safeSetStorage(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+
+    function detectDeviceInfo() {
+      const ua = navigator.userAgent || '';
+      const isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua)
+        || (/Android/i.test(ua) && !/Mobile/i.test(ua))
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isTablet) return { label: 'Máy tính bảng', icon: 'tablet' };
+      if (/Android|iPhone|iPod|Windows Phone|Mobile/i.test(ua)) return { label: 'Điện thoại', icon: 'smartphone' };
+      return { label: 'Máy tính', icon: 'monitor' };
+    }
+    const deviceInfo = detectDeviceInfo();
+    const defaultDevice = deviceInfo.label;
+    const savedPrefs = safeGetStorage(PREFS_KEY) || {};
+
+    const state = {
+      connected: false,
+      listStatus: 'loading', // 'loading' | 'error' | 'ready'
+      config: { url: '', key: '', bucket: 'transfers', table: 'file_transfers', room: 'phong-chinh' },
+      prefs: {
+        soundEnabled: savedPrefs.soundEnabled !== false,
+        senderName: savedPrefs.senderName || defaultDevice,
+      },
+      client: null,
+      channel: null,
+      files: [],
+      unreadIds: new Set(),
+      selectedIds: new Set(),
+      sortBy: (function(){try{const s=JSON.parse(localStorage.getItem('filedrop_sort')||'{}');return ['date','size','device','type'].includes(s.by)?s.by:'date';}catch(e){return 'date';}})(),
+      sortDir: (function(){try{const s=JSON.parse(localStorage.getItem('filedrop_sort')||'{}');return s.dir==='asc'?'asc':'desc';}catch(e){return 'desc';}})(),
+      filter: 'all',
+      viewMode: (function(){try{const v=localStorage.getItem('filedrop_view_mode');return ['detail','grid','compact'].includes(v)?v:'detail';}catch(e){return 'detail';}})(),
+      search: '',
+      pendingDeleteId: null,
+      baseTitle: document.title,
+      audioCtx: null,
+    };
+
+    function sanitizeIdent(value, fallback) {
+      const cleaned = String(value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      return cleaned || fallback;
+    }
+
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + ' MB';
+      return (n / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    function formatRelativeTime(iso) {
+      const date = new Date(iso);
+      const s = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+      if (s < 15) return 'Vừa xong';
+      if (s < 60) return s + ' giây trước';
+      const m = Math.floor(s / 60);
+      if (m < 60) return m + ' phút trước';
+      const h = Math.floor(m / 60);
+      if (h < 24) return h + ' giờ trước';
+      return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getFileCategory(mime, name) {
+      const m = (mime || '').toLowerCase();
+      const n = (name || '').toLowerCase();
+      if (m.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|heic|bmp)$/.test(n)) return 'image';
+      if (m.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi|m4v)$/.test(n)) return 'video';
+      if (m.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac)$/.test(n)) return 'audio';
+      if (m.includes('pdf') || m.includes('word') || m.includes('sheet') || m.includes('excel') || m.includes('text') || /\.(pdf|docx?|xlsx?|pptx?|txt|csv|md)$/.test(n)) return 'doc';
+      return 'other';
+    }
+
+    function getFileIconMeta(cat) {
+      switch (cat) {
+        case 'image': return { icon: 'image', bg: 'bg-emerald-50', text: 'text-emerald-600' };
+        case 'video': return { icon: 'film', bg: 'bg-violet-50', text: 'text-violet-600' };
+        case 'audio': return { icon: 'music', bg: 'bg-fuchsia-50', text: 'text-fuchsia-600' };
+        case 'doc': return { icon: 'file-text', bg: 'bg-sky-50', text: 'text-sky-600' };
+        default: return { icon: 'file-archive', bg: 'bg-amber-50', text: 'text-amber-600' };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    async function copyText(text, successMsg) {
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+      }
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+      if (ok) showToast({ type: 'success', title: 'Đã sao chép', message: successMsg || 'Đã lưu vào bộ nhớ tạm.' });
+      else showToast({ type: 'error', title: 'Không thể sao chép', message: 'Vui lòng sao chép thủ công.' });
+    }
+
+    function playNotificationChime() {
+      if (!state.prefs.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!state.audioCtx) state.audioCtx = new AudioCtx();
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+        const now = state.audioCtx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.38);
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.42);
+        });
+      } catch (e) {}
+    }
+
+
+    let swRegistration = null;
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const out = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; i++) out[i] = rawData.charCodeAt(i);
+      return out;
+    }
+
+    async function registerServiceWorkerSafe() {
+      if (!('serviceWorker' in navigator)) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      try {
+        swRegistration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        return swRegistration;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function subscribeDeviceToWebPush(silent = false) {
+      if (!state.client || !state.config.vapidPublicKey) return false;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      if (!('PushManager' in window)) return false;
+      try {
+        const reg = swRegistration || (await registerServiceWorkerSafe()) || (await navigator.serviceWorker.ready);
+        if (!reg || !reg.pushManager) return false;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(state.config.vapidPublicKey),
+          });
+        }
+        const json = sub.toJSON();
+        if (!json.endpoint || !json.keys) return false;
+        const { error } = await state.client.from('push_subscriptions').upsert({
+          endpoint: json.endpoint,
+          p256dh: json.keys.p256dh,
+          auth: json.keys.auth,
+          room_code: state.config.room,
+          device_label: defaultDevice,
+        }, { onConflict: 'endpoint' });
+        if (error) throw error;
+        if (!silent) {
+          showToast({ type: 'success', title: 'Đã bật thông báo đẩy', message: `Sẽ báo cả khi đóng trình duyệt (thư mục #${state.config.room}).` });
+        }
+        return true;
+      } catch (err) {
+        if (!silent) {
+          showToast({ type: 'error', title: 'Chưa bật được thông báo đẩy', message: err.message || 'Kiểm tra khóa VAPID hoặc bảng push_subscriptions.' });
+        }
+        return false;
+      }
+    }
+
+    function sendBrowserNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try { new Notification(title, { body }); } catch (e) {}
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function updateNotificationUI() {
+      const btnText = document.getElementById('btn-toggle-browser-notify');
+      if (!('Notification' in window)) {
+        btnText.textContent = 'Không hỗ trợ';
+        btnText.className = 'font-medium text-slate-400 cursor-default';
+      } else if (Notification.permission === 'granted') {
+        btnText.textContent = 'Đang bật';
+        btnText.className = 'font-semibold text-emerald-600';
+      } else if (Notification.permission === 'denied') {
+        btnText.textContent = 'Đã chặn';
+        btnText.className = 'font-semibold text-rose-500';
+      } else {
+        btnText.textContent = 'Bật';
+        btnText.className = 'font-semibold text-indigo-600 hover:text-indigo-700';
+      }
+
+      document.getElementById('btn-sound').innerHTML = `<i data-lucide="${state.prefs.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4.5 h-4.5"></i>`;
+      const soundText = document.getElementById('btn-toggle-sound-text');
+      soundText.textContent = state.prefs.soundEnabled ? 'Đang bật' : 'Đã tắt';
+      soundText.className = state.prefs.soundEnabled
+        ? 'font-semibold text-emerald-600 hover:text-emerald-700'
+        : 'font-semibold text-slate-400 hover:text-slate-600';
+      refreshIcons();
+    }
+
+    function showToast({ type = 'info', title, message, actionLabel, onAction, duration = 4500 }) {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: { border: 'border-emerald-200', iconBg: 'bg-emerald-50', iconText: 'text-emerald-600', icon: 'check-circle-2' },
+        error: { border: 'border-rose-200', iconBg: 'bg-rose-50', iconText: 'text-rose-600', icon: 'alert-circle' },
+        newfile: { border: 'border-indigo-300', iconBg: 'bg-indigo-600', iconText: 'text-white', icon: 'bell-ring' },
+        info: { border: 'border-slate-200', iconBg: 'bg-slate-100', iconText: 'text-slate-600', icon: 'info' },
+      };
+      const c = colors[type] || colors.info;
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto toast-enter bg-white border ${c.border} rounded-2xl shadow-lg p-3.5 flex items-start gap-3`;
+      el.innerHTML = `
+        <div class="w-8 h-8 rounded-xl ${c.iconBg} ${c.iconText} flex items-center justify-center shrink-0">
+          <i data-lucide="${c.icon}" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(title)}</p>
+          <p class="text-[11px] text-slate-600 mt-0.5 break-words">${escapeHtml(message)}</p>
+          ${actionLabel ? `<button type="button" class="toast-action mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">${escapeHtml(actionLabel)} →</button>` : ''}
+        </div>
+        <button type="button" class="toast-close p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      `;
+      container.appendChild(el);
+      refreshIcons();
+      const close = () => {
+        el.classList.remove('toast-enter');
+        el.classList.add('toast-exit');
+        setTimeout(() => el.remove(), 220);
+      };
+      el.querySelector('.toast-close').addEventListener('click', close);
+      if (actionLabel && typeof onAction === 'function') {
+        el.querySelector('.toast-action').addEventListener('click', () => { onAction(); close(); });
+      }
+      if (duration > 0) setTimeout(close, duration);
+    }
+
+    function setConnectionStatus(status, message) {
+      const pill = document.getElementById('realtime-pill');
+      const errBanner = document.getElementById('error-banner');
+
+      if (status === 'online') {
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span><span class="text-emerald-700 font-semibold">Đang trực tuyến</span>';
+        errBanner.classList.add('hidden');
+      } else if (status === 'connecting') {
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500 pulse-dot"></span><span class="text-indigo-700">Đang kết nối...</span>';
+        errBanner.classList.add('hidden');
+      } else {
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-600">Ngoại tuyến</span>';
+        document.getElementById('error-banner-text').textContent = message || 'Không thể kết nối máy chủ.';
+        errBanner.classList.remove('hidden');
+      }
+
+      document.getElementById('header-room-label').textContent = state.config.room;
+      document.getElementById('stat-room').textContent = state.config.room;
+      document.getElementById('quick-room-input').value = state.config.room;
+    }
+
+    async function bootstrap() {
+      cleanupRealtime();
+      state.connected = false;
+      state.listStatus = 'loading';
+      setConnectionStatus('connecting');
+      renderFiles();
+      try {
+        const res = await fetch('./config.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Không thể tải cấu hình.');
+        const envelope = await res.json();
+        const cfg = await decryptPayload(envelope);
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlFolder = (urlParams.get('folder') || '').trim();
+        if (urlFolder) {
+          cfg.room = sanitizeIdent(urlFolder, cfg.room);
+          try { localStorage.setItem('filedrop_selected_folder', cfg.room); } catch (e) {}
+        } else {
+          try {
+            const savedFolder = localStorage.getItem('filedrop_selected_folder');
+            if (savedFolder && savedFolder.trim()) cfg.room = sanitizeIdent(savedFolder, cfg.room);
+          } catch (e) {}
+          syncFolderUrlParam(cfg.room);
+        }
+        state.config = cfg;
+        await connectClient(cfg);
+      } catch (err) {
+        state.listStatus = 'error';
+        setConnectionStatus('offline', 'Không thể kết nối máy chủ.');
+        renderFiles();
+      }
+    }
+
+    async function connectClient(cfg) {
+      cleanupRealtime();
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        state.listStatus = 'error';
+        setConnectionStatus('offline', 'Không tải được thư viện kết nối.');
+        renderFiles();
+        return;
+      }
+      setConnectionStatus('connecting');
+      try {
+        state.client = window.supabase.createClient(cfg.url, cfg.key);
+        await fetchFiles();
+        subscribeRealtime();
+        state.connected = true;
+        setConnectionStatus('online');
+        registerServiceWorkerSafe().then(() => subscribeDeviceToWebPush(true));
+      } catch (err) {
+        state.connected = false;
+        state.listStatus = 'error';
+        setConnectionStatus('offline', err.message || 'Không thể kết nối máy chủ.');
+        renderFiles();
+      }
+    }
+
+    function cleanupRealtime() {
+      if (state.client && state.channel) {
+        try { state.client.removeChannel(state.channel); } catch (e) {}
+      }
+      state.channel = null;
+    }
+
+    async function fetchFiles() {
+      if (!state.client) return;
+      const { data, error } = await state.client
+        .from(state.config.table)
+        .select('*')
+        .eq('room_code', state.config.room)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      state.files = Array.isArray(data) ? data : [];
+      state.listStatus = 'ready';
+      syncUnreadFromStorage(state.files);
+      renderFiles();
+    }
+
+    function subscribeRealtime() {
+      if (!state.client) return;
+      state.channel = state.client
+        .channel(`room-${state.config.room}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: state.config.table }, (payload) => {
+          const item = payload.new;
+          if (!item || item.room_code !== state.config.room) return;
+          if (state.files.some((f) => f.id === item.id)) return;
+          state.files.unshift(item);
+          notifyNewFile(item);
+          renderFiles();
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: state.config.table }, (payload) => {
+          const deletedId = payload.old && payload.old.id;
+          if (!deletedId) return;
+          state.files = state.files.filter((f) => f.id !== deletedId);
+          state.unreadIds.delete(deletedId);
+          renderFiles();
+        })
+        .subscribe();
+    }
+
+
+    const NOTI_KEY = 'filedrop_noti_history_v1';
+    function loadNotiHistory() {
+      const arr = safeGetStorage(NOTI_KEY);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function saveNotiHistory(list) {
+      safeSetStorage(NOTI_KEY, list.slice(0, 30));
+    }
+    function pushNotiHistory(fileObj) {
+      const list = loadNotiHistory();
+      if (list.some((x) => x.id === fileObj.id)) return;
+      list.unshift({
+        id: fileObj.id,
+        file_name: fileObj.file_name || 'Tệp mới',
+        file_size: Number(fileObj.file_size) || 0,
+        sender_device: fileObj.sender_device || 'Thiết bị khác',
+        room_code: fileObj.room_code || state.config.room,
+        created_at: fileObj.created_at || new Date().toISOString(),
+        read: false,
+      });
+      saveNotiHistory(list);
+      renderNotiMenu();
+    }
+    function markNotiRead(fileId) {
+      const list = loadNotiHistory().map((x) => (x.id === fileId ? { ...x, read: true } : x));
+      saveNotiHistory(list);
+      renderNotiMenu();
+    }
+    function markAllNotiRead() {
+      const list = loadNotiHistory().map((x) => ({ ...x, read: true }));
+      saveNotiHistory(list);
+      markAllSeen();
+      renderNotiMenu();
+    }
+    function clearNotiHistory() {
+      saveNotiHistory([]);
+      renderNotiMenu();
+    }
+    function renderNotiMenu() {
+      const box = document.getElementById('notify-list');
+      if (!box) return;
+      const list = loadNotiHistory();
+      if (!list.length) {
+        box.innerHTML = '<div class="py-8 px-4 text-center text-xs text-slate-500">Chưa có thông báo nào.</div>';
+        return;
+      }
+      box.innerHTML = list.map((item) => {
+        const unread = !item.read || state.unreadIds.has(item.id);
+        return `
+          <button type="button" data-noti-id="${escapeHtml(item.id)}" class="w-full text-left px-3.5 py-2.5 flex items-start gap-2.5 hover:bg-slate-50 transition ${unread ? 'bg-indigo-50/40' : ''}">
+            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${unread ? 'bg-indigo-600' : 'bg-transparent'}"></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(item.file_name)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(item.sender_device)} • ${formatBytes(item.file_size)} • ${formatRelativeTime(item.created_at)}</p>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function notifyNewFile(fileObj) {
+      state.unreadIds.add(fileObj.id);
+      pushNotiHistory(fileObj);
+      playNotificationChime();
+      const sender = fileObj.sender_device || 'Thiết bị khác';
+      sendBrowserNotification('Truyền Tệp — Có tệp mới', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`);
+      showToast({
+        type: 'newfile',
+        title: `Tệp mới từ ${sender}`,
+        message: `${fileObj.file_name} • ${formatBytes(fileObj.file_size)}`,
+        actionLabel: 'Xem ngay',
+        onAction: () => openPreview(fileObj.id),
+        duration: 6500,
+      });
+      updateUnreadBadge();
+    }
+
+    function updateUnreadBadge() {
+      const count = state.unreadIds.size;
+      const badge = document.getElementById('unread-badge');
+      document.getElementById('stat-unread').textContent = String(count);
+      if (count > 0) {
+        badge.textContent = count > 9 ? '9+' : String(count);
+        badge.classList.remove('hidden');
+        document.title = `(${count}) ${state.baseTitle}`;
+      } else {
+        badge.classList.add('hidden');
+        document.title = state.baseTitle;
+      }
+    }
+
+
+    function getSeenKey() {
+      return `filedrop_seen_v1_${state.config.room || 'default'}`;
+    }
+
+    function loadSeenState() {
+      const saved = safeGetStorage(getSeenKey());
+      if (saved && typeof saved === 'object') {
+        return {
+          lastSeenAt: Number(saved.lastSeenAt) || 0,
+          seenIds: new Set(Array.isArray(saved.seenIds) ? saved.seenIds : []),
+        };
+      }
+      return null;
+    }
+
+    function saveSeenState(lastSeenAt, seenIdsSet) {
+      const arr = Array.from(seenIdsSet).slice(-500);
+      safeSetStorage(getSeenKey(), { lastSeenAt, seenIds: arr });
+    }
+
+    function syncUnreadFromStorage(files) {
+      let seen = loadSeenState();
+      if (!seen) {
+        const maxTs = files.reduce((m, f) => Math.max(m, new Date(f.created_at || 0).getTime() || 0), 0);
+        const ids = new Set(files.map((f) => f.id));
+        saveSeenState(maxTs || Date.now(), ids);
+        state.unreadIds.clear();
+        return;
+      }
+      const nextUnread = new Set();
+      for (const f of files) {
+        const ts = new Date(f.created_at || 0).getTime() || 0;
+        if (!seen.seenIds.has(f.id) && ts > seen.lastSeenAt) {
+          nextUnread.add(f.id);
+        }
+      }
+      state.unreadIds = nextUnread;
+      files.filter(f => nextUnread.has(f.id)).forEach(pushNotiHistory);
+      renderNotiMenu();
+    }
+
+    function markFileSeen(fileId) {
+      state.unreadIds.delete(fileId);
+      const seen = loadSeenState() || { lastSeenAt: 0, seenIds: new Set() };
+      seen.seenIds.add(fileId);
+      saveSeenState(seen.lastSeenAt, seen.seenIds);
+      const _nl = loadNotiHistory(); if (_nl.some(x => x.id === fileId && !x.read)) { saveNotiHistory(_nl.map(x => x.id === fileId ? { ...x, read: true } : x)); renderNotiMenu(); }
+      updateUnreadBadge();
+    }
+
+    function markAllSeen() {
+      state.unreadIds.clear();
+      const maxTs = state.files.reduce((m, f) => Math.max(m, new Date(f.created_at || 0).getTime() || 0), Date.now());
+      const seen = loadSeenState() || { lastSeenAt: 0, seenIds: new Set() };
+      for (const f of state.files) seen.seenIds.add(f.id);
+      saveSeenState(Math.max(seen.lastSeenAt, maxTs), seen.seenIds);
+      updateUnreadBadge();
+      renderFiles();
+    }
+
+
+    const SORT_LABELS = { date: 'Ngày', size: 'Dung lượng', device: 'Thiết bị', type: 'Loại tệp' };
+    function updateSortUI() {
+      document.querySelectorAll('.sort-btn').forEach((b) => {
+        const key = b.dataset.sort;
+        const active = key === state.sortBy;
+        const dirText = state.sortDir === 'asc' ? 'tăng dần' : 'giảm dần';
+        b.title = `Sắp xếp theo ${SORT_LABELS[key] || key}${active ? ' (' + dirText + ')' : ''}`;
+        b.className = active
+          ? 'sort-btn p-1.5 rounded-lg bg-white text-indigo-600 shadow-xs transition'
+          : 'sort-btn p-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition';
+      });
+    }
+
+    function sortFilesList(arr) {
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      return [...arr].sort((a, b) => {
+        if (state.sortBy === 'size') {
+          return ((Number(a.file_size) || 0) - (Number(b.file_size) || 0)) * dir;
+        }
+        if (state.sortBy === 'device') {
+          return String(a.sender_device || '').localeCompare(String(b.sender_device || ''), 'vi') * dir;
+        }
+        if (state.sortBy === 'type') {
+          const ea = (a.file_name || '').split('.').pop().toLowerCase();
+          const eb = (b.file_name || '').split('.').pop().toLowerCase();
+          return ea.localeCompare(eb, 'vi') * dir;
+        }
+        return ((new Date(a.created_at || 0).getTime() || 0) - (new Date(b.created_at || 0).getTime() || 0)) * dir;
+      });
+    }
+
+    function updateBatchBarUI(visibleList) {
+      const bar = document.getElementById('batch-bar');
+      const countEl = document.getElementById('batch-count');
+      const chkAll = document.getElementById('chk-select-all');
+      if (!bar || !countEl || !chkAll) return;
+      const n = state.selectedIds.size;
+      if (n > 0) {
+        bar.classList.remove('hidden');
+        countEl.textContent = `Đã chọn ${n} tệp`;
+        const allVisibleSelected = visibleList.length > 0 && visibleList.every(f => state.selectedIds.has(f.id));
+        chkAll.checked = allVisibleSelected;
+      } else {
+        bar.classList.add('hidden');
+        chkAll.checked = false;
+      }
+    }
+
+    function syncFolderUrlParam(folder) {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('folder', folder);
+        window.history.replaceState(null, '', u.toString());
+      } catch (e) {}
+    }
+
+    let pendingEditNoteId = null;
+    function openEditNoteModal(fileObj) {
+      if (!fileObj) return;
+      pendingEditNoteId = fileObj.id;
+      document.getElementById('edit-note-filename').textContent = fileObj.file_name || '';
+      document.getElementById('edit-note-input').value = fileObj.note || '';
+      openModal('modal-edit-note');
+      setTimeout(() => document.getElementById('edit-note-input').focus(), 50);
+    }
+
+    async function saveEditedNote() {
+      if (!pendingEditNoteId || !state.client) return;
+      const newNote = document.getElementById('edit-note-input').value.trim();
+      const btn = document.getElementById('btn-save-note');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      try {
+        const { error } = await state.client
+          .from(state.config.table)
+          .update({ note: newNote || null })
+          .eq('id', pendingEditNoteId);
+        if (error) throw error;
+        const target = state.files.find(f => f.id === pendingEditNoteId);
+        if (target) target.note = newNote;
+        closeModal('modal-edit-note');
+        pendingEditNoteId = null;
+        renderFiles();
+        showToast({ type: 'success', title: 'Đã cập nhật ghi chú', message: newNote || '(Đã xóa ghi chú)' });
+      } catch (err) {
+        showToast({ type: 'error', title: 'Không thể lưu ghi chú', message: err.message || 'Kiểm tra quyền cập nhật trên bảng.' });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lưu';
+      }
+    }
+
+    let zipAbortController = null;
+    let zipCanceled = false;
+
+    function updateZipItemRow(id, label, cls) {
+      const el = document.getElementById('zip-item-' + id);
+      if (!el) return;
+      el.textContent = label;
+      el.className = 'text-[11px] font-medium shrink-0 ' + cls;
+    }
+
+    async function batchDownloadSelected() {
+      const selected = state.files.filter(f => state.selectedIds.has(f.id));
+      if (!selected.length) return;
+
+      zipCanceled = false;
+      zipAbortController = new AbortController();
+      const statusText = document.getElementById('zip-status-text');
+      const percentEl = document.getElementById('zip-percent');
+      const barEl = document.getElementById('zip-progress-bar');
+      const listBox = document.getElementById('zip-file-list');
+      const cancelBtn = document.getElementById('btn-cancel-zip');
+
+      const setProg = (pct, msg) => {
+        const p = Math.min(100, Math.max(0, Math.round(pct)));
+        barEl.style.width = p + '%';
+        percentEl.textContent = p + '%';
+        if (msg) statusText.textContent = msg;
+      };
+
+      listBox.innerHTML = selected.map((f, i) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+          <span class="truncate text-slate-700">${escapeHtml(f.file_name)}</span>
+          <span id="zip-item-${i}" class="text-[11px] font-medium shrink-0 text-slate-400">Chờ...</span>
+        </div>`).join('');
+
+      cancelBtn.disabled = false;
+      cancelBtn.textContent = 'Hủy tải xuống';
+      setProg(0, 'Đang chuẩn bị bộ nén...');
+      openModal('modal-zip');
+
+      try {
+        const hasZip = window.JSZip ? true : await loadScriptOptional('./libs/jszip.min.js');
+        if (!hasZip || !window.JSZip) {
+          // Dự phòng: tải lần lượt nếu chưa có jszip.min.js
+          for (let i = 0; i < selected.length; i++) {
+            if (zipCanceled) throw new Error('CANCELED');
+            updateZipItemRow(i, 'Đang tải...', 'text-indigo-600');
+            setProg((i / selected.length) * 100, `Đang tải (${i + 1}/${selected.length}): ${selected[i].file_name}`);
+            const res = await fetch(selected[i].file_url, { signal: zipAbortController.signal });
+            if (!res.ok) { updateZipItemRow(i, 'Lỗi', 'text-rose-600'); continue; }
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = selected[i].file_name || 'tai-ve';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            updateZipItemRow(i, 'Xong', 'text-emerald-600');
+          }
+          setProg(100, 'Hoàn tất tải xuống!');
+          setTimeout(() => closeModal('modal-zip'), 700);
+          return;
+        }
+
+        const zip = new window.JSZip();
+        const usedNames = {};
+        let okCount = 0;
+
+        for (let i = 0; i < selected.length; i++) {
+          if (zipCanceled) throw new Error('CANCELED');
+          const f = selected[i];
+          updateZipItemRow(i, 'Đang tải...', 'text-indigo-600');
+          setProg((i / selected.length) * 70, `Đang tải (${i + 1}/${selected.length}): ${f.file_name}`);
+          try {
+            const res = await fetch(f.file_url, { signal: zipAbortController.signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const blob = await res.blob();
+            // Tránh trùng tên trong file zip
+            let name = f.file_name || `tep-${i + 1}`;
+            if (usedNames[name]) {
+              const dot = name.lastIndexOf('.');
+              const stem = dot > 0 ? name.slice(0, dot) : name;
+              const ext = dot > 0 ? name.slice(dot) : '';
+              name = `${stem} (${usedNames[name]})${ext}`;
+            }
+            usedNames[f.file_name || `tep-${i + 1}`] = (usedNames[f.file_name || `tep-${i + 1}`] || 0) + 1;
+            zip.file(name, blob);
+            okCount++;
+            updateZipItemRow(i, 'Đã thêm', 'text-emerald-600');
+          } catch (err) {
+            if (zipCanceled || err.name === 'AbortError') throw new Error('CANCELED');
+            updateZipItemRow(i, 'Lỗi', 'text-rose-600');
+          }
+        }
+
+        if (!okCount) throw new Error('Không tải được tệp nào.');
+        if (zipCanceled) throw new Error('CANCELED');
+
+        cancelBtn.textContent = 'Hủy';
+        setProg(75, `Đang nén ${okCount} tệp thành ZIP...`);
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 5 } }, (meta) => {
+          if (!zipCanceled) setProg(75 + (meta.percent * 0.25), `Đang nén ZIP... ${Math.round(meta.percent)}%`);
+        });
+        if (zipCanceled) throw new Error('CANCELED');
+
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        const zipName = `TruyenTep_${state.config.room}_${stamp}.zip`;
+        const dlUrl = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = dlUrl; a.download = zipName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+
+        setProg(100, `Đã tạo ${zipName}!`);
+        showToast({ type: 'success', title: 'Tải xuống hoàn tất', message: `Đã nén ${okCount} tệp vào ${zipName}.` });
+        setTimeout(() => closeModal('modal-zip'), 900);
+      } catch (err) {
+        if (err.message === 'CANCELED') {
+          showToast({ type: 'info', title: 'Đã hủy tải xuống', message: 'Tiến trình tải & nén tệp đã dừng.' });
+        } else {
+          showToast({ type: 'error', title: 'Không thể tạo tệp ZIP', message: err.message || 'Vui lòng thử lại.' });
+        }
+        closeModal('modal-zip');
+      } finally {
+        zipAbortController = null;
+      }
+    }
+
+    let currentShareUrl = '';
+    let currentShareName = '';
+    function openShareModal(fileObj) {
+      if (!fileObj || !fileObj.id) return;
+      currentShareUrl = buildShareUrl(fileObj.id);
+      currentShareName = fileObj.file_name || 'Tệp chia sẻ';
+      document.getElementById('share-filename').textContent = currentShareName;
+      document.getElementById('share-url-input').value = currentShareUrl;
+      const encUrl = encodeURIComponent(currentShareUrl);
+      const encTitle = encodeURIComponent(currentShareName);
+      document.getElementById('share-zalo').href = `https://zalo.me/share?url=${encUrl}`;
+      document.getElementById('share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+      document.getElementById('share-tg').href = `https://t.me/share/url?url=${encUrl}&text=${encTitle}`;
+      document.getElementById('share-mail').href = `mailto:?subject=${encTitle}&body=${encUrl}`;
+      const nativeBtn = document.getElementById('btn-share-native');
+      nativeBtn.classList.toggle('hidden', typeof navigator.share !== 'function');
+      openModal('modal-share');
+    }
+
+    function updateViewModeUI() {
+      document.querySelectorAll('.view-btn').forEach((b) => {
+        const active = b.dataset.view === state.viewMode;
+        b.className = active
+          ? 'view-btn p-1.5 rounded-lg bg-white text-indigo-600 shadow-xs transition'
+          : 'view-btn p-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition';
+      });
+    }
+
+    function showUploadRow(id, name, statusText, percent, isError = false) {
+      const list = document.getElementById('upload-progress-list');
+      list.classList.remove('hidden');
+      let row = document.getElementById('up-' + id);
+      if (!row) {
+        row = document.createElement('div');
+        row.id = 'up-' + id;
+        row.className = 'rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-medium text-slate-800 truncate">${escapeHtml(name)}</span>
+            <span class="up-status text-[11px] font-medium shrink-0"></span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="up-bar h-full rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        `;
+        list.appendChild(row);
+      }
+      const statusEl = row.querySelector('.up-status');
+      const bar = row.querySelector('.up-bar');
+      statusEl.textContent = statusText;
+      statusEl.className = `up-status text-[11px] font-medium shrink-0 ${isError ? 'text-rose-600' : (percent >= 100 ? 'text-emerald-600' : 'text-indigo-600')}`;
+      bar.style.width = Math.min(100, Math.max(0, percent)) + '%';
+      bar.className = `up-bar h-full rounded-full transition-all duration-300 ${isError ? 'bg-rose-500' : (percent >= 100 ? 'bg-emerald-500' : 'bg-indigo-600')}`;
+    }
+
+    async function handleFilesUpload(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      if (!state.connected || !state.client) {
+        showToast({ type: 'error', title: 'Chưa kết nối', message: 'Không thể gửi tệp khi ngoại tuyến.' });
+        return;
+      }
+
+      const note = document.getElementById('note-input').value.trim();
+      const sender = defaultDevice;
+
+      for (const file of files) {
+        const tempId = Math.random().toString(36).slice(2, 9);
+        if (file.size > 50 * 1024 * 1024) {
+          showUploadRow(tempId, file.name, 'Vượt quá 50 MB', 100, true);
+          showToast({ type: 'error', title: 'Tệp quá lớn', message: `${file.name} vượt giới hạn 50 MB.` });
+          continue;
+        }
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const storagePath = `${state.config.room}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
+        showUploadRow(tempId, file.name, 'Đang tải lên...', 35);
+        try {
+          const { error: uploadError } = await state.client.storage.from(state.config.bucket).upload(storagePath, file, { cacheControl: '3600', upsert: false });
+          if (uploadError) throw uploadError;
+          showUploadRow(tempId, file.name, 'Đang lưu...', 75);
+          const { data: pubData } = state.client.storage.from(state.config.bucket).getPublicUrl(storagePath);
+          const record = {
+            file_name: file.name,
+            file_size: file.size,
+            mime_type: file.type || 'application/octet-stream',
+            file_url: pubData.publicUrl,
+            storage_path: storagePath,
+            sender_device: sender,
+            note: note || null,
+            room_code: state.config.room,
+          };
+          const { data: inserted, error: dbError } = await state.client.from(state.config.table).insert([record]).select().single();
+          if (dbError) throw dbError;
+          if (inserted && !state.files.some((f) => f.id === inserted.id)) {
+            state.files.unshift(inserted);
+            markFileSeen(inserted.id);
+            renderFiles();
+          }
+          showUploadRow(tempId, file.name, 'Hoàn tất', 100);
+          showToast({ type: 'success', title: 'Đã gửi tệp', message: file.name });
+        } catch (err) {
+          showUploadRow(tempId, file.name, 'Lỗi tải lên', 100, true);
+          showToast({ type: 'error', title: 'Gửi tệp thất bại', message: err.message || 'Vui lòng thử lại.' });
+        }
+      }
+
+      document.getElementById('note-input').value = '';
+      setTimeout(() => {
+        const list = document.getElementById('upload-progress-list');
+        if (list.children.length > 0) { list.innerHTML = ''; list.classList.add('hidden'); }
+      }, 3000);
+    }
+
+    function renderFiles() {
+      const listEl = document.getElementById('file-list');
+      const emptyEl = document.getElementById('empty-state');
+      const q = state.search.trim().toLowerCase();
+      const filteredRaw = state.files.filter((f) => {
+        if (state.filter !== 'all' && getFileCategory(f.mime_type, f.file_name) !== state.filter) return false;
+        if (q) return `${f.file_name} ${f.sender_device || ''} ${f.note || ''}`.toLowerCase().includes(q);
+        return true;
+      });
+      const filtered = sortFilesList(filteredRaw);
+      // Loại bỏ id đã xóa khỏi selectedIds
+      const aliveIds = new Set(state.files.map(f => f.id));
+      Array.from(state.selectedIds).forEach(id => { if (!aliveIds.has(id)) state.selectedIds.delete(id); });
+
+      const totalBytes = state.files.reduce((sum, f) => sum + (Number(f.file_size) || 0), 0);
+      document.getElementById('stat-total').textContent = String(state.files.length);
+      document.getElementById('stat-size').textContent = formatBytes(totalBytes);
+      updateUnreadBadge();
+      updateViewModeUI();
+      updateSortUI();
+      updateBatchBarUI(filtered);
+
+      const iconWrap = document.getElementById('empty-icon-wrap');
+      const titleEl = document.getElementById('empty-title');
+      const subEl = document.getElementById('empty-subtitle');
+
+      if (state.listStatus === 'loading') {
+        listEl.innerHTML = '';
+        listEl.className = 'hidden';
+        emptyEl.classList.remove('hidden');
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3';
+        iconWrap.innerHTML = '<i data-lucide="loader-circle" class="w-6 h-6 animate-spin"></i>';
+        titleEl.textContent = 'Đang tải ...';
+        subEl.textContent = 'Vui lòng chờ trong giây lát.';
+        refreshIcons();
+        return;
+      }
+      if (state.listStatus === 'error') {
+        listEl.innerHTML = '';
+        listEl.className = 'hidden';
+        emptyEl.classList.remove('hidden');
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3';
+        iconWrap.innerHTML = '<i data-lucide="alert-triangle" class="w-6 h-6"></i>';
+        titleEl.textContent = 'Tải dữ liệu bị lỗi !';
+        subEl.textContent = 'Không thể tải danh sách tệp. Vui lòng thử làm mới lại.';
+        refreshIcons();
+        return;
+      }
+      if (!filtered.length) {
+        listEl.innerHTML = '';
+        listEl.className = 'hidden';
+        emptyEl.classList.remove('hidden');
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3';
+        iconWrap.innerHTML = '<i data-lucide="inbox" class="w-6 h-6"></i>';
+        titleEl.textContent = 'Chưa có tệp nào';
+        subEl.textContent = 'Kéo thả hoặc chọn tệp để bắt đầu gửi.';
+        refreshIcons();
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      if (state.viewMode === 'grid') {
+        listEl.className = 'p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+        listEl.innerHTML = filtered.map((f) => {
+          const cat = getFileCategory(f.mime_type, f.file_name);
+          const iconMeta = getFileIconMeta(cat);
+          const isUnread = state.unreadIds.has(f.id);
+          const isSel = state.selectedIds.has(f.id);
+          const canThumb = cat === 'image' && Boolean(f.file_url);
+          const safeName = escapeHtml(f.file_name);
+          const safeSender = escapeHtml(f.sender_device || 'Thiết bị');
+          const safeNote = escapeHtml(f.note || '');
+          const safeUrl = escapeHtml(f.file_url || '');
+          const safeId = escapeHtml(f.id);
+          return `
+            <article class="group rounded-2xl border ${isSel ? 'border-indigo-500 ring-2 ring-indigo-200' : (isUnread ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200')} bg-white overflow-hidden flex flex-col hover:shadow-md transition">
+              <div class="relative h-36 bg-slate-50 border-b border-slate-100 flex items-center justify-center overflow-hidden cursor-pointer" data-action="preview" data-id="${safeId}">
+                ${canThumb
+                  ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />`
+                  : `<div class="w-14 h-14 rounded-2xl ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center"><i data-lucide="${iconMeta.icon}" class="w-7 h-7"></i></div>`}
+                <label class="absolute top-2.5 left-2.5 flex items-center gap-1.5 cursor-pointer" data-stop="1">
+                  <input type="checkbox" data-action="select" data-id="${safeId}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 bg-white shadow-xs" />
+                  ${isUnread ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-sm">MỚI</span>` : ''}
+                </label>
+                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[10px] font-medium">${formatBytes(f.file_size)}</span>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold text-slate-900 line-clamp-1" title="${safeName}">${safeName}</h3>
+                  <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1">
+                    <i data-lucide="smartphone" class="w-3 h-3 shrink-0"></i>
+                    <span class="truncate">${safeSender}</span>
+                    <span>•</span>
+                    <span class="shrink-0">${formatRelativeTime(f.created_at)}</span>
+                  </div>
+                  ${safeNote ? `<p class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-2 line-clamp-1 border border-slate-100" title="${safeNote}">${safeNote}</p>` : ''}
+                </div>
+                <div class="mt-auto pt-2 flex items-center gap-1 border-t border-slate-100">
+                  <button data-action="preview" data-id="${safeId}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
+                  </button>
+                  <button data-action="download" data-id="${safeId}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
+                  </button>
+                  <button data-action="edit-note" data-id="${safeId}" title="Sửa ghi chú" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      } else if (state.viewMode === 'compact') {
+        listEl.className = 'divide-y divide-slate-100';
+        listEl.innerHTML = filtered.map((f) => {
+          const cat = getFileCategory(f.mime_type, f.file_name);
+          const iconMeta = getFileIconMeta(cat);
+          const isUnread = state.unreadIds.has(f.id);
+          const isSel = state.selectedIds.has(f.id);
+          const safeName = escapeHtml(f.file_name);
+          const safeId = escapeHtml(f.id);
+          return `
+            <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition ${isSel ? 'bg-indigo-50/70' : (isUnread ? 'bg-indigo-50/40' : '')}">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <input type="checkbox" data-action="select" data-id="${safeId}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+                <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
+                  <div class="w-7 h-7 rounded-lg ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0">
+                    <i data-lucide="${iconMeta.icon}" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-900 truncate" title="${safeName}">${safeName}</span>
+                  ${isUnread ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-indigo-600 text-white shrink-0">MỚI</span>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] text-slate-500 hidden sm:inline">${formatBytes(f.file_size)}</span>
+                <span class="text-[11px] text-slate-400 hidden md:inline">${formatRelativeTime(f.created_at)}</span>
+                <button data-action="preview" data-id="${safeId}" title="Xem" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+                <button data-action="download" data-id="${safeId}" title="Tải về" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
+                <button data-action="edit-note" data-id="${safeId}" title="Sửa ghi chú" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
+                <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        listEl.className = 'divide-y divide-slate-100';
+        listEl.innerHTML = filtered.map((f) => {
+          const cat = getFileCategory(f.mime_type, f.file_name);
+          const iconMeta = getFileIconMeta(cat);
+          const isUnread = state.unreadIds.has(f.id);
+          const isSel = state.selectedIds.has(f.id);
+          const canThumb = cat === 'image' && Boolean(f.file_url);
+          const safeName = escapeHtml(f.file_name);
+          const safeSender = escapeHtml(f.sender_device || 'Thiết bị');
+          const safeNote = escapeHtml(f.note || '');
+          const safeUrl = escapeHtml(f.file_url || '');
+          const safeId = escapeHtml(f.id);
+          return `
+            <article class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition ${isSel ? 'bg-indigo-50/70' : (isUnread ? 'bg-indigo-50/40' : '')}">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <input type="checkbox" data-action="select" data-id="${safeId}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+                <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
+                  <div class="w-11 h-11 rounded-xl overflow-hidden ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0 border border-slate-100">
+                    ${canThumb
+                      ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover" loading="lazy" />`
+                      : `<i data-lucide="${iconMeta.icon}" class="w-5 h-5"></i>`}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate" title="${safeName}">${safeName}</h3>
+                      ${isUnread ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shrink-0">MỚI</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500 mt-0.5">
+                      <span class="font-medium text-slate-700">${formatBytes(f.file_size)}</span>
+                      <span>•</span>
+                      <span class="inline-flex items-center gap-1"><i data-lucide="smartphone" class="w-3 h-3"></i>${safeSender}</span>
+                      <span>•</span>
+                      <span>${formatRelativeTime(f.created_at)}</span>
+                    </div>
+                    ${safeNote ? `<p class="text-[11px] text-slate-600 mt-1 line-clamp-1">${safeNote}</p>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0 pl-14 sm:pl-0">
+                <button data-action="preview" data-id="${safeId}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
+                </button>
+                <button data-action="download" data-id="${safeId}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
+                </button>
+                <button data-action="edit-note" data-id="${safeId}" title="Sửa ghi chú" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
+                <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </article>`;
+        }).join('');
+      }
+      refreshIcons();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden'); m.classList.add('flex'); refreshIcons();
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function buildShareUrl(fileId) {
+      return new URL(`./download.html?file=${encodeURIComponent(fileId)}`, window.location.href).href;
+    }
+
+    async function triggerBlobDownload(fileObj) {
+      if (!fileObj || !fileObj.file_url) return;
+      markFileSeen(fileObj.id);
+      showToast({ type: 'info', title: 'Đang tải xuống', message: fileObj.file_name, duration: 2500 });
+      try {
+        const res = await fetch(fileObj.file_url);
+        if (!res.ok) throw new Error('Lỗi tải dữ liệu');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileObj.file_name || 'tai-ve';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (err) {
+        showToast({ type: 'error', title: 'Tải xuống thất bại', message: 'Không thể tải tệp lúc này.' });
+      }
+    }
+
+
+    function applyThemeIcon() {
+      const btn = document.getElementById('btn-theme');
+      if (!btn) return;
+      const isDark = document.documentElement.classList.contains('dark-theme');
+      btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4.5 h-4.5"></i>`;
+      btn.title = isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark-theme');
+      try { localStorage.setItem('filedrop_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      applyThemeIcon();
+    }
+
+
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (c === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (c === '"') { inQuotes = !inQuotes; }
+        else if (c === ',' && !inQuotes) { row.push(cell); cell = ''; }
+        else if ((c === '\n' || c === '\r') && !inQuotes) {
+          if (c === '\r' && next === '\n') i++;
+          row.push(cell); rows.push(row); row = []; cell = '';
+        } else { cell += c; }
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows.filter(r => r.some(x => x.trim() !== ''));
+    }
+
+    async function loadScriptOptional(src) {
+      return new Promise((resolve) => {
+        const existing = document.querySelector(`script[data-opt-src="${src}"]`);
+        if (existing) return resolve(existing.dataset.loaded === '1');
+        const s = document.createElement('script');
+        s.src = src;
+        s.dataset.optSrc = src;
+        s.onload = () => { s.dataset.loaded = '1'; resolve(true); };
+        s.onerror = () => { s.dataset.loaded = '0'; resolve(false); };
+        document.head.appendChild(s);
+      });
+    }
+
+    async function renderDocumentPreview(container, fileObj, blob) {
+      const name = (fileObj.file_name || '').toLowerCase();
+      const mime = (fileObj.mime_type || '').toLowerCase();
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+      // Ảnh
+      if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp|heic)$/.test(name)) {
+        const url = URL.createObjectURL(blob);
+        container.innerHTML = `<img src="${url}" alt="${esc(fileObj.file_name)}" class="max-w-full max-h-[65vh] rounded-xl shadow-sm object-contain" />`;
+        return;
+      }
+      // Video
+      if (mime.startsWith('video/') || /\.(mp4|mov|webm|mkv)$/.test(name)) {
+        const url = URL.createObjectURL(blob);
+        container.innerHTML = `<video src="${url}" controls class="max-w-full max-h-[65vh] rounded-xl"></video>`;
+        return;
+      }
+      // Âm thanh
+      if (mime.startsWith('audio/') || /\.(mp3|wav|m4a|ogg)$/.test(name)) {
+        const url = URL.createObjectURL(blob);
+        container.innerHTML = `<audio src="${url}" controls class="w-full max-w-md"></audio>`;
+        return;
+      }
+      // PDF (trình xem gốc của trình duyệt qua Blob URL - không lộ link gốc)
+      if (mime === 'application/pdf' || /\.pdf$/.test(name)) {
+        const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        container.innerHTML = `<iframe src="${url}#toolbar=1" class="w-full h-[65vh] rounded-xl border border-slate-200 bg-white" title="${esc(fileObj.file_name)}"></iframe>`;
+        return;
+      }
+      // CSV
+      if (mime === 'text/csv' || /\.csv$/.test(name)) {
+        const rows = parseCsvRows(await blob.text());
+        if (!rows.length) { container.innerHTML = '<p class="text-xs text-slate-500">Tệp CSV trống.</p>'; return; }
+        const head = rows[0].map(c => `<th>${esc(c)}</th>`).join('');
+        const body = rows.slice(1, 301).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+        container.innerHTML = `<div class="w-full max-h-[62vh] overflow-auto rounded-xl border border-slate-200 bg-white"><table class="preview-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+        return;
+      }
+      // Văn bản / JSON / Code
+      if (mime.startsWith('text/') || /\.(txt|md|json|log|xml|yml|yaml|js|css|html|sql|ini)$/.test(name)) {
+        let text = await blob.text();
+        if (/\.json$/.test(name)) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {} }
+        container.innerHTML = `<pre class="w-full max-h-[62vh] overflow-auto rounded-xl border border-slate-200 bg-white text-slate-800 p-4 text-xs font-mono whitespace-pre-wrap">${esc(text.slice(0, 200000))}</pre>`;
+        return;
+      }
+      // Word (.docx) - tự nạp ./libs/mammoth.browser.min.js nếu có
+      if (/\.docx$/.test(name)) {
+        const ok = window.mammoth ? true : await loadScriptOptional('./libs/mammoth.browser.min.js');
+        if (ok && window.mammoth) {
+          const ab = await blob.arrayBuffer();
+          const res = await window.mammoth.convertToHtml({ arrayBuffer: ab });
+          container.innerHTML = `<div class="docx-view shadow-xs border border-slate-200">${res.value || '<p>Không có nội dung.</p>'}</div>`;
+          return;
+        }
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
+        return;
+      }
+      // Excel (.xlsx / .xls) - tự nạp ./libs/xlsx.full.min.js nếu có
+      if (/\.(xlsx|xls)$/.test(name)) {
+        const ok = window.XLSX ? true : await loadScriptOptional('./libs/xlsx.full.min.js');
+        if (ok && window.XLSX) {
+          const ab = await blob.arrayBuffer();
+          const wb = window.XLSX.read(ab, { type: 'array' });
+          const firstSheet = wb.SheetNames[0];
+          const renderSheet = (sheetName) => {
+            const ws = wb.Sheets[sheetName];
+            const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const tableEl = container.querySelector('#xlsx-table-wrap');
+            if (!rows.length) { tableEl.innerHTML = '<p class="p-4 text-xs text-slate-500">Trang tính trống.</p>'; return; }
+            const head = rows[0].map(c => `<th>${esc(c)}</th>`).join('');
+            const body = rows.slice(1, 301).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+            tableEl.innerHTML = `<table class="preview-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+          };
+          const tabs = wb.SheetNames.map((n, i) => `<button type="button" data-sheet="${esc(n)}" class="xlsx-tab px-3 py-1 rounded-lg text-xs font-medium ${i===0?'bg-indigo-600 text-white':'bg-slate-100 text-slate-700'}">${esc(n)}</button>`).join('');
+          container.innerHTML = `<div class="w-full space-y-2"><div class="flex flex-wrap gap-1.5">${tabs}</div><div id="xlsx-table-wrap" class="max-h-[58vh] overflow-auto rounded-xl border border-slate-200 bg-white"></div></div>`;
+          renderSheet(firstSheet);
+          container.querySelectorAll('.xlsx-tab').forEach(b => b.addEventListener('click', () => {
+            container.querySelectorAll('.xlsx-tab').forEach(x => x.className = 'xlsx-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700');
+            b.className = 'xlsx-tab px-3 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white';
+            renderSheet(b.dataset.sheet);
+          }));
+          return;
+        }
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
+        return;
+      }
+      // PowerPoint (.pptx) - tự nạp ./libs/jszip.min.js nếu có để trích nội dung từng slide
+      if (/\.pptx$/.test(name)) {
+        const ok = window.JSZip ? true : await loadScriptOptional('./libs/jszip.min.js');
+        if (ok && window.JSZip) {
+          const zip = await window.JSZip.loadAsync(await blob.arrayBuffer());
+          const slideFiles = Object.keys(zip.files)
+            .filter(p => /^ppt\/slides\/slide\d+\.xml$/i.test(p))
+            .sort((a, b) => parseInt(a.match(/slide(\d+)/i)[1]) - parseInt(b.match(/slide(\d+)/i)[1]));
+          if (slideFiles.length) {
+            const cards = [];
+            for (const sp of slideFiles) {
+              const xml = await zip.file(sp).async('text');
+              const num = sp.match(/slide(\d+)/i)[1];
+              const texts = Array.from(xml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)).map(m => m[1].trim()).filter(Boolean);
+              cards.push(`<div class="rounded-xl border border-slate-200 bg-white p-4 space-y-1.5 shadow-xs"><p class="text-[11px] font-bold text-indigo-600">Trang trình chiếu ${num}</p><p class="text-xs text-slate-700 leading-relaxed">${texts.length ? texts.map(t => esc(t)).join('<br/>') : '<em>(Chỉ có hình ảnh/đồ họa)</em>'}</p></div>`);
+            }
+            container.innerHTML = `<div class="w-full max-h-[62vh] overflow-auto space-y-3 pr-1">${cards.join('')}</div>`;
+            return;
+          }
+        }
+        container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị trực tiếp tệp này. Bấm <strong>Tải về</strong> để mở trên thiết bị.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${esc(fileObj.file_name)}</p><p class="text-xs text-slate-500">Định dạng này chưa hỗ trợ xem trực tiếp. Bấm <strong>Tải về</strong> để mở tệp.</p></div>`;
+    }
+
+    async function openPreview(fileId) {
+      const f = state.files.find((x) => x.id === fileId);
+      if (!f) return;
+      markFileSeen(f.id);
+      renderFiles();
+      document.getElementById('preview-title').textContent = f.file_name;
+      document.getElementById('preview-meta').textContent = `${formatBytes(f.file_size)} • ${f.sender_device || 'Thiết bị'} • ${formatRelativeTime(f.created_at)}`;
+      const dl = document.getElementById('preview-download');
+      dl.onclick = () => triggerBlobDownload(f);
+      const body = document.getElementById('preview-body');
+      body.innerHTML = '<div class="text-xs text-slate-500 py-8">Đang tải bản xem trước...</div>';
+      openModal('modal-preview');
+      try {
+        const res = await fetch(f.file_url);
+        if (!res.ok) throw new Error('err');
+        const blob = await res.blob();
+        await renderDocumentPreview(body, f, blob);
+      } catch (e) {
+        body.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${escapeHtml(f.file_name)}</p><p class="text-xs text-slate-500">Không thể hiển thị bản xem trước. Bấm <strong>Tải về</strong> để mở tệp.</p></div>`;
+      }
+    }
+
+    async function executeDelete() {
+      const id = state.pendingDeleteId;
+      if (!id) return;
+      const target = state.files.find((x) => x.id === id);
+      closeModal('modal-delete'); state.pendingDeleteId = null;
+      if (!target || !state.client) return;
+      try {
+        if (target.storage_path) await state.client.storage.from(state.config.bucket).remove([target.storage_path]);
+        const { error } = await state.client.from(state.config.table).delete().eq('id', target.id);
+        if (error) throw error;
+        state.files = state.files.filter((x) => x.id !== target.id);
+        state.unreadIds.delete(target.id);
+        renderFiles();
+        showToast({ type: 'success', title: 'Đã xóa tệp', message: target.file_name });
+      } catch (err) {
+        showToast({ type: 'error', title: 'Xóa thất bại', message: err.message || 'Vui lòng thử lại.' });
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById('device-tag-text').textContent = deviceInfo.label;
+      document.getElementById('device-icon').setAttribute('data-lucide', deviceInfo.icon);
+
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+      dropZone.addEventListener('click', (e) => { if (!e.target.closest('#btn-paste-hint')) fileInput.click(); });
+      document.getElementById('btn-pick-files').addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+      document.getElementById('btn-paste-hint').addEventListener('click', (e) => {
+        e.stopPropagation();
+        showToast({ type: 'info', title: 'Dán nhanh', message: 'Nhấn Ctrl+V (hoặc Cmd+V) để dán ảnh trực tiếp.' });
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) { handleFilesUpload(e.target.files); fileInput.value = ''; }
+      });
+      ['dragenter', 'dragover'].forEach((evt) => dropZone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.add('drop-zone-active'); }));
+      ['dragleave', 'drop'].forEach((evt) => dropZone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('drop-zone-active'); }));
+      dropZone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleFilesUpload(e.dataTransfer.files);
+      });
+      window.addEventListener('paste', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        const files = [];
+        for (const it of items) { if (it.kind === 'file') { const f = it.getAsFile(); if (f) files.push(f); } }
+        if (files.length) handleFilesUpload(files);
+      });
+
+      document.getElementById('file-list').addEventListener('click', (e) => {
+        if (e.target.closest('[data-stop]')) { e.stopPropagation(); }
+        const t = e.target.closest('[data-action]');
+        if (!t) return;
+        const { action, id } = t.dataset;
+        if (action === 'select') {
+          if (t.checked) state.selectedIds.add(id); else state.selectedIds.delete(id);
+          renderFiles();
+          return;
+        }
+        if (action === 'edit-note') {
+          const f = state.files.find((x) => x.id === id);
+          if (f) openEditNoteModal(f);
+          return;
+        }
+        if (action === 'share') {
+          const f = state.files.find((x) => x.id === id);
+          if (f) openShareModal(f);
+          return;
+        }
+        if (action === 'preview') openPreview(id);
+        if (action === 'mark-one') { state.unreadIds.delete(id); updateUnreadBadge(); setTimeout(renderFiles, 100); }
+        if (action === 'download') { const f = state.files.find((x) => x.id === id); if (f) triggerBlobDownload(f); }
+        if (action === 'copy') {
+          const f = state.files.find((x) => x.id === id);
+          if (f && f.id) {
+            const shareUrl = buildShareUrl(f.id);
+            copyText(shareUrl, `Đã sao chép liên kết tải ${f.file_name}`);
+          }
+        }
+        if (action === 'delete') {
+          const f = state.files.find((x) => x.id === id);
+          if (!f) return;
+          state.pendingDeleteId = id;
+          document.getElementById('delete-filename').textContent = f.file_name;
+          openModal('modal-delete');
+        }
+      });
+      document.getElementById('btn-confirm-delete').addEventListener('click', executeDelete);
+
+      document.getElementById('filter-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-tab');
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-tab').forEach((b) => {
+          b.className = b.dataset.filter === state.filter
+            ? 'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+            : 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition';
+        });
+        renderFiles();
+      });
+      document.getElementById('search-input').addEventListener('input', (e) => { state.search = e.target.value; renderFiles(); });
+      document.getElementById('sort-modes').addEventListener('click', (e) => {
+        const btn = e.target.closest('.sort-btn');
+        if (!btn) return;
+        const field = btn.dataset.sort;
+        if (state.sortBy === field) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortBy = field;
+          state.sortDir = field === 'device' || field === 'type' ? 'asc' : 'desc';
+        }
+        try { localStorage.setItem('filedrop_sort', JSON.stringify({ by: state.sortBy, dir: state.sortDir })); } catch (err) {}
+        renderFiles();
+      });
+      document.getElementById('chk-select-all').addEventListener('change', (e) => {
+        const q = state.search.trim().toLowerCase();
+        const visible = state.files.filter((f) => {
+          if (state.filter !== 'all' && getFileCategory(f.mime_type, f.file_name) !== state.filter) return false;
+          if (q) return `${f.file_name} ${f.sender_device || ''} ${f.note || ''}`.toLowerCase().includes(q);
+          return true;
+        });
+        if (e.target.checked) visible.forEach(f => state.selectedIds.add(f.id));
+        else visible.forEach(f => state.selectedIds.delete(f.id));
+        renderFiles();
+      });
+      document.getElementById('btn-batch-download').addEventListener('click', batchDownloadSelected);
+      document.getElementById('btn-save-note').addEventListener('click', saveEditedNote);
+      document.getElementById('btn-cancel-zip').addEventListener('click', () => {
+        zipCanceled = true;
+        if (zipAbortController) { try { zipAbortController.abort(); } catch (e) {} }
+      });
+      document.getElementById('btn-batch-clear').addEventListener('click', () => { state.selectedIds.clear(); renderFiles(); });
+      document.getElementById('btn-share-copy').addEventListener('click', () => copyText(currentShareUrl, `Đã sao chép liên kết ${currentShareName}`));
+      document.getElementById('btn-share-native').addEventListener('click', async () => {
+        if (typeof navigator.share === 'function') {
+          try { await navigator.share({ title: currentShareName, url: currentShareUrl }); } catch (err) {}
+        }
+      });
+      document.getElementById('view-modes').addEventListener('click', (e) => {
+        const btn = e.target.closest('.view-btn');
+        if (!btn) return;
+        state.viewMode = btn.dataset.view;
+        try { localStorage.setItem('filedrop_view_mode', state.viewMode); } catch (err) {}
+        renderFiles();
+      });
+      document.getElementById('btn-refresh').addEventListener('click', async () => {
+        if (!state.connected) { await bootstrap(); return; }
+        state.listStatus = 'loading'; renderFiles();
+        try { await fetchFiles(); showToast({ type: 'success', title: 'Đã làm mới', message: 'Danh sách đã cập nhật.' }); }
+        catch (err) { state.listStatus = 'error'; renderFiles(); showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message }); }
+      });
+      document.getElementById('btn-retry').addEventListener('click', bootstrap);
+
+      const toggleSound = () => {
+        state.prefs.soundEnabled = !state.prefs.soundEnabled;
+        safeSetStorage(PREFS_KEY, state.prefs);
+        updateNotificationUI();
+        if (state.prefs.soundEnabled) playNotificationChime();
+      };
+      document.getElementById('btn-sound').addEventListener('click', toggleSound);
+      document.getElementById('btn-toggle-sound-text').addEventListener('click', toggleSound);
+
+      const reqNotifyPerm = async () => {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+          const pushed = await subscribeDeviceToWebPush(false);
+          if (!pushed) showToast({ type: 'success', title: 'Thông báo đang bật', message: 'Sẵn sàng báo tệp mới khi mở trang.' });
+          return;
+        }
+        try {
+          const res = await Notification.requestPermission();
+          updateNotificationUI();
+          if (res === 'granted') {
+            const pushed = await subscribeDeviceToWebPush(false);
+            if (!pushed) showToast({ type: 'success', title: 'Đã bật thông báo', message: 'Sẵn sàng báo khi có tệp mới.' });
+          }
+        } catch (e) {}
+      };
+      document.getElementById('btn-notify-perm').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menu = document.getElementById('notify-menu');
+        menu.classList.toggle('hidden');
+        renderNotiMenu();
+      });
+      document.getElementById('btn-noti-mark-all').addEventListener('click', (e) => {
+        e.stopPropagation();
+        markAllNotiRead();
+      });
+      document.getElementById('btn-noti-clear').addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearNotiHistory();
+      });
+      document.getElementById('notify-list').addEventListener('click', (e) => {
+        const item = e.target.closest('[data-noti-id]');
+        if (!item) return;
+        const id = item.dataset.notiId;
+        markNotiRead(id);
+        document.getElementById('notify-menu').classList.add('hidden');
+        if (state.files.some((f) => f.id === id)) {
+          openPreview(id);
+        } else {
+          showToast({ type: 'info', title: 'Tệp không có trong ngăn hiện tại', message: 'Hãy chuyển sang đúng thư mục để xem tệp.' });
+        }
+      });
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('notify-wrap');
+        if (wrap && !wrap.contains(e.target)) {
+          document.getElementById('notify-menu').classList.add('hidden');
+        }
+      });
+      document.getElementById('btn-toggle-browser-notify').addEventListener('click', reqNotifyPerm);
+
+      document.getElementById('btn-room').addEventListener('click', () => openModal('modal-room'));
+      document.getElementById('btn-apply-room').addEventListener('click', async () => {
+        state.config.room = sanitizeIdent(document.getElementById('quick-room-input').value, 'phong-chinh');
+        try { localStorage.setItem('filedrop_selected_folder', state.config.room); } catch (e) {}
+        syncFolderUrlParam(state.config.room);
+        state.selectedIds.clear();
+        closeModal('modal-room');
+        if (state.config.url && state.config.key) await connectClient(state.config);
+      });
+
+      document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); }));
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { ['modal-room', 'modal-preview', 'modal-delete', 'modal-share', 'modal-edit-note'].forEach(closeModal); document.getElementById('notify-menu').classList.add('hidden'); }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const _themeBtn = document.getElementById('btn-theme');
+      if (_themeBtn) _themeBtn.addEventListener('click', toggleTheme);
+      applyThemeIcon();
+      bindEvents();
+      updateNotificationUI();
+      bootstrap();
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>

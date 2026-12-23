@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cài Đặt — Tạo & Mã Hóa Cấu Hình</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ccircle cx='25' cy='32' r='8' stroke='%23ffffff' stroke-width='4.5' fill='none'/%3E%3Cpath d='M33 32h15m-5 0v7m5-7v5' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <script src="./libs/tailwindcss.js"></script>
+  <script src="./libs/lucide.min.js"></script>
+  <script src="./libs/supabase.js"></script>
+  <script>
+    (function(){try{var t=localStorage.getItem('filedrop_theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark-theme');}}catch(e){}})();
+  </script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
+
+    html.dark-theme body { background-color: #0f172a; color: #f1f5f9; }
+    html.dark-theme header, html.dark-theme .bg-white, html.dark-theme .bg-white\/90 { background-color: #1e293b !important; color: #f1f5f9; }
+    html.dark-theme .bg-slate-50, html.dark-theme .bg-slate-50\/70 { background-color: #0f172a !important; }
+    html.dark-theme .bg-slate-100 { background-color: #334155 !important; }
+    html.dark-theme .border-slate-200, html.dark-theme .border-slate-100 { border-color: #334155 !important; }
+    html.dark-theme .text-slate-900 { color: #f8fafc !important; }
+    html.dark-theme .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark-theme .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark-theme .text-slate-600 { color: #94a3b8 !important; }
+    html.dark-theme .text-slate-500 { color: #94a3b8 !important; }
+    html.dark-theme input, html.dark-theme textarea, html.dark-theme select { background-color: #0f172a; color: #f1f5f9; border-color: #334155; }
+    html.dark-theme .bg-indigo-50, html.dark-theme .bg-indigo-50\/70 { background-color: rgba(79,70,229,0.18) !important; }
+    html.dark-theme .border-indigo-100 { border-color: rgba(99,102,241,0.35) !important; }
+    html.dark-theme .drop-zone-active { background-color: rgba(79,70,229,0.22) !important; }
+    html.dark-theme .hover\:bg-slate-100:hover, html.dark-theme .hover\:bg-slate-200:hover, html.dark-theme .hover\:bg-slate-50:hover { background-color: #334155 !important; }
+    html.dark-theme table.preview-table th { background-color: #1e293b; color: #e2e8f0; border-color: #334155; }
+    html.dark-theme table.preview-table td { border-color: #334155; color: #cbd5e1; }
+    table.preview-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    table.preview-table th, table.preview-table td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
+    table.preview-table th { background-color: #e2e8f0; font-weight: 600; }
+    .docx-view { background: #fff; color: #0f172a; padding: 20px; border-radius: 12px; max-height: 62vh; overflow: auto; width: 100%; font-size: 13px; line-height: 1.6; }
+    .docx-view h1, .docx-view h2, .docx-view h3 { font-weight: 700; margin: 12px 0 6px; }
+    .docx-view p { margin: 6px 0; }
+    .docx-view table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+    .docx-view td, .docx-view th { border: 1px solid #cbd5e1; padding: 6px 8px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="key-round" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">Cài Đặt Cấu Hình</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Công cụ tạo & mã hóa tệp <code>config.json</code> cho <code>index.html</code></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-theme" title="Chuyển giao diện sáng/tối" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="moon" class="w-4.5 h-4.5"></i>
+        </button>
+      <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        Mở trang chính
+      </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Quick Workflow Note -->
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start gap-3">
+      <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+      <div class="space-y-1">
+        <p class="font-semibold">Lưu ý bảo mật quan trọng</p>
+        <p class="text-amber-800 leading-relaxed">
+          Chỉ nhập <strong>anon / publishable key</strong> của Supabase (không bao giờ dùng <code>service_role</code>). Việc mã hóa <code>config.json</code> và phân mảnh hàm băm trong <code>index.html</code> giúp chống lộ plain-text đơn giản khi xem nhanh mã nguồn, nhưng vẫn cần bật RLS phù hợp trên Supabase.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <!-- Left: Config Input Form -->
+      <section class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <h2 class="text-sm font-bold text-slate-900">1. Thông tin kết nối & Mã khóa</h2>
+          <button id="btn-load-existing" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+            Giải mã tệp có sẵn
+          </button>
+          <input id="existing-json-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label for="in-url" class="block text-xs font-semibold text-slate-700 mb-1">Đường dẫn dự án (Project URL) *</label>
+            <input id="in-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="in-key" class="block text-xs font-semibold text-slate-700 mb-1">Khóa công khai (Anon Key) *</label>
+            <textarea id="in-key" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="in-bucket" class="block text-xs font-semibold text-slate-700 mb-1">Thư mục lưu trữ (Bucket)</label>
+              <input id="in-bucket" type="text" value="transfers" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="in-table" class="block text-xs font-semibold text-slate-700 mb-1">Tên bảng Realtime</label>
+              <input id="in-table" type="text" value="file_transfers" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="in-room" class="block text-xs font-semibold text-slate-700 mb-1">Thư mục mặc định</label>
+              <input id="in-room" type="text" value="phong-chinh" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="in-vapid" class="block text-xs font-semibold text-slate-700 mb-1">Khóa công khai VAPID (Web Push — tùy chọn)</label>
+            <input id="in-vapid" type="text" placeholder="Chỉ cần nhập nếu dùng thông báo khi đóng trình duyệt" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="in-secret" class="text-xs font-semibold text-slate-700">Mã code dùng để mã hóa / giải mã</label>
+              <button id="btn-gen-secret" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">Tạo mã ngẫu nhiên</button>
+            </div>
+            <div class="relative">
+              <input id="in-secret" type="password" value="FD-2026#Vn9x!Qm4pK7" class="w-full pl-3 pr-10 py-2 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="btn-toggle-secret" type="button" title="Hiện/ẩn mã" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Mã mặc định <code>FD-2026#Vn9x!Qm4pK7</code> đã được cài sẵn trong <code>index.html</code>. Nếu bạn đổi sang mã khác, hãy copy đoạn mã JS phân mảnh ở bên phải để dán đè vào <code>index.html</code>.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="in-hash-rounds" class="block text-[11px] font-semibold text-slate-600 mb-1">Số vòng băm SHA-256</label>
+                <input id="in-hash-rounds" type="number" min="16" max="5000" value="256" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="in-pbkdf2-rounds" class="block text-[11px] font-semibold text-slate-600 mb-1">Số vòng PBKDF2</label>
+                <input id="in-pbkdf2-rounds" type="number" min="10000" max="500000" step="10000" value="100000" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 flex flex-wrap items-center gap-2.5">
+          <button id="btn-encrypt-build" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            Mã hóa & Tạo config.json
+          </button>
+          <button id="btn-download-json" disabled class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold transition shadow-sm">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Tải tệp config.json
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Outputs & Tabs -->
+      <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div class="px-4 pt-3 border-b border-slate-100 flex gap-3 overflow-x-auto">
+          <button data-tab="json" class="out-tab pb-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">config.json</button>
+          <button data-tab="js" class="out-tab pb-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">Hàm băm ẩn</button>
+          <button data-tab="sql" class="out-tab pb-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">SQL Supabase</button>
+          <button data-tab="rooms" class="out-tab pb-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">Thư mục</button>
+        </div>
+
+        <div class="p-4 flex-1 flex flex-col gap-3">
+          <!-- JSON Output Tab -->
+          <div id="pane-json" class="flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-medium text-slate-500">Đặt tệp này cùng thư mục với <code>index.html</code></p>
+              <button id="btn-copy-json" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">Sao chép</button>
+            </div>
+            <pre id="out-json" class="flex-1 min-h-[260px] max-h-[380px] overflow-auto custom-scroll bg-slate-900 text-emerald-300 text-[11px] p-3.5 rounded-xl font-mono whitespace-pre-wrap break-all">// Bấm "Mã hóa & Tạo config.json" để sinh nội dung đã mã hóa.</pre>
+          </div>
+
+          <!-- Obfuscated JS Snippet Tab -->
+          <div id="pane-js" class="hidden flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-medium text-slate-500">Dán đè khối <code>VAULT_SECRET</code> trong <code>index.html</code> nếu đổi mã</p>
+              <button id="btn-copy-js" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">Sao chép</button>
+            </div>
+            <pre id="out-js" class="flex-1 min-h-[260px] max-h-[380px] overflow-auto custom-scroll bg-slate-900 text-sky-200 text-[10.5px] p-3.5 rounded-xl font-mono whitespace-pre"></pre>
+          </div>
+
+          <!-- SQL Setup Tab -->
+          <div id="pane-sql" class="hidden flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-medium text-slate-500">Chạy một lần trong SQL Editor của Supabase</p>
+              <button id="btn-copy-sql" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">Sao chép</button>
+            </div>
+            <pre id="out-sql" class="flex-1 min-h-[260px] max-h-[380px] overflow-auto custom-scroll bg-slate-900 text-slate-100 text-[10.5px] p-3.5 rounded-xl font-mono whitespace-pre"></pre>
+          </div>
+
+          <div id="pane-rooms" class="hidden flex-1 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-medium text-slate-500">Quét danh sách các thư mục đang có tệp</p>
+              <button id="btn-scan-rooms" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                Tải danh sách
+              </button>
+            </div>
+            <div id="rooms-list" class="flex-1 min-h-[240px] max-h-[380px] overflow-auto custom-scroll space-y-2 text-xs">
+              <p class="text-slate-500 text-center py-8">Nhập URL & Anon Key (hoặc giải mã tệp <code>config.json</code>), sau đó bấm <strong>Tải danh sách</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Deployment Checklist -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <h2 class="text-sm font-bold text-slate-900 mb-2">Cấu trúc thư mục triển khai (4 mục)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+        <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+          <p class="font-mono font-bold text-indigo-600">./index.html</p>
+          <p class="text-slate-600 mt-1">Trang chính để kéo thả, nhận tệp thời gian thực & tự giải mã <code>./config.json</code>.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+          <p class="font-mono font-bold text-emerald-600">./config.json</p>
+          <p class="text-slate-600 mt-1">Tệp cấu hình đã mã hóa AES-256-GCM xuất ra từ trang này.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+          <p class="font-mono font-bold text-slate-700">./setting.html</p>
+          <p class="text-slate-600 mt-1">Chỉ dùng nội bộ khi tạo/đổi khóa. Không cần đưa lên máy chủ công khai.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+          <p class="font-mono font-bold text-violet-600">./download.html</p>
+          <p class="text-slate-600 mt-1">Trang trung gian tải tệp theo mã <code>?file=...</code> giúp ẩn đường dẫn gốc.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_SECRET = 'FD-2026#Vn9x!Qm4pK7';
+    let lastJsonString = '';
+
+    function sanitizeIdent(value, fallback) {
+      const cleaned = String(value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      return cleaned || fallback;
+    }
+
+    function bytesToB64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(String(b64 || ''));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const cls = type === 'error'
+        ? 'border-rose-200 text-rose-700'
+        : type === 'success'
+        ? 'border-emerald-200 text-emerald-700'
+        : 'border-slate-200 text-slate-700';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto bg-white border ${cls} rounded-xl shadow-lg p-3 text-xs`;
+      el.innerHTML = `<p class="font-bold">${title}</p><p class="text-slate-600 mt-0.5">${message}</p>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    async function copyText(text, label) {
+      if (!text) return;
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+      }
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+      showToast(ok ? 'Đã sao chép' : 'Không thể sao chép', label || 'Nội dung đã sẵn sàng.', ok ? 'success' : 'error');
+    }
+
+    // Multi-round SHA-256 stretching (MUST match index.html exactly!)
+    async function deriveVaultSecretFromString(secretStr, hashRounds = 256) {
+      const merged = new TextEncoder().encode(secretStr);
+      let digest = await crypto.subtle.digest('SHA-256', merged);
+      const rounds = Math.max(16, Math.min(5000, Number(hashRounds) || 256));
+      for (let i = 0; i < rounds; i++) {
+        const prev = new Uint8Array(digest);
+        const buf = new Uint8Array(prev.length + 4);
+        buf.set(prev, 0);
+        buf[prev.length] = (i >>> 24) & 0xff;
+        buf[prev.length + 1] = (i >>> 16) & 0xff;
+        buf[prev.length + 2] = (i >>> 8) & 0xff;
+        buf[prev.length + 3] = i & 0xff;
+        digest = await crypto.subtle.digest('SHA-256', buf);
+      }
+      return new Uint8Array(digest);
+    }
+
+    // Generate the exact obfuscated JS snippet matching index.html
+    function buildObfuscatedSnippet(secretStr) {
+      const raw = Array.from(new TextEncoder().encode(secretStr));
+      const masks = [0x5a, 0xa3, 0x3c, 0x77];
+      const shifts = [7, 13, 19, 29];
+      const names = ['_segA', '_segB', '_segC', '_segD'];
+      const step = Math.max(1, Math.ceil(raw.length / 4));
+      const lines = [
+        '/* VAULT_SECRET_START */',
+        'function _unmaskSeg(arr, mask, shift) {',
+        '  return arr.map((v, i) => (((v - shift - i * 3) & 0xff) ^ mask));',
+        '}',
+      ];
+      for (let c = 0; c < 4; c++) {
+        const part = raw.slice(c * step, (c + 1) * step);
+        const enc = part.map((b, i) => ((b ^ masks[c]) + shifts[c] + i * 3) & 0xff);
+        lines.push(`function ${names[c]}() { return _unmaskSeg([${enc.join(', ')}], 0x${masks[c].toString(16)}, ${shifts[c]}); }`);
+      }
+      lines.push('');
+      lines.push('async function _deriveVaultSecret(hashRounds = 256) {');
+      lines.push('  const merged = new Uint8Array([..._segA(), ..._segB(), ..._segC(), ..._segD()]);');
+      lines.push("  let digest = await crypto.subtle.digest('SHA-256', merged);");
+      lines.push('  const rounds = Math.max(16, Math.min(5000, Number(hashRounds) || 256));');
+      lines.push('  for (let i = 0; i < rounds; i++) {');
+      lines.push('    const prev = new Uint8Array(digest);');
+      lines.push('    const buf = new Uint8Array(prev.length + 4);');
+      lines.push('    buf.set(prev, 0);');
+      lines.push('    buf[prev.length] = (i >>> 24) & 0xff;');
+      lines.push('    buf[prev.length + 1] = (i >>> 16) & 0xff;');
+      lines.push('    buf[prev.length + 2] = (i >>> 8) & 0xff;');
+      lines.push('    buf[prev.length + 3] = i & 0xff;');
+      lines.push("    digest = await crypto.subtle.digest('SHA-256', buf);");
+      lines.push('  }');
+      lines.push('  return new Uint8Array(digest);');
+      lines.push('}');
+      lines.push('/* VAULT_SECRET_END */');
+      return lines.join('\n');
+    }
+
+    function buildSqlScript() {
+      const table = sanitizeIdent(document.getElementById('in-table').value, 'file_transfers');
+      const bucket = sanitizeIdent(document.getElementById('in-bucket').value, 'transfers');
+      return `-- 1. Bảng lưu thông tin file truyền
+create table if not exists public.${table} (
+  id uuid default gen_random_uuid() primary key,
+  file_name text not null,
+  file_size bigint not null default 0,
+  mime_type text,
+  file_url text not null,
+  storage_path text not null,
+  sender_device text default 'Thiết bị',
+  note text,
+  room_code text not null default 'phong-chinh',
+  created_at timestamptz default now()
+);
+
+-- 2. Cấp quyền GRANT mức schema và bảng cho anon / authenticated
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.${table} to anon, authenticated;
+
+-- 3. Bật RLS & tạo policy đầy đủ
+alter table public.${table} enable row level security;
+drop policy if exists "Allow public read ${table}" on public.${table};
+create policy "Allow public read ${table}" on public.${table}
+  for select to anon, authenticated using (true);
+drop policy if exists "Allow public insert ${table}" on public.${table};
+create policy "Allow public insert ${table}" on public.${table}
+  for insert to anon, authenticated with check (true);
+drop policy if exists "Allow public update ${table}" on public.${table};
+create policy "Allow public update ${table}" on public.${table}
+  for update to anon, authenticated using (true) with check (true);
+drop policy if exists "Allow public delete ${table}" on public.${table};
+create policy "Allow public delete ${table}" on public.${table}
+  for delete to anon, authenticated using (true);
+
+-- 4. Bật Realtime cho bảng
+do $$
+begin
+  alter publication supabase_realtime add table public.${table};
+exception when duplicate_object then null;
+end $$;
+
+-- 5. Tạo Storage Bucket public & cấp quyền
+insert into storage.buckets (id, name, public)
+values ('${bucket}', '${bucket}', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "Allow public read ${bucket}" on storage.objects;
+create policy "Allow public read ${bucket}" on storage.objects
+  for select to anon, authenticated using (bucket_id = '${bucket}');
+drop policy if exists "Allow public upload ${bucket}" on storage.objects;
+create policy "Allow public upload ${bucket}" on storage.objects
+  for insert to anon, authenticated with check (bucket_id = '${bucket}');
+drop policy if exists "Allow public delete ${bucket}" on storage.objects;
+create policy "Allow public delete ${bucket}" on storage.objects
+  for delete to anon, authenticated using (bucket_id = '${bucket}');
+
+-- 6. Nạp lại schema cache của Supabase API
+notify pgrst, 'reload schema';`;
+    }
+
+    function updateCodePreviews() {
+      const secret = document.getElementById('in-secret').value || DEFAULT_SECRET;
+      document.getElementById('out-js').textContent = buildObfuscatedSnippet(secret);
+      document.getElementById('out-sql').textContent = buildSqlScript();
+    }
+
+    async function encryptAndBuild() {
+      const url = document.getElementById('in-url').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('in-key').value.trim();
+      const bucket = sanitizeIdent(document.getElementById('in-bucket').value, 'transfers');
+      const table = sanitizeIdent(document.getElementById('in-table').value, 'file_transfers');
+      const room = sanitizeIdent(document.getElementById('in-room').value, 'phong-chinh');
+      const secret = document.getElementById('in-secret').value;
+      const hashRounds = Math.max(16, Math.min(5000, Number(document.getElementById('in-hash-rounds').value) || 256));
+      const rounds = Math.max(10000, Math.min(500000, Number(document.getElementById('in-pbkdf2-rounds').value) || 100000));
+
+      if (!url || !key) {
+        showToast('Thiếu thông tin', 'Vui lòng nhập đầy đủ Supabase Project URL và Anon Key.', 'error');
+        return;
+      }
+      if (!secret || secret.length < 4) {
+        showToast('Mã code quá ngắn', 'Hãy nhập mã code tối thiểu 4 ký tự.', 'error');
+        return;
+      }
+      if (!window.crypto || !window.crypto.subtle) {
+        showToast('Không hỗ trợ mã hóa', 'Trình duyệt cần chạy trên HTTPS hoặc localhost để dùng Web Crypto API.', 'error');
+        return;
+      }
+
+      try {
+        const vapidPublicKey = (document.getElementById('in-vapid')?.value || '').trim();
+        const plainObj = { url, key, bucket, table, room, vapidPublicKey, updatedAt: new Date().toISOString() };
+        const plainBytes = new TextEncoder().encode(JSON.stringify(plainObj));
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+
+        const secretBytes = await deriveVaultSecretFromString(secret, hashRounds);
+        const keyMaterial = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt']
+        );
+        const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plainBytes);
+
+        const envelope = {
+          version: 1,
+          alg: 'AES-256-GCM',
+          kdf: 'PBKDF2-SHA256-MULTI',
+          rounds,
+          hashRounds,
+          salt: bytesToB64(salt),
+          iv: bytesToB64(iv),
+          data: bytesToB64(new Uint8Array(cipherBuf)),
+        };
+
+        lastJsonString = JSON.stringify(envelope, null, 2);
+        document.getElementById('out-json').textContent = lastJsonString;
+        document.getElementById('btn-download-json').disabled = false;
+        updateCodePreviews();
+      autoLoadConfigJson();
+        switchTab('json');
+        showToast('Mã hóa thành công!', 'Bấm "Tải config.json" và đặt cạnh file index.html.', 'success');
+      } catch (err) {
+        showToast('Lỗi mã hóa', err.message, 'error');
+      }
+    }
+
+    function downloadConfigJson() {
+      if (!lastJsonString) return;
+      const blob = new Blob([lastJsonString], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'config.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Đã tải config.json', 'Đặt file này cùng thư mục với index.html.', 'success');
+    }
+
+    async function decryptExistingFile(file) {
+      if (!file) return;
+      try {
+        const envelope = JSON.parse(await file.text());
+        const secret = document.getElementById('in-secret').value;
+        const hashRounds = Number(envelope.hashRounds) || 256;
+        const rounds = Number(envelope.rounds) || 100000;
+        const salt = b64ToBytes(envelope.salt);
+        const iv = b64ToBytes(envelope.iv);
+        const cipher = b64ToBytes(envelope.data);
+        const secretBytes = await deriveVaultSecretFromString(secret, hashRounds);
+        const keyMaterial = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+        const cfg = JSON.parse(new TextDecoder().decode(plainBuf));
+        document.getElementById('in-url').value = cfg.url || '';
+        document.getElementById('in-key').value = cfg.key || '';
+        document.getElementById('in-bucket').value = cfg.bucket || 'transfers';
+        document.getElementById('in-table').value = cfg.table || 'file_transfers';
+        document.getElementById('in-room').value = cfg.room || 'phong-chinh';
+        if (document.getElementById('in-vapid')) document.getElementById('in-vapid').value = cfg.vapidPublicKey || '';
+        document.getElementById('in-hash-rounds').value = hashRounds;
+        document.getElementById('in-pbkdf2-rounds').value = rounds;
+        updateCodePreviews();
+        showToast('Giải mã thành công', 'Đã nạp thông tin từ file config.json vào form.', 'success');
+      } catch (err) {
+        showToast('Không giải mã được', 'Kiểm tra lại mã code hiện tại có khớp với file config.json không.', 'error');
+      }
+    }
+
+
+    function applyThemeIcon() {
+      const btn = document.getElementById('btn-theme');
+      if (!btn) return;
+      const isDark = document.documentElement.classList.contains('dark-theme');
+      btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4.5 h-4.5"></i>`;
+      btn.title = isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark-theme');
+      try { localStorage.setItem('filedrop_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      applyThemeIcon();
+    }
+
+    function switchTab(tab) {
+      ['json', 'js', 'sql', 'rooms'].forEach((t) => {
+        document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.out-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'out-tab pb-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap'
+          : 'out-tab pb-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap';
+      });
+    }
+
+    function generateRandomSecret() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+      const arr = crypto.getRandomValues(new Uint8Array(20));
+      const secret = Array.from(arr, (b) => chars[b % chars.length]).join('');
+      document.getElementById('in-secret').value = secret;
+      document.getElementById('in-secret').type = 'text';
+      updateCodePreviews();
+      showToast('Đã tạo mã code mới', 'Nhớ copy đoạn "Hàm băm ẩn" sang file index.html!', 'info');
+    }
+
+
+    function formatBytesSetting(bytes) {
+      const n = Number(bytes) || 0;
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    async function scanCompartments() {
+      const url = document.getElementById('in-url').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('in-key').value.trim();
+      const table = sanitizeIdent(document.getElementById('in-table').value, 'file_transfers');
+      const bucket = sanitizeIdent(document.getElementById('in-bucket').value, 'transfers');
+      const box = document.getElementById('rooms-list');
+      if (!url || !key) {
+        box.innerHTML = '<p class="text-slate-500 text-center py-6">Chưa có URL/Key. Hãy đặt tệp <code>config.json</code> cùng thư mục hoặc nạp thủ công.</p>';
+        return;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        box.innerHTML = '<p class="text-rose-600 text-center py-6">Chưa tải được thư viện kết nối.</p>';
+        return;
+      }
+      box.innerHTML = '<p class="text-slate-500 text-center py-6">Đang tải danh sách thư mục...</p>';
+      try {
+        const client = window.supabase.createClient(url, key);
+        const { data, error } = await client.from(table).select('id, room_code, file_size, storage_path, created_at').limit(1000);
+        if (error) throw error;
+        const groups = {};
+        (data || []).forEach((row) => {
+          const code = row.room_code || 'phong-chinh';
+          if (!groups[code]) groups[code] = { code, count: 0, bytes: 0, last: '', rows: [] };
+          groups[code].count += 1;
+          groups[code].bytes += Number(row.file_size) || 0;
+          if (!groups[code].last || row.created_at > groups[code].last) groups[code].last = row.created_at;
+          groups[code].rows.push(row);
+        });
+        const list = Object.values(groups).sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+        if (!list.length) {
+          box.innerHTML = '<p class="text-slate-500 text-center py-8">Chưa có thư mục nào có tệp.</p>';
+          return;
+        }
+        box.innerHTML = list.map((g) => `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-mono font-bold text-indigo-600 truncate"># ${g.code}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${g.count} tệp • ${formatBytesSetting(g.bytes)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-use-room="${g.code}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-medium text-slate-700">Dùng</button>
+              <button type="button" data-del-room="${g.code}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">Xóa</button>
+            </div>
+          </div>
+        `).join('');
+        box.querySelectorAll('[data-use-room]').forEach((b) => {
+          b.addEventListener('click', () => {
+            document.getElementById('in-room').value = b.dataset.useRoom;
+            showToast('Đã chọn thư mục', b.dataset.useRoom, 'success');
+          });
+        });
+        box.querySelectorAll('[data-del-room]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const code = b.dataset.delRoom;
+            if (b.dataset.confirm !== '1') {
+              b.dataset.confirm = '1';
+              b.textContent = 'Chắc chắn?';
+              setTimeout(() => { if (b.dataset.confirm === '1') { b.dataset.confirm = '0'; b.textContent = 'Xóa'; } }, 3500);
+              return;
+            }
+            const g = groups[code];
+            const paths = g.rows.map(r => r.storage_path).filter(Boolean);
+            try {
+              if (paths.length) await client.storage.from(bucket).remove(paths);
+              const { error: delErr } = await client.from(table).delete().eq('room_code', code);
+              if (delErr) throw delErr;
+              showToast('Đã xóa thư mục', `Đã dọn sạch ${g.count} tệp trong #${code}.`, 'success');
+              scanCompartments();
+            } catch (err) {
+              showToast('Xóa thất bại', err.message || 'Kiểm tra quyền xóa.', 'error');
+            }
+          });
+        });
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600 text-center py-6">${err.message || 'Không tải được danh sách.'}</p>`;
+      }
+    }
+
+
+    async function autoLoadConfigJson() {
+      try {
+        const res = await fetch('./config.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const envelope = await res.json();
+        const secret = document.getElementById('in-secret').value;
+        const hashRounds = Number(envelope.hashRounds) || 256;
+        const rounds = Number(envelope.rounds) || 100000;
+        const salt = b64ToBytes(envelope.salt);
+        const iv = b64ToBytes(envelope.iv);
+        const cipher = b64ToBytes(envelope.data);
+        const secretBytes = await deriveVaultSecretFromString(secret, hashRounds);
+        const keyMaterial = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+        const data = JSON.parse(new TextDecoder().decode(plainBuf));
+        document.getElementById('in-url').value = data.url || '';
+        document.getElementById('in-key').value = data.key || '';
+        document.getElementById('in-bucket').value = data.bucket || 'transfers';
+        document.getElementById('in-table').value = data.table || 'file_transfers';
+        document.getElementById('in-room').value = data.room || 'phong-chinh';
+        if (document.getElementById('in-vapid')) document.getElementById('in-vapid').value = data.vapidPublicKey || '';
+        document.getElementById('in-hash-rounds').value = hashRounds;
+        document.getElementById('in-pbkdf2-rounds').value = rounds;
+        updateCodePreviews();
+        showToast('Đã tự động nạp config.json', 'Thông tin kết nối và danh sách thư mục đã sẵn sàng.', 'success');
+        await scanCompartments();
+      } catch (e) {
+        // Bỏ qua nếu chưa có ./config.json cùng thư mục
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const _themeBtn = document.getElementById('btn-theme');
+      if (_themeBtn) _themeBtn.addEventListener('click', toggleTheme);
+      applyThemeIcon();
+      updateCodePreviews();
+      if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+
+      document.getElementById('in-secret').addEventListener('input', updateCodePreviews);
+      document.getElementById('in-table').addEventListener('input', updateCodePreviews);
+      document.getElementById('in-bucket').addEventListener('input', updateCodePreviews);
+
+      document.getElementById('btn-toggle-secret').addEventListener('click', () => {
+        const el = document.getElementById('in-secret');
+        el.type = el.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('btn-gen-secret').addEventListener('click', generateRandomSecret);
+      document.getElementById('btn-encrypt-build').addEventListener('click', encryptAndBuild);
+      document.getElementById('btn-download-json').addEventListener('click', downloadConfigJson);
+      document.getElementById('btn-copy-json').addEventListener('click', () => copyText(lastJsonString, 'Đã sao chép nội dung config.json.'));
+      document.getElementById('btn-copy-js').addEventListener('click', () => copyText(document.getElementById('out-js').textContent, 'Đã sao chép khối VAULT_SECRET cho index.html.'));
+      const _scanBtn = document.getElementById('btn-scan-rooms'); if (_scanBtn) _scanBtn.addEventListener('click', scanCompartments);
+      document.getElementById('btn-copy-sql').addEventListener('click', () => copyText(document.getElementById('out-sql').textContent, 'Đã sao chép mã SQL cho Supabase.'));
+
+      const existingInput = document.getElementById('existing-json-input');
+      document.getElementById('btn-load-existing').addEventListener('click', () => existingInput.click());
+      existingInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) { decryptExistingFile(e.target.files[0]); existingInput.value = ''; }
+      });
+
+      document.querySelectorAll('.out-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    });
+  </script>
+</body>
+</html>
