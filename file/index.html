@@ -29,19 +29,13 @@
       from { transform: translateX(0); opacity: 1; }
       to { transform: translateX(110%); opacity: 0; }
     }
-    .toast-enter {
-      animation: slideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .toast-exit {
-      animation: slideOut 0.22s ease-in forwards;
-    }
+    .toast-enter { animation: slideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .toast-exit { animation: slideOut 0.22s ease-in forwards; }
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.92); }
     }
-    .pulse-dot {
-      animation: pulseDot 1.8s infinite ease-in-out;
-    }
+    .pulse-dot { animation: pulseDot 1.8s infinite ease-in-out; }
     .modal-backdrop {
       background-color: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(3px);
@@ -52,14 +46,8 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background-color: #cbd5e1;
-      border-radius: 9999px;
-    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -80,7 +68,7 @@
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">FileDrop</h1>
             <span id="status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
               <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-              <span id="status-text">Dùng thử</span>
+              <span id="status-text">Đang tải config...</span>
             </span>
           </div>
         </div>
@@ -88,33 +76,23 @@
 
       <!-- Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Room chip -->
         <button id="btn-room" title="Mã phòng đồng bộ" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           <i data-lucide="hash" class="w-3.5 h-3.5 text-slate-500"></i>
           <span id="header-room-label">phong-chinh</span>
         </button>
 
-        <!-- Sound toggle -->
         <button id="btn-sound" title="Bật/tắt âm thanh thông báo" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="volume-2" class="w-4.5 h-4.5"></i>
         </button>
 
-        <!-- Browser Notification button -->
         <button id="btn-notify-perm" title="Bật thông báo trình duyệt" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="bell" class="w-4.5 h-4.5"></i>
           <span id="unread-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
 
-        <!-- QR / Share button -->
-        <button id="btn-qr" title="Chia sẻ link mở trên điện thoại" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 hover:bg-slate-50 text-slate-700 transition">
-          <i data-lucide="smartphone" class="w-4 h-4"></i>
-          <span class="hidden md:inline">Điện thoại</span>
-        </button>
-
-        <!-- Settings / Supabase button -->
-        <button id="btn-settings" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
-          <i data-lucide="database" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Cấu hình Supabase</span>
+        <button id="btn-config-info" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Cấu hình JSON</span>
         </button>
       </div>
     </div>
@@ -123,28 +101,31 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <!-- Demo Banner (hidden when connected to Supabase) -->
+    <!-- Status / Fallback Banner (shown when config.json not loaded or in Demo mode) -->
     <div id="demo-banner" class="bg-gradient-to-r from-indigo-50 to-sky-50 border border-indigo-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-start gap-3">
         <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
-          <i data-lucide="info" class="w-4 h-4"></i>
+          <i data-lucide="lock-keyhole" class="w-4 h-4"></i>
         </div>
         <div class="text-sm text-slate-700">
-          <p class="font-semibold text-slate-900">Đang chạy ở chế độ dùng thử (lưu tạm trong trình duyệt)</p>
-          <p class="text-xs text-slate-600 mt-0.5">Bạn có thể kéo thả file ngay hoặc bấm giả lập nhận file từ điện thoại. Để truyền file thật qua mạng, hãy mở <strong>Cấu hình Supabase</strong> và dán Project URL + Anon Key.</p>
+          <p id="banner-title" class="font-semibold text-slate-900">Chưa tìm thấy file <code>./config.json</code> — Đang chạy chế độ Dùng thử</p>
+          <p id="banner-desc" class="text-xs text-slate-600 mt-0.5">Mở file <strong>setting.html</strong> cùng thư mục để tạo <strong>config.json</strong> đã mã hóa, đặt cạnh <strong>index.html</strong> rồi tải lại trang. Hoặc nạp nhanh file <code>config.json</code> từ máy để thử ngay.</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-simulate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 transition shadow-sm whitespace-nowrap">
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btn-import-json-banner" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 transition shadow-sm whitespace-nowrap">
+          <i data-lucide="file-key-2" class="w-3.5 h-3.5"></i>
+          Nạp config.json
+        </button>
+        <button id="btn-simulate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm whitespace-nowrap">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           Giả lập nhận file
         </button>
-        <button id="btn-open-sql-quick" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm whitespace-nowrap">
-          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
-          Mã SQL cài đặt
-        </button>
       </div>
     </div>
+
+    <!-- Hidden file input for manual config.json import -->
+    <input id="config-file-input" type="file" accept=".json,application/json" class="hidden" />
 
     <!-- Top Grid: Dropzone + Stats/Quick Controls -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -183,7 +164,7 @@
           </div>
         </div>
 
-        <!-- Optional Note & Upload Queue -->
+        <!-- Optional Note & Refresh -->
         <div class="mt-3 flex items-center gap-2">
           <input id="note-input" type="text" placeholder="Ghi chú ngắn kèm theo file (không bắt buộc)..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <button id="btn-refresh" title="Làm mới danh sách file" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition shrink-0">
@@ -254,7 +235,6 @@
 
     <!-- File List Section -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <!-- Toolbar -->
       <div class="p-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5" id="filter-tabs">
           <button data-filter="all" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Tất cả</button>
@@ -270,10 +250,8 @@
         </div>
       </div>
 
-      <!-- List Grid -->
       <div id="file-list" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- Empty State -->
       <div id="empty-state" class="hidden py-14 px-6 text-center">
         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
           <i data-lucide="inbox" class="w-6 h-6"></i>
@@ -284,119 +262,74 @@
     </section>
   </main>
 
-  <!-- Settings & SQL Modal -->
-  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+  <!-- Encrypted Config Status Modal -->
+  <div id="modal-config" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="database" class="w-4 h-4"></i>
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
           </div>
-          <h3 class="text-base font-bold text-slate-900">Cấu hình kết nối Supabase</h3>
+          <h3 class="text-base font-bold text-slate-900">Trạng thái cấu hình <code>config.json</code></h3>
         </div>
-        <button data-close="modal-settings" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+        <button data-close="modal-config" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Tabs -->
-      <div class="px-5 pt-3 border-b border-slate-100 flex gap-4">
-        <button id="tab-btn-config" class="pb-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600">1. Thông tin kết nối</button>
-        <button id="tab-btn-sql" class="pb-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">2. Mã SQL tạo bảng & Storage</button>
+      <div id="config-status-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Nguồn cấu hình:</span>
+          <span id="cfg-source-text" class="font-semibold text-slate-800">Chưa nạp</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Mã hóa giải mã:</span>
+          <span class="font-semibold text-emerald-700">AES-256-GCM + PBKDF2</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Bucket / Bảng:</span>
+          <span id="cfg-meta-text" class="font-mono text-slate-700">—</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Mã phòng mặc định:</span>
+          <span id="cfg-room-text" class="font-semibold text-indigo-600">phong-chinh</span>
+        </div>
       </div>
 
-      <!-- Tab Content -->
-      <div class="p-5 overflow-y-auto custom-scroll space-y-4">
-        <!-- Config Tab -->
-        <div id="tab-config" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-              <input id="cfg-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon Key (Publishable Key)</label>
-              <textarea id="cfg-key" rows="2" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tên Storage Bucket</label>
-              <input id="cfg-bucket" type="text" value="transfers" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tên bảng Realtime</label>
-              <input id="cfg-table" type="text" value="file_transfers" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Mã phòng đồng bộ (Room Code)</label>
-              <input id="cfg-room" type="text" value="phong-chinh" placeholder="VD: nha-minh-2026" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <p class="text-[11px] text-slate-500 mt-1">Điện thoại và máy tính nhập chung mã phòng để chỉ nhận đúng file của nhau.</p>
-            </div>
-          </div>
+      <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+        <p>Khi chạy trên web server (HTTPS hoặc localhost), <code>index.html</code> sẽ tự động tải <code>./config.json</code> cùng thư mục và giải mã bằng hàm băm nhiều vòng ẩn bên trong.</p>
+        <p>Nếu cần tạo hoặc cập nhật thông tin Supabase, hãy mở file <strong>setting.html</strong> nằm cùng thư mục, xuất file <code>config.json</code> mới rồi ghi đè lên file cũ.</p>
+      </div>
 
-          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
-            <strong>Lưu ý bảo mật:</strong> Chỉ dán <strong>anon / publishable key</strong> (tuyệt đối không dùng <code>service_role</code> key ở file HTML). Key được lưu trong trình duyệt của bạn.
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <button id="btn-disconnect" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 transition">Ngắt kết nối (về Dùng thử)</button>
-            <div class="flex items-center gap-2">
-              <button data-close="modal-settings" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Đóng</button>
-              <button id="btn-save-config" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">Lưu & Kết nối ngay</button>
-            </div>
-          </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center gap-2">
+          <button id="btn-reload-config" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Tải lại ./config.json
+          </button>
+          <button id="btn-import-json-modal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            Nạp file .json
+          </button>
         </div>
-
-        <!-- SQL Tab -->
-        <div id="tab-sql" class="hidden space-y-3">
-          <p class="text-xs text-slate-600">Vào <strong>Supabase Dashboard → SQL Editor → New query</strong>, dán đoạn mã dưới đây rồi bấm <strong>Run</strong> để tạo bảng, bật Realtime và cấu hình Storage Bucket:</p>
-          <div class="relative">
-            <pre id="sql-code" class="bg-slate-900 text-slate-100 text-[11px] leading-relaxed p-4 rounded-xl overflow-x-auto custom-scroll font-mono"></pre>
-            <button id="btn-copy-sql" class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-medium transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              Sao chép
-            </button>
-          </div>
-          <ol class="text-xs text-slate-600 space-y-1.5 list-decimal pl-5">
-            <li>Chạy đoạn SQL trên để tạo bảng <code>file_transfers</code> và bucket <code>transfers</code> (public).</li>
-            <li>Lấy <strong>Project URL</strong> và <strong>anon key</strong> tại <strong>Project Settings → API</strong>.</li>
-            <li>Quay lại tab <strong>1. Thông tin kết nối</strong>, dán vào rồi bấm <strong>Lưu & Kết nối ngay</strong>.</li>
-          </ol>
-        </div>
+        <button data-close="modal-config" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">Đóng</button>
       </div>
     </div>
   </div>
 
-  <!-- Phone Share / Room Modal -->
-  <div id="modal-qr" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4">
+  <!-- Room Modal -->
+  <div id="modal-room" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Mở trên điện thoại</h3>
-        <button data-close="modal-qr" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+        <h3 class="text-base font-bold text-slate-900">Đổi phòng đồng bộ</h3>
+        <button data-close="modal-room" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Mở cùng file HTML này trên điện thoại (hoặc deploy miễn phí lên Netlify Drop / Vercel / GitHub Pages), sau đó nhập cùng <strong>thông tin Supabase</strong> và <strong>Mã phòng</strong> bên dưới:
-      </p>
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-2">
-        <div>
-          <p class="text-[11px] text-slate-500">Mã phòng hiện tại</p>
-          <p id="modal-room-display" class="text-sm font-bold text-indigo-600">phong-chinh</p>
-        </div>
-        <button id="btn-copy-room" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700">
-          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-          Copy
-        </button>
-      </div>
-      <div class="space-y-1.5">
-        <label class="block text-xs font-semibold text-slate-700">Đổi nhanh mã phòng</label>
-        <div class="flex gap-2">
-          <input id="quick-room-input" type="text" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button id="btn-apply-room" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Áp dụng</button>
-        </div>
-      </div>
-      <div class="pt-1 flex justify-end">
-        <button data-close="modal-qr" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Đóng</button>
+      <p class="text-xs text-slate-600">Điện thoại và máy tính dùng chung mã phòng sẽ nhận file Realtime của nhau.</p>
+      <div class="flex gap-2">
+        <input id="quick-room-input" type="text" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button id="btn-apply-room" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Áp dụng</button>
       </div>
     </div>
   </div>
@@ -443,43 +376,107 @@
   </div>
 
   <script>
-    // ---------- Safe Storage ----------
-    const STORAGE_KEY = 'filedrop_supabase_cfg_v1';
-    const PREFS_KEY = 'filedrop_prefs_v1';
+    // =========================================================================
+    // PHẦN GIẢI MÃ KHÓA ĐƯỢC PHÂN MẢNH & BĂM NHIỀU VÒNG
+    // Nếu bạn đổi mã code trong setting.html, hãy dán đè toàn bộ khối hàm
+    // _deriveVaultSecret() bên dưới bằng đoạn mã mới từ setting.html.
+    // =========================================================================
+    /* VAULT_SECRET_START */
+    function _unmaskSeg(arr, mask, shift) {
+      return arr.map((v, i) => (((v - shift - i * 3) & 0xff) ^ mask));
+    }
+    function _segA() { return _unmaskSeg([35, 40, 132, 120, 125], 0x5a, 7); }
+    function _segB() { return _unmaskSeg([158, 165, 147, 11, 230], 0xa3, 13); }
+    function _segC() { return _unmaskSeg([24, 90, 54, 137, 112], 0x3c, 19); }
+    function _segD() { return _unmaskSeg([96, 39, 95, 102], 0x77, 29); }
 
+    async function _deriveVaultSecret(hashRounds = 256) {
+      const merged = new Uint8Array([..._segA(), ..._segB(), ..._segC(), ..._segD()]);
+      let digest = await crypto.subtle.digest('SHA-256', merged);
+      const rounds = Math.max(16, Math.min(5000, Number(hashRounds) || 256));
+      for (let i = 0; i < rounds; i++) {
+        const prev = new Uint8Array(digest);
+        const buf = new Uint8Array(prev.length + 4);
+        buf.set(prev, 0);
+        buf[prev.length] = (i >>> 24) & 0xff;
+        buf[prev.length + 1] = (i >>> 16) & 0xff;
+        buf[prev.length + 2] = (i >>> 8) & 0xff;
+        buf[prev.length + 3] = i & 0xff;
+        digest = await crypto.subtle.digest('SHA-256', buf);
+      }
+      return new Uint8Array(digest);
+    }
+    /* VAULT_SECRET_END */
+
+    function _b64ToBytes(b64) {
+      const bin = atob(String(b64 || ''));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptConfigPayload(envelope) {
+      if (!envelope || !envelope.data || !envelope.iv || !envelope.salt) {
+        throw new Error('Cấu trúc config.json không hợp lệ.');
+      }
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('Trình duyệt không hỗ trợ Web Crypto API (cần HTTPS hoặc localhost).');
+      }
+      const salt = _b64ToBytes(envelope.salt);
+      const iv = _b64ToBytes(envelope.iv);
+      const cipher = _b64ToBytes(envelope.data);
+      const rounds = Number(envelope.rounds) || 100000;
+      const hashRounds = Number(envelope.hashRounds) || 256;
+
+      const secretBytes = await _deriveVaultSecret(hashRounds);
+      const keyMaterial = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+
+      let plainBuf;
+      try {
+        plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+      } catch (e) {
+        throw new Error('Giải mã thất bại — mã khóa trong index.html không khớp với config.json.');
+      }
+      const text = new TextDecoder().decode(plainBuf);
+      const cfg = JSON.parse(text);
+      if (!cfg.url || !cfg.key) {
+        throw new Error('File config.json sau khi giải mã bị thiếu URL hoặc Anon Key.');
+      }
+      return {
+        url: String(cfg.url).trim().replace(/\/+$/, ''),
+        key: String(cfg.key).trim(),
+        bucket: sanitizeIdent(cfg.bucket, 'transfers'),
+        table: sanitizeIdent(cfg.table, 'file_transfers'),
+        room: sanitizeIdent(cfg.room, 'phong-chinh'),
+      };
+    }
+
+    // ---------- Safe Preferences Storage ----------
+    const PREFS_KEY = 'filedrop_prefs_v2';
     function safeGetStorage(key) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
+      catch (e) { return null; }
     }
-
     function safeSetStorage(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {
-        // Ignore storage errors in restricted environments
-      }
+      try { localStorage.setItem(key, JSON.stringify(val)); }
+      catch (e) {}
     }
 
-    // ---------- App State ----------
     const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     const defaultDevice = isMobile ? 'Điện thoại' : 'Máy tính';
-
-    const savedCfg = safeGetStorage(STORAGE_KEY) || {};
     const savedPrefs = safeGetStorage(PREFS_KEY) || {};
 
     const state = {
-      mode: 'demo', // 'demo' | 'supabase'
-      config: {
-        url: savedCfg.url || '',
-        key: savedCfg.key || '',
-        bucket: savedCfg.bucket || 'transfers',
-        table: savedCfg.table || 'file_transfers',
-        room: savedCfg.room || 'phong-chinh',
-      },
+      mode: 'demo',
+      configSource: 'Chưa nạp',
+      config: { url: '', key: '', bucket: 'transfers', table: 'file_transfers', room: 'phong-chinh' },
       prefs: {
         soundEnabled: savedPrefs.soundEnabled !== false,
         senderName: savedPrefs.senderName || defaultDevice,
@@ -495,7 +492,6 @@
       audioCtx: null,
     };
 
-    // Initial sample files for Demo Mode so UI looks rich immediately
     const demoSeedFiles = [
       {
         id: 'demo-1',
@@ -538,7 +534,7 @@
         file_name: 'ghi-chu-nhanh.txt',
         file_size: 1840,
         mime_type: 'text/plain',
-        file_url: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Danh sách việc cần làm:\n1. Kết nối Supabase Project URL & Anon Key\n2. Chạy đoạn SQL tạo bảng file_transfers\n3. Mở trang trên điện thoại và thử kéo thả file!'),
+        file_url: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Hướng dẫn:\n1. Mở setting.html để tạo file config.json đã mã hóa\n2. Đặt config.json cùng thư mục với index.html\n3. Tải lại trang để tự động kết nối Supabase Realtime!'),
         storage_path: 'demo/ghi-chu-nhanh.txt',
         sender_device: 'Máy tính',
         note: 'Hướng dẫn ngắn',
@@ -548,72 +544,11 @@
       },
     ];
 
-    // ---------- SQL Setup Script ----------
-    function buildSqlScript() {
-      const table = sanitizeIdent(state.config.table || 'file_transfers', 'file_transfers');
-      const bucket = sanitizeIdent(state.config.bucket || 'transfers', 'transfers');
-      return `-- 1. Tạo bảng lưu metadata file truyền giữa các thiết bị
-create table if not exists public.${table} (
-  id uuid default gen_random_uuid() primary key,
-  file_name text not null,
-  file_size bigint not null default 0,
-  mime_type text,
-  file_url text not null,
-  storage_path text not null,
-  sender_device text default 'Thiết bị',
-  note text,
-  room_code text not null default 'phong-chinh',
-  created_at timestamptz default now()
-);
-
--- 2. Bật Row Level Security và policy truy cập (cho app cá nhân dùng nhanh)
-alter table public.${table} enable row level security;
-
-drop policy if exists "Allow public read ${table}" on public.${table};
-create policy "Allow public read ${table}"
-  on public.${table} for select using (true);
-
-drop policy if exists "Allow public insert ${table}" on public.${table};
-create policy "Allow public insert ${table}"
-  on public.${table} for insert with check (true);
-
-drop policy if exists "Allow public delete ${table}" on public.${table};
-create policy "Allow public delete ${table}"
-  on public.${table} for delete using (true);
-
--- 3. Bật Realtime để máy tính nhận thông báo ngay lập tức
-do $$
-begin
-  alter publication supabase_realtime add table public.${table};
-exception when duplicate_object then
-  null;
-end $$;
-
--- 4. Tạo Storage Bucket public để lưu file
-insert into storage.buckets (id, name, public)
-values ('${bucket}', '${bucket}', true)
-on conflict (id) do update set public = true;
-
--- 5. Cho phép tải lên, đọc và xóa file trong bucket
-drop policy if exists "Allow public read ${bucket}" on storage.objects;
-create policy "Allow public read ${bucket}"
-  on storage.objects for select using (bucket_id = '${bucket}');
-
-drop policy if exists "Allow public upload ${bucket}" on storage.objects;
-create policy "Allow public upload ${bucket}"
-  on storage.objects for insert with check (bucket_id = '${bucket}');
-
-drop policy if exists "Allow public delete ${bucket}" on storage.objects;
-create policy "Allow public delete ${bucket}"
-  on storage.objects for delete using (bucket_id = '${bucket}');`;
-    }
-
     function sanitizeIdent(value, fallback) {
       const cleaned = String(value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
       return cleaned || fallback;
     }
 
-    // ---------- Helpers ----------
     function formatBytes(bytes) {
       const num = Number(bytes) || 0;
       if (num < 1024) return num + ' B';
@@ -661,12 +596,7 @@ create policy "Allow public delete ${bucket}"
     async function copyText(text, successMsg) {
       let ok = false;
       if (navigator.clipboard && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(text);
-          ok = true;
-        } catch (e) {
-          ok = false;
-        }
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
       }
       if (!ok) {
         const ta = document.createElement('textarea');
@@ -675,21 +605,13 @@ create policy "Allow public delete ${bucket}"
         ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.select();
-        try {
-          ok = document.execCommand('copy');
-        } catch (e) {
-          ok = false;
-        }
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
         ta.remove();
       }
-      if (ok) {
-        showToast({ type: 'success', title: 'Đã sao chép', message: successMsg || 'Nội dung đã sẵn sàng trong bộ nhớ tạm.' });
-      } else {
-        showToast({ type: 'error', title: 'Không thể sao chép', message: 'Vui lòng chọn và nhấn Ctrl+C thủ công.' });
-      }
+      if (ok) showToast({ type: 'success', title: 'Đã sao chép', message: successMsg || 'Nội dung đã sẵn sàng.' });
+      else showToast({ type: 'error', title: 'Không thể sao chép', message: 'Vui lòng copy thủ công.' });
     }
 
-    // ---------- Sound & Browser Notification ----------
     function playNotificationChime() {
       if (!state.prefs.soundEnabled) return;
       try {
@@ -698,8 +620,7 @@ create policy "Allow public delete ${bucket}"
         if (!state.audioCtx) state.audioCtx = new AudioCtx();
         if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
         const now = state.audioCtx.currentTime;
-        const notes = [587.33, 880]; // D5 -> A5 gentle chime
-        notes.forEach((freq, idx) => {
+        [587.33, 880].forEach((freq, idx) => {
           const osc = state.audioCtx.createOscillator();
           const gain = state.audioCtx.createGain();
           osc.type = 'sine';
@@ -712,20 +633,16 @@ create policy "Allow public delete ${bucket}"
           osc.start(now + idx * 0.11);
           osc.stop(now + idx * 0.11 + 0.42);
         });
-      } catch (e) {
-        // Ignore audio errors
-      }
+      } catch (e) {}
     }
 
     function sendBrowserNotification(title, body) {
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'granted') {
-        try {
-          new Notification(title, { body });
-        } catch (e) {
-          // Some embedded frames block desktop Notification constructor
-        }
-      }
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try { new Notification(title, { body }); } catch (e) {}
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function updateNotificationUI() {
@@ -744,24 +661,15 @@ create policy "Allow public delete ${bucket}"
         btnText.className = 'font-semibold text-indigo-600 hover:text-indigo-700';
       }
 
-      const soundBtn = document.getElementById('btn-sound');
-      soundBtn.innerHTML = `<i data-lucide="${state.prefs.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4.5 h-4.5"></i>`;
+      document.getElementById('btn-sound').innerHTML = `<i data-lucide="${state.prefs.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4.5 h-4.5"></i>`;
       const soundText = document.getElementById('btn-toggle-sound-text');
       soundText.textContent = state.prefs.soundEnabled ? 'Đang bật' : 'Đã tắt';
       soundText.className = state.prefs.soundEnabled
         ? 'font-semibold text-emerald-600 hover:text-emerald-700'
         : 'font-semibold text-slate-400 hover:text-slate-600';
-
       refreshIcons();
     }
 
-    function refreshIcons() {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    }
-
-    // ---------- Toast ----------
     function showToast({ type = 'info', title, message, actionLabel, onAction, duration = 4500 }) {
       const container = document.getElementById('toast-container');
       const colors = {
@@ -782,13 +690,10 @@ create policy "Allow public delete ${bucket}"
           <p class="text-[11px] text-slate-600 mt-0.5 break-words">${escapeHtml(message)}</p>
           ${actionLabel ? `<button type="button" class="toast-action mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">${escapeHtml(actionLabel)} →</button>` : ''}
         </div>
-        <button type="button" class="toast-close p-1 text-slate-400 hover:text-slate-600">
-          <i data-lucide="x" class="w-3.5 h-3.5"></i>
-        </button>
+        <button type="button" class="toast-close p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
       `;
       container.appendChild(el);
       refreshIcons();
-
       const close = () => {
         el.classList.remove('toast-enter');
         el.classList.add('toast-exit');
@@ -796,99 +701,131 @@ create policy "Allow public delete ${bucket}"
       };
       el.querySelector('.toast-close').addEventListener('click', close);
       if (actionLabel && typeof onAction === 'function') {
-        el.querySelector('.toast-action').addEventListener('click', () => {
-          onAction();
-          close();
-        });
+        el.querySelector('.toast-action').addEventListener('click', () => { onAction(); close(); });
       }
       if (duration > 0) setTimeout(close, duration);
     }
 
-    // ---------- Connection / Status UI ----------
     function updateStatusUI(status, text) {
       const badge = document.getElementById('status-badge');
       const dot = document.getElementById('status-dot');
       const label = document.getElementById('status-text');
-      const demoBanner = document.getElementById('demo-banner');
-      const realtimePill = document.getElementById('realtime-pill');
+      const banner = document.getElementById('demo-banner');
+      const pill = document.getElementById('realtime-pill');
 
       if (status === 'connected') {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot';
         label.textContent = text || 'Supabase Realtime';
-        demoBanner.classList.add('hidden');
-        realtimePill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span><span class="text-emerald-700 font-semibold">Đang lắng nghe Realtime</span>';
+        banner.classList.add('hidden');
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span><span class="text-emerald-700 font-semibold">Đang lắng nghe Realtime</span>';
       } else if (status === 'connecting') {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 pulse-dot';
-        label.textContent = text || 'Đang kết nối...';
-        demoBanner.classList.add('hidden');
-        realtimePill.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500 pulse-dot"></span><span class="text-indigo-700">Đang kết nối...</span>';
+        label.textContent = text || 'Đang giải mã & kết nối...';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500 pulse-dot"></span><span class="text-indigo-700">Đang kết nối...</span>';
       } else if (status === 'error') {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-        label.textContent = text || 'Lỗi kết nối';
-        demoBanner.classList.remove('hidden');
-        realtimePill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-600">Chưa kết nối</span>';
+        label.textContent = text || 'Lỗi config.json';
+        banner.classList.remove('hidden');
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-600">Chưa kết nối</span>';
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
         label.textContent = text || 'Dùng thử';
-        demoBanner.classList.remove('hidden');
-        realtimePill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-slate-500">Chế độ dùng thử</span>';
+        banner.classList.remove('hidden');
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-slate-500">Chế độ dùng thử</span>';
       }
+
       document.getElementById('header-room-label').textContent = state.config.room;
       document.getElementById('stat-room').textContent = state.config.room;
-      document.getElementById('modal-room-display').textContent = state.config.room;
       document.getElementById('quick-room-input').value = state.config.room;
+      document.getElementById('cfg-source-text').textContent = state.configSource;
+      document.getElementById('cfg-meta-text').textContent = state.config.url
+        ? `${state.config.bucket} / ${state.config.table}`
+        : '—';
+      document.getElementById('cfg-room-text').textContent = state.config.room;
     }
 
-    // ---------- Supabase Integration ----------
+    // ---------- Load & Decrypt ./config.json ----------
+    async function loadAndApplyConfigFromFetch() {
+      updateStatusUI('connecting', 'Đang tải config...');
+      try {
+        const res = await fetch('./config.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const envelope = await res.json();
+        const cfg = await decryptConfigPayload(envelope);
+        state.config = cfg;
+        state.configSource = './config.json (đã giải mã)';
+        await connectSupabase(cfg);
+      } catch (err) {
+        state.mode = 'demo';
+        state.supabase = null;
+        state.configSource = 'Không tải được ./config.json';
+        state.files = [...demoSeedFiles];
+        document.getElementById('banner-title').innerHTML = 'Chưa nạp được <code>./config.json</code> — Đang chạy chế độ Dùng thử';
+        document.getElementById('banner-desc').innerHTML = `Lý do: <em>${escapeHtml(err.message || 'Không tìm thấy file')}</em>. Đặt <strong>config.json</strong> (tạo từ <strong>setting.html</strong>) cùng thư mục với <strong>index.html</strong> và chạy qua HTTPS/localhost, hoặc nạp trực tiếp file để thử.`;
+        updateStatusUI('demo');
+        renderFiles();
+      }
+    }
+
+    async function loadConfigFromLocalFile(file) {
+      if (!file) return;
+      try {
+        const rawText = await file.text();
+        const envelope = JSON.parse(rawText);
+        const cfg = await decryptConfigPayload(envelope);
+        state.config = cfg;
+        state.configSource = `${file.name} (nạp thủ công)`;
+        closeModal('modal-config');
+        await connectSupabase(cfg);
+      } catch (err) {
+        showToast({ type: 'error', title: 'Giải mã config.json thất bại', message: err.message });
+      }
+    }
+
+    // ---------- Supabase Connection ----------
     async function connectSupabase(cfg) {
       cleanupRealtime();
       if (!cfg.url || !cfg.key) {
         state.mode = 'demo';
-        state.supabase = null;
         state.files = [...demoSeedFiles];
         updateStatusUI('demo');
         renderFiles();
         return;
       }
-
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
         state.mode = 'demo';
         state.files = [...demoSeedFiles];
         updateStatusUI('error', 'Thiếu SDK Supabase');
-        showToast({ type: 'error', title: 'Không tải được thư viện Supabase', message: 'Kiểm tra kết nối internet rồi thử lại.' });
         renderFiles();
         return;
       }
-
-      updateStatusUI('connecting');
+      updateStatusUI('connecting', 'Đang kết nối Supabase...');
       try {
-        const client = window.supabase.createClient(cfg.url.trim(), cfg.key.trim());
-        state.supabase = client;
+        state.supabase = window.supabase.createClient(cfg.url, cfg.key);
         state.mode = 'supabase';
         await fetchSupabaseFiles();
         subscribeRealtime();
         updateStatusUI('connected');
-        showToast({ type: 'success', title: 'Đã kết nối Supabase', message: `Đang lắng nghe file mới ở phòng "${cfg.room}".` });
+        showToast({ type: 'success', title: 'Đã giải mã & kết nối Supabase', message: `Đang lắng nghe Realtime tại phòng "${cfg.room}".` });
       } catch (err) {
-        console.error(err);
         state.mode = 'demo';
         state.supabase = null;
         state.files = [...demoSeedFiles];
         updateStatusUI('error', 'Lỗi kết nối');
-        showToast({ type: 'error', title: 'Không kết nối được Supabase', message: err.message || 'Kiểm tra lại URL, Anon Key và mã SQL.' });
+        document.getElementById('banner-title').textContent = 'Đã giải mã config.json nhưng không kết nối được Supabase';
+        document.getElementById('banner-desc').textContent = err.message || 'Kiểm tra URL, Anon Key hoặc chạy lại mã SQL trong setting.html.';
+        showToast({ type: 'error', title: 'Không kết nối được Supabase', message: err.message || 'Kiểm tra cấu hình.' });
         renderFiles();
       }
     }
 
     function cleanupRealtime() {
       if (state.supabase && state.channel) {
-        try {
-          state.supabase.removeChannel(state.channel);
-        } catch (e) {}
+        try { state.supabase.removeChannel(state.channel); } catch (e) {}
       }
       state.channel = null;
     }
@@ -902,10 +839,7 @@ create policy "Allow public delete ${bucket}"
         .eq('room_code', state.config.room)
         .order('created_at', { ascending: false })
         .limit(100);
-
-      if (error) {
-        throw new Error(error.message || 'Chưa tạo bảng file_transfers?');
-      }
+      if (error) throw new Error(error.message || 'Chưa tạo bảng file_transfers?');
       state.files = Array.isArray(data) ? data : [];
       renderFiles();
     }
@@ -914,32 +848,23 @@ create policy "Allow public delete ${bucket}"
       if (!state.supabase) return;
       const table = sanitizeIdent(state.config.table, 'file_transfers');
       const room = state.config.room;
-
       state.channel = state.supabase
         .channel(`room-${room}`)
-        .on(
-          'postgres_changes',
-          { event: 'INSERT', schema: 'public', table },
-          (payload) => {
-            const newFile = payload.new;
-            if (!newFile || newFile.room_code !== state.config.room) return;
-            if (state.files.some((f) => f.id === newFile.id)) return;
-            state.files.unshift(newFile);
-            notifyNewIncomingFile(newFile);
-            renderFiles();
-          }
-        )
-        .on(
-          'postgres_changes',
-          { event: 'DELETE', schema: 'public', table },
-          (payload) => {
-            const deletedId = payload.old && payload.old.id;
-            if (!deletedId) return;
-            state.files = state.files.filter((f) => f.id !== deletedId);
-            state.unreadIds.delete(deletedId);
-            renderFiles();
-          }
-        )
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table }, (payload) => {
+          const newFile = payload.new;
+          if (!newFile || newFile.room_code !== state.config.room) return;
+          if (state.files.some((f) => f.id === newFile.id)) return;
+          state.files.unshift(newFile);
+          notifyNewIncomingFile(newFile);
+          renderFiles();
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table }, (payload) => {
+          const deletedId = payload.old && payload.old.id;
+          if (!deletedId) return;
+          state.files = state.files.filter((f) => f.id !== deletedId);
+          state.unreadIds.delete(deletedId);
+          renderFiles();
+        })
         .subscribe();
     }
 
@@ -947,8 +872,7 @@ create policy "Allow public delete ${bucket}"
       state.unreadIds.add(fileObj.id);
       playNotificationChime();
       const sender = fileObj.sender_device || 'Thiết bị khác';
-      const body = `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`;
-      sendBrowserNotification('FileDrop — Có file mới!', body);
+      sendBrowserNotification('FileDrop — Có file mới!', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`);
       showToast({
         type: 'newfile',
         title: `File mới từ ${sender}`,
@@ -963,8 +887,7 @@ create policy "Allow public delete ${bucket}"
     function updateUnreadBadge() {
       const count = state.unreadIds.size;
       const badge = document.getElementById('unread-badge');
-      const statUnread = document.getElementById('stat-unread');
-      statUnread.textContent = String(count);
+      document.getElementById('stat-unread').textContent = String(count);
       if (count > 0) {
         badge.textContent = count > 9 ? '9+' : String(count);
         badge.classList.remove('hidden');
@@ -1006,7 +929,6 @@ create policy "Allow public delete ${bucket}"
     async function handleFilesUpload(fileList) {
       const files = Array.from(fileList || []);
       if (!files.length) return;
-
       const note = document.getElementById('note-input').value.trim();
       const sender = document.getElementById('sender-input').value.trim() || defaultDevice;
       state.prefs.senderName = sender;
@@ -1016,24 +938,19 @@ create policy "Allow public delete ${bucket}"
         const tempId = Math.random().toString(36).slice(2, 9);
         if (file.size > 50 * 1024 * 1024) {
           showUploadRow(tempId, file.name, 'Vượt quá 50 MB', 100, true);
-          showToast({ type: 'error', title: 'File quá lớn', message: `${file.name} vượt giới hạn 50 MB của gói Supabase Free.` });
+          showToast({ type: 'error', title: 'File quá lớn', message: `${file.name} vượt giới hạn 50 MB.` });
           continue;
         }
-
         if (state.mode === 'supabase' && state.supabase) {
           await uploadToSupabase(file, tempId, sender, note);
         } else {
           await uploadToDemo(file, tempId, sender, note);
         }
       }
-
       document.getElementById('note-input').value = '';
       setTimeout(() => {
         const list = document.getElementById('upload-progress-list');
-        if (list.children.length > 0) {
-          list.innerHTML = '';
-          list.classList.add('hidden');
-        }
+        if (list.children.length > 0) { list.innerHTML = ''; list.classList.add('hidden'); }
       }, 3200);
     }
 
@@ -1042,20 +959,12 @@ create policy "Allow public delete ${bucket}"
       const table = sanitizeIdent(state.config.table, 'file_transfers');
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const storagePath = `${state.config.room}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
-
       showUploadRow(tempId, file.name, 'Đang tải lên...', 35);
       try {
-        const { error: uploadError } = await state.supabase.storage
-          .from(bucket)
-          .upload(storagePath, file, { cacheControl: '3600', upsert: false });
-
+        const { error: uploadError } = await state.supabase.storage.from(bucket).upload(storagePath, file, { cacheControl: '3600', upsert: false });
         if (uploadError) throw uploadError;
         showUploadRow(tempId, file.name, 'Đang lưu thông tin...', 75);
-
-        const { data: pubData } = state.supabase.storage
-          .from(bucket)
-          .getPublicUrl(storagePath);
-
+        const { data: pubData } = state.supabase.storage.from(bucket).getPublicUrl(storagePath);
         const record = {
           file_name: file.name,
           file_size: file.size,
@@ -1066,15 +975,8 @@ create policy "Allow public delete ${bucket}"
           note: note || null,
           room_code: state.config.room,
         };
-
-        const { data: inserted, error: dbError } = await state.supabase
-          .from(table)
-          .insert([record])
-          .select()
-          .single();
-
+        const { data: inserted, error: dbError } = await state.supabase.from(table).insert([record]).select().single();
         if (dbError) throw dbError;
-
         if (inserted && !state.files.some((f) => f.id === inserted.id)) {
           state.files.unshift(inserted);
           renderFiles();
@@ -1082,16 +984,14 @@ create policy "Allow public delete ${bucket}"
         showUploadRow(tempId, file.name, 'Hoàn tất!', 100);
         showToast({ type: 'success', title: 'Đã gửi file thành công', message: `${file.name} đã sẵn sàng trên máy tính.` });
       } catch (err) {
-        console.error(err);
         showUploadRow(tempId, file.name, 'Lỗi tải lên', 100, true);
-        showToast({ type: 'error', title: 'Gửi file thất bại', message: err.message || 'Kiểm tra quyền Storage Bucket trong Supabase.' });
+        showToast({ type: 'error', title: 'Gửi file thất bại', message: err.message || 'Kiểm tra policy Storage Bucket.' });
       }
     }
 
     async function uploadToDemo(file, tempId, sender, note) {
       showUploadRow(tempId, file.name, 'Đang xử lý...', 55);
-      await new Promise((r) => setTimeout(r, 350));
-
+      await new Promise((r) => setTimeout(r, 320));
       let previewUrl = '';
       if (file.size <= 4 * 1024 * 1024 && (file.type.startsWith('image/') || file.type.startsWith('text/') || file.type.startsWith('audio/'))) {
         previewUrl = await new Promise((resolve) => {
@@ -1103,7 +1003,6 @@ create policy "Allow public delete ${bucket}"
       } else {
         previewUrl = URL.createObjectURL(file);
       }
-
       const item = {
         id: 'local-' + Date.now() + '-' + tempId,
         file_name: file.name,
@@ -1123,7 +1022,6 @@ create policy "Allow public delete ${bucket}"
       renderFiles();
     }
 
-    // ---------- Simulate Incoming Phone File (Demo) ----------
     let simIndex = 0;
     function simulateIncomingPhoneFile() {
       const samples = [
@@ -1151,14 +1049,6 @@ create policy "Allow public delete ${bucket}"
           note: 'Gửi từ Zalo chuyển sang',
           file_url: '',
         },
-        {
-          file_name: 'am-thanh-ghi-am.txt',
-          file_size: 920,
-          mime_type: 'text/plain',
-          sender_device: 'iPad Air',
-          note: 'Nội dung tóm tắt nhanh',
-          file_url: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Tóm tắt gửi từ điện thoại:\n- Kiểm tra file gửi qua phòng: ' + state.config.room + '\n- Đã kích hoạt âm báo và toast popup.'),
-        },
       ];
       const pick = samples[simIndex % samples.length];
       simIndex++;
@@ -1180,39 +1070,26 @@ create policy "Allow public delete ${bucket}"
       renderFiles();
     }
 
-    // ---------- Rendering ----------
-    function getFilteredFiles() {
-      const q = state.search.trim().toLowerCase();
-      return state.files.filter((f) => {
-        if (state.filter !== 'all' && getFileCategory(f.mime_type, f.file_name) !== state.filter) {
-          return false;
-        }
-        if (q) {
-          const hay = `${f.file_name} ${f.sender_device || ''} ${f.note || ''}`.toLowerCase();
-          return hay.includes(q);
-        }
-        return true;
-      });
-    }
-
     function renderFiles() {
       const listEl = document.getElementById('file-list');
       const emptyEl = document.getElementById('empty-state');
-      const filtered = getFilteredFiles();
-
-      // Update stats
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.files.filter((f) => {
+        if (state.filter !== 'all' && getFileCategory(f.mime_type, f.file_name) !== state.filter) return false;
+        if (q) return `${f.file_name} ${f.sender_device || ''} ${f.note || ''}`.toLowerCase().includes(q);
+        return true;
+      });
       const totalBytes = state.files.reduce((sum, f) => sum + (Number(f.file_size) || 0), 0);
       document.getElementById('stat-total').textContent = String(state.files.length);
       document.getElementById('stat-size').textContent = formatBytes(totalBytes);
       updateUnreadBadge();
 
-      if (filtered.length === 0) {
+      if (!filtered.length) {
         listEl.innerHTML = '';
         emptyEl.classList.remove('hidden');
         return;
       }
       emptyEl.classList.add('hidden');
-
       listEl.innerHTML = filtered.map((f) => {
         const cat = getFileCategory(f.mime_type, f.file_name);
         const iconMeta = getFileIconMeta(cat);
@@ -1222,20 +1099,15 @@ create policy "Allow public delete ${bucket}"
         const safeSender = escapeHtml(f.sender_device || 'Không rõ thiết bị');
         const safeNote = escapeHtml(f.note || '');
         const safeUrl = escapeHtml(f.file_url || '');
-
         return `
           <article class="group rounded-2xl border ${isUnread ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200'} bg-white overflow-hidden flex flex-col hover:shadow-md transition">
-            <!-- Thumbnail / Icon Header -->
             <div class="relative h-36 bg-slate-50 border-b border-slate-100 flex items-center justify-center overflow-hidden cursor-pointer" data-action="preview" data-id="${escapeHtml(f.id)}">
               ${canThumb
                 ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />`
-                : `<div class="w-14 h-14 rounded-2xl ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center"><i data-lucide="${iconMeta.icon}" class="w-7 h-7"></i></div>`
-              }
+                : `<div class="w-14 h-14 rounded-2xl ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center"><i data-lucide="${iconMeta.icon}" class="w-7 h-7"></i></div>`}
               ${isUnread ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-sm">MỚI</span>` : ''}
               <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[10px] font-medium backdrop-blur-xs">${formatBytes(f.file_size)}</span>
             </div>
-
-            <!-- Content -->
             <div class="p-3.5 flex-1 flex flex-col gap-2">
               <div class="min-w-0">
                 <h3 class="text-xs font-bold text-slate-900 line-clamp-1" title="${safeName}">${safeName}</h3>
@@ -1247,53 +1119,33 @@ create policy "Allow public delete ${bucket}"
                 </div>
                 ${safeNote ? `<p class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-2 line-clamp-1 border border-slate-100" title="${safeNote}">${safeNote}</p>` : ''}
               </div>
-
-              <!-- Actions -->
               <div class="mt-auto pt-2 flex items-center gap-1.5 border-t border-slate-100">
                 <button data-action="preview" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  Xem
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
                 </button>
                 ${safeUrl ? `
                   <a href="${safeUrl}" download="${safeName}" target="_blank" rel="noopener" data-action="mark-one" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    Tải
-                  </a>
-                ` : `
-                  <button data-action="no-url" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-slate-50 text-slate-400 cursor-not-allowed">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    Mẫu
-                  </button>
-                `}
-                ${safeUrl ? `
-                  <button data-action="copy" data-id="${escapeHtml(f.id)}" title="Sao chép link file" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition">
-                    <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                  </button>
-                ` : ''}
-                <button data-action="delete" data-id="${escapeHtml(f.id)}" title="Xóa file" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
+                  </a>` : `
+                  <button class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-slate-50 text-slate-400 cursor-not-allowed">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Mẫu
+                  </button>`}
+                ${safeUrl ? `<button data-action="copy" data-id="${escapeHtml(f.id)}" title="Sao chép link" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>` : ''}
+                <button data-action="delete" data-id="${escapeHtml(f.id)}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
-          </article>
-        `;
+          </article>`;
       }).join('');
-
       refreshIcons();
     }
 
-    // ---------- Modals ----------
     function openModal(id) {
       const m = document.getElementById(id);
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      refreshIcons();
+      m.classList.remove('hidden'); m.classList.add('flex'); refreshIcons();
     }
-
     function closeModal(id) {
       const m = document.getElementById(id);
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      m.classList.add('hidden'); m.classList.remove('flex');
     }
 
     function openPreview(fileId) {
@@ -1302,49 +1154,25 @@ create policy "Allow public delete ${bucket}"
       state.unreadIds.delete(f.id);
       updateUnreadBadge();
       renderFiles();
-
       document.getElementById('preview-title').textContent = f.file_name;
       document.getElementById('preview-meta').textContent = `${formatBytes(f.file_size)} • Gửi từ ${f.sender_device || 'Không rõ'} • ${formatRelativeTime(f.created_at)}`;
-
       const dl = document.getElementById('preview-download');
-      if (f.file_url) {
-        dl.href = f.file_url;
-        dl.download = f.file_name;
-        dl.classList.remove('hidden');
-      } else {
-        dl.classList.add('hidden');
-      }
-
+      if (f.file_url) { dl.href = f.file_url; dl.download = f.file_name; dl.classList.remove('hidden'); }
+      else dl.classList.add('hidden');
       const body = document.getElementById('preview-body');
       const cat = getFileCategory(f.mime_type, f.file_name);
-
-      if (!f.file_url) {
-        body.innerHTML = `<div class="text-center p-8 text-slate-500 text-xs">Đây là file minh họa trong chế độ Dùng thử. Hãy kéo thả file thật hoặc kết nối Supabase để xem và tải về.</div>`;
-      } else if (cat === 'image') {
-        body.innerHTML = `<img src="${escapeHtml(f.file_url)}" alt="${escapeHtml(f.file_name)}" class="max-w-full max-h-[65vh] rounded-xl shadow-sm object-contain" />`;
-      } else if ((f.mime_type || '').startsWith('video/')) {
-        body.innerHTML = `<video src="${escapeHtml(f.file_url)}" controls class="max-w-full max-h-[65vh] rounded-xl"></video>`;
-      } else if ((f.mime_type || '').startsWith('audio/')) {
-        body.innerHTML = `<audio src="${escapeHtml(f.file_url)}" controls class="w-full max-w-md"></audio>`;
-      } else if ((f.mime_type || '').startsWith('text/') && f.file_url.startsWith('data:text/')) {
+      if (!f.file_url) body.innerHTML = `<div class="text-center p-8 text-slate-500 text-xs">File minh họa trong chế độ Dùng thử.</div>`;
+      else if (cat === 'image') body.innerHTML = `<img src="${escapeHtml(f.file_url)}" alt="${escapeHtml(f.file_name)}" class="max-w-full max-h-[65vh] rounded-xl shadow-sm object-contain" />`;
+      else if ((f.mime_type || '').startsWith('video/')) body.innerHTML = `<video src="${escapeHtml(f.file_url)}" controls class="max-w-full max-h-[65vh] rounded-xl"></video>`;
+      else if ((f.mime_type || '').startsWith('audio/')) body.innerHTML = `<audio src="${escapeHtml(f.file_url)}" controls class="w-full max-w-md"></audio>`;
+      else if ((f.mime_type || '').startsWith('text/') && f.file_url.startsWith('data:text/')) {
         try {
           const decoded = decodeURIComponent(f.file_url.split(',')[1] || '');
           body.innerHTML = `<pre class="w-full bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-800 whitespace-pre-wrap font-mono max-h-[60vh] overflow-auto">${escapeHtml(decoded)}</pre>`;
-        } catch (e) {
-          body.innerHTML = `<div class="text-center text-xs text-slate-500">Không đọc được nội dung văn bản.</div>`;
-        }
+        } catch (e) { body.innerHTML = `<div class="text-xs text-slate-500">Không đọc được nội dung.</div>`; }
       } else {
-        body.innerHTML = `
-          <div class="text-center p-8 space-y-3">
-            <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
-              <i data-lucide="file" class="w-7 h-7"></i>
-            </div>
-            <p class="text-sm font-semibold text-slate-800">${escapeHtml(f.file_name)}</p>
-            <p class="text-xs text-slate-500">Định dạng này không xem trước trực tiếp. Bấm <strong>Tải về</strong> để mở trên máy tính.</p>
-          </div>
-        `;
+        body.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${escapeHtml(f.file_name)}</p><p class="text-xs text-slate-500">Bấm <strong>Tải về</strong> để mở file trên máy tính.</p></div>`;
       }
-
       openModal('modal-preview');
     }
 
@@ -1352,17 +1180,13 @@ create policy "Allow public delete ${bucket}"
       const id = state.pendingDeleteId;
       if (!id) return;
       const target = state.files.find((x) => x.id === id);
-      closeModal('modal-delete');
-      state.pendingDeleteId = null;
+      closeModal('modal-delete'); state.pendingDeleteId = null;
       if (!target) return;
-
       if (state.mode === 'supabase' && state.supabase && !target.isDemo) {
         const bucket = sanitizeIdent(state.config.bucket, 'transfers');
         const table = sanitizeIdent(state.config.table, 'file_transfers');
         try {
-          if (target.storage_path) {
-            await state.supabase.storage.from(bucket).remove([target.storage_path]);
-          }
+          if (target.storage_path) await state.supabase.storage.from(bucket).remove([target.storage_path]);
           const { error } = await state.supabase.from(table).delete().eq('id', target.id);
           if (error) throw error;
           state.files = state.files.filter((x) => x.id !== target.id);
@@ -1370,7 +1194,7 @@ create policy "Allow public delete ${bucket}"
           renderFiles();
           showToast({ type: 'success', title: 'Đã xóa file', message: target.file_name });
         } catch (err) {
-          showToast({ type: 'error', title: 'Xóa thất bại', message: err.message || 'Kiểm tra policy xóa trong Supabase.' });
+          showToast({ type: 'error', title: 'Xóa thất bại', message: err.message });
         }
       } else {
         state.files = state.files.filter((x) => x.id !== target.id);
@@ -1380,24 +1204,7 @@ create policy "Allow public delete ${bucket}"
       }
     }
 
-    function switchSettingsTab(tab) {
-      const isCfg = tab === 'config';
-      document.getElementById('tab-config').classList.toggle('hidden', !isCfg);
-      document.getElementById('tab-sql').classList.toggle('hidden', isCfg);
-      document.getElementById('tab-btn-config').className = isCfg
-        ? 'pb-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600'
-        : 'pb-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800';
-      document.getElementById('tab-btn-sql').className = !isCfg
-        ? 'pb-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600'
-        : 'pb-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800';
-      if (!isCfg) {
-        document.getElementById('sql-code').textContent = buildSqlScript();
-      }
-    }
-
-    // ---------- Event Listeners ----------
     function bindEvents() {
-      // Device label
       document.getElementById('device-tag-text').textContent = defaultDevice;
       document.getElementById('sender-input').value = state.prefs.senderName;
       document.getElementById('sender-input').addEventListener('change', (e) => {
@@ -1405,83 +1212,38 @@ create policy "Allow public delete ${bucket}"
         safeSetStorage(PREFS_KEY, state.prefs);
       });
 
-      // Drag & Drop Zone
       const dropZone = document.getElementById('drop-zone');
       const fileInput = document.getElementById('file-input');
-
-      dropZone.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-paste-hint')) return;
-        fileInput.click();
-      });
-      document.getElementById('btn-pick-files').addEventListener('click', (e) => {
-        e.stopPropagation();
-        fileInput.click();
-      });
+      dropZone.addEventListener('click', (e) => { if (!e.target.closest('#btn-paste-hint')) fileInput.click(); });
+      document.getElementById('btn-pick-files').addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
       document.getElementById('btn-paste-hint').addEventListener('click', (e) => {
         e.stopPropagation();
-        showToast({ type: 'info', title: 'Mẹo dán nhanh', message: 'Chụp màn hình rồi nhấn Ctrl+V (hoặc Cmd+V) ở bất kỳ đâu trên trang này để gửi ảnh ngay.' });
+        showToast({ type: 'info', title: 'Mẹo dán nhanh', message: 'Chụp màn hình rồi nhấn Ctrl+V (Cmd+V) trên trang để gửi ngay.' });
       });
       fileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files.length) {
-          handleFilesUpload(e.target.files);
-          fileInput.value = '';
-        }
+        if (e.target.files && e.target.files.length) { handleFilesUpload(e.target.files); fileInput.value = ''; }
       });
-
-      ['dragenter', 'dragover'].forEach((evt) => {
-        dropZone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.add('drop-zone-active');
-        });
-      });
-      ['dragleave', 'drop'].forEach((evt) => {
-        dropZone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.remove('drop-zone-active');
-        });
-      });
+      ['dragenter', 'dragover'].forEach((evt) => dropZone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.add('drop-zone-active'); }));
+      ['dragleave', 'drop'].forEach((evt) => dropZone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('drop-zone-active'); }));
       dropZone.addEventListener('drop', (e) => {
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-          handleFilesUpload(e.dataTransfer.files);
-        }
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleFilesUpload(e.dataTransfer.files);
       });
-
-      // Paste image anywhere
       window.addEventListener('paste', (e) => {
         if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
         const items = e.clipboardData && e.clipboardData.items;
         if (!items) return;
         const files = [];
-        for (const item of items) {
-          if (item.kind === 'file') {
-            const f = item.getAsFile();
-            if (f) files.push(f);
-          }
-        }
-        if (files.length) {
-          handleFilesUpload(files);
-        }
+        for (const it of items) { if (it.kind === 'file') { const f = it.getAsFile(); if (f) files.push(f); } }
+        if (files.length) handleFilesUpload(files);
       });
 
-      // File list delegated actions
       document.getElementById('file-list').addEventListener('click', (e) => {
-        const trigger = e.target.closest('[data-action]');
-        if (!trigger) return;
-        const action = trigger.dataset.action;
-        const id = trigger.dataset.id;
-
+        const t = e.target.closest('[data-action]');
+        if (!t) return;
+        const { action, id } = t.dataset;
         if (action === 'preview') openPreview(id);
-        if (action === 'mark-one') {
-          state.unreadIds.delete(id);
-          updateUnreadBadge();
-          setTimeout(renderFiles, 100);
-        }
-        if (action === 'copy') {
-          const f = state.files.find((x) => x.id === id);
-          if (f && f.file_url) copyText(f.file_url, `Đã sao chép link của ${f.file_name}`);
-        }
+        if (action === 'mark-one') { state.unreadIds.delete(id); updateUnreadBadge(); setTimeout(renderFiles, 100); }
+        if (action === 'copy') { const f = state.files.find((x) => x.id === id); if (f && f.file_url) copyText(f.file_url, `Đã sao chép link của ${f.file_name}`); }
         if (action === 'delete') {
           const f = state.files.find((x) => x.id === id);
           if (!f) return;
@@ -1490,51 +1252,29 @@ create policy "Allow public delete ${bucket}"
           openModal('modal-delete');
         }
       });
-
       document.getElementById('btn-confirm-delete').addEventListener('click', executeDelete);
 
-      // Filter tabs & search
       document.getElementById('filter-tabs').addEventListener('click', (e) => {
         const btn = e.target.closest('.filter-tab');
         if (!btn) return;
         state.filter = btn.dataset.filter;
         document.querySelectorAll('.filter-tab').forEach((b) => {
-          const active = b.dataset.filter === state.filter;
-          b.className = active
+          b.className = b.dataset.filter === state.filter
             ? 'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
             : 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition';
         });
         renderFiles();
       });
-      document.getElementById('search-input').addEventListener('input', (e) => {
-        state.search = e.target.value;
-        renderFiles();
-      });
-
-      // Refresh & Simulate
+      document.getElementById('search-input').addEventListener('input', (e) => { state.search = e.target.value; renderFiles(); });
       document.getElementById('btn-refresh').addEventListener('click', async () => {
         if (state.mode === 'supabase' && state.supabase) {
-          try {
-            await fetchSupabaseFiles();
-            showToast({ type: 'success', title: 'Đã làm mới', message: 'Danh sách file đã đồng bộ mới nhất.' });
-          } catch (err) {
-            showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message });
-          }
-        } else {
-          renderFiles();
-          showToast({ type: 'info', title: 'Đã làm mới', message: 'Đang hiển thị dữ liệu dùng thử.' });
-        }
+          try { await fetchSupabaseFiles(); showToast({ type: 'success', title: 'Đã làm mới', message: 'Danh sách file đã đồng bộ.' }); }
+          catch (err) { showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message }); }
+        } else { renderFiles(); showToast({ type: 'info', title: 'Đã làm mới', message: 'Đang hiển thị dữ liệu dùng thử.' }); }
       });
       document.getElementById('btn-simulate').addEventListener('click', simulateIncomingPhoneFile);
+      document.getElementById('btn-mark-read').addEventListener('click', () => { state.unreadIds.clear(); updateUnreadBadge(); renderFiles(); });
 
-      // Mark all read
-      document.getElementById('btn-mark-read').addEventListener('click', () => {
-        state.unreadIds.clear();
-        updateUnreadBadge();
-        renderFiles();
-      });
-
-      // Sound toggles
       const toggleSound = () => {
         state.prefs.soundEnabled = !state.prefs.soundEnabled;
         safeSetStorage(PREFS_KEY, state.prefs);
@@ -1544,120 +1284,54 @@ create policy "Allow public delete ${bucket}"
       document.getElementById('btn-sound').addEventListener('click', toggleSound);
       document.getElementById('btn-toggle-sound-text').addEventListener('click', toggleSound);
 
-      // Browser Notification Permission
       const reqNotifyPerm = async () => {
-        if (!('Notification' in window)) {
-          showToast({ type: 'info', title: 'Trình duyệt không hỗ trợ', message: 'Vẫn sẽ có thông báo popup & âm thanh trong trang.' });
-          return;
-        }
-        if (Notification.permission === 'granted') {
-          showToast({ type: 'success', title: 'Thông báo đang bật', message: 'Bạn sẽ nhận thông báo khi có file mới.' });
-          return;
-        }
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'granted') { showToast({ type: 'success', title: 'Thông báo đang bật', message: 'Sẵn sàng báo file mới.' }); return; }
         try {
           const res = await Notification.requestPermission();
           updateNotificationUI();
-          if (res === 'granted') {
-            showToast({ type: 'success', title: 'Đã bật thông báo trình duyệt', message: 'Sẵn sàng báo ngay khi điện thoại gửi file!' });
-          } else {
-            showToast({ type: 'info', title: 'Chưa cấp quyền thông báo', message: 'Thông báo trong trang và âm thanh vẫn hoạt động.' });
-          }
-        } catch (e) {
-          showToast({ type: 'info', title: 'Không thể yêu cầu quyền', message: 'Vẫn có thông báo popup & âm báo trong ứng dụng.' });
-        }
+          if (res === 'granted') showToast({ type: 'success', title: 'Đã bật thông báo', message: 'Sẵn sàng báo ngay khi có file mới!' });
+        } catch (e) {}
       };
       document.getElementById('btn-notify-perm').addEventListener('click', () => {
-        if (state.unreadIds.size > 0) {
-          state.unreadIds.clear();
-          updateUnreadBadge();
-          renderFiles();
-        } else {
-          reqNotifyPerm();
-        }
+        if (state.unreadIds.size > 0) { state.unreadIds.clear(); updateUnreadBadge(); renderFiles(); }
+        else reqNotifyPerm();
       });
       document.getElementById('btn-toggle-browser-notify').addEventListener('click', reqNotifyPerm);
 
+      // Config modal & import
+      const cfgInput = document.getElementById('config-file-input');
+      document.getElementById('btn-config-info').addEventListener('click', () => openModal('modal-config'));
+      document.getElementById('btn-import-json-banner').addEventListener('click', () => cfgInput.click());
+      document.getElementById('btn-import-json-modal').addEventListener('click', () => cfgInput.click());
+      cfgInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) { loadConfigFromLocalFile(e.target.files[0]); cfgInput.value = ''; }
+      });
+      document.getElementById('btn-reload-config').addEventListener('click', async () => {
+        closeModal('modal-config');
+        await loadAndApplyConfigFromFetch();
+      });
+
       // Room modal
-      document.getElementById('btn-qr').addEventListener('click', () => openModal('modal-qr'));
-      document.getElementById('btn-room').addEventListener('click', () => openModal('modal-qr'));
-      document.getElementById('btn-copy-room').addEventListener('click', () => {
-        copyText(state.config.room, `Đã sao chép mã phòng: ${state.config.room}`);
-      });
+      document.getElementById('btn-room').addEventListener('click', () => openModal('modal-room'));
       document.getElementById('btn-apply-room').addEventListener('click', async () => {
-        const nextRoom = sanitizeIdent(document.getElementById('quick-room-input').value, 'phong-chinh');
-        state.config.room = nextRoom;
-        document.getElementById('cfg-room').value = nextRoom;
-        safeSetStorage(STORAGE_KEY, state.config);
-        closeModal('modal-qr');
-        await connectSupabase(state.config);
+        state.config.room = sanitizeIdent(document.getElementById('quick-room-input').value, 'phong-chinh');
+        closeModal('modal-room');
+        if (state.mode === 'supabase' && state.config.url) await connectSupabase(state.config);
+        else { updateStatusUI('demo'); renderFiles(); }
       });
 
-      // Settings Modal
-      document.getElementById('btn-settings').addEventListener('click', () => {
-        document.getElementById('cfg-url').value = state.config.url;
-        document.getElementById('cfg-key').value = state.config.key;
-        document.getElementById('cfg-bucket').value = state.config.bucket;
-        document.getElementById('cfg-table').value = state.config.table;
-        document.getElementById('cfg-room').value = state.config.room;
-        switchSettingsTab('config');
-        openModal('modal-settings');
-      });
-      document.getElementById('btn-open-sql-quick').addEventListener('click', () => {
-        switchSettingsTab('sql');
-        openModal('modal-settings');
-      });
-      document.getElementById('tab-btn-config').addEventListener('click', () => switchSettingsTab('config'));
-      document.getElementById('tab-btn-sql').addEventListener('click', () => switchSettingsTab('sql'));
-      document.getElementById('btn-copy-sql').addEventListener('click', () => {
-        copyText(buildSqlScript(), 'Đã sao chép mã SQL. Dán vào Supabase SQL Editor và bấm Run!');
-      });
-
-      document.getElementById('btn-save-config').addEventListener('click', async () => {
-        state.config = {
-          url: document.getElementById('cfg-url').value.trim().replace(/\/+$/, ''),
-          key: document.getElementById('cfg-key').value.trim(),
-          bucket: sanitizeIdent(document.getElementById('cfg-bucket').value, 'transfers'),
-          table: sanitizeIdent(document.getElementById('cfg-table').value, 'file_transfers'),
-          room: sanitizeIdent(document.getElementById('cfg-room').value, 'phong-chinh'),
-        };
-        safeSetStorage(STORAGE_KEY, state.config);
-        closeModal('modal-settings');
-        await connectSupabase(state.config);
-      });
-
-      document.getElementById('btn-disconnect').addEventListener('click', () => {
-        state.config.url = '';
-        state.config.key = '';
-        safeSetStorage(STORAGE_KEY, state.config);
-        closeModal('modal-settings');
-        connectSupabase(state.config);
-        showToast({ type: 'info', title: 'Đã ngắt kết nối', message: 'Ứng dụng đã chuyển về chế độ Dùng thử.' });
-      });
-
-      // Generic modal close
-      document.querySelectorAll('[data-close]').forEach((btn) => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.close));
-      });
-      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) closeModal(backdrop.id);
-        });
-      });
-
-      // Close modal on Escape
+      document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); }));
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          ['modal-settings', 'modal-qr', 'modal-preview', 'modal-delete'].forEach(closeModal);
-        }
+        if (e.key === 'Escape') ['modal-config', 'modal-room', 'modal-preview', 'modal-delete'].forEach(closeModal);
       });
     }
 
-    // ---------- Init ----------
     window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('sql-code').textContent = buildSqlScript();
       bindEvents();
       updateNotificationUI();
-      connectSupabase(state.config);
+      loadAndApplyConfigFromFetch();
       refreshIcons();
     });
   </script>
