@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FileDrop — Truyền File Điện Thoại ↔ Máy Tính (Supabase)</title>
+  <title>FileDrop — Truyền File</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -52,96 +52,64 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"></div>
 
-  <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
           <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">FileDrop</h1>
-            <span id="status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-              <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-              <span id="status-text">Đang tải config...</span>
-            </span>
-          </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">FileDrop</h1>
+          <span id="status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+            <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            <span id="status-text">Đang kết nối...</span>
+          </span>
         </div>
       </div>
 
-      <!-- Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btn-room" title="Mã phòng đồng bộ" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        <button id="btn-room" title="Đổi phòng" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           <i data-lucide="hash" class="w-3.5 h-3.5 text-slate-500"></i>
           <span id="header-room-label">phong-chinh</span>
         </button>
 
-        <button id="btn-sound" title="Bật/tắt âm thanh thông báo" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+        <button id="btn-sound" title="Bật/tắt âm báo" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="volume-2" class="w-4.5 h-4.5"></i>
         </button>
 
-        <button id="btn-notify-perm" title="Bật thông báo trình duyệt" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+        <button id="btn-notify-perm" title="Thông báo" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="bell" class="w-4.5 h-4.5"></i>
           <span id="unread-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-        </button>
-
-        <button id="btn-config-info" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Cấu hình JSON</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <!-- Status / Fallback Banner (shown when config.json not loaded or in Demo mode) -->
-    <div id="demo-banner" class="bg-gradient-to-r from-indigo-50 to-sky-50 border border-indigo-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-start gap-3">
-        <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
-          <i data-lucide="lock-keyhole" class="w-4 h-4"></i>
-        </div>
-        <div class="text-sm text-slate-700">
-          <p id="banner-title" class="font-semibold text-slate-900">Chưa tìm thấy file <code>./config.json</code> — Đang chạy chế độ Dùng thử</p>
-          <p id="banner-desc" class="text-xs text-slate-600 mt-0.5">Mở file <strong>setting.html</strong> cùng thư mục để tạo <strong>config.json</strong> đã mã hóa, đặt cạnh <strong>index.html</strong> rồi tải lại trang. Hoặc nạp nhanh file <code>config.json</code> từ máy để thử ngay.</p>
-        </div>
+    <div id="error-banner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs text-rose-800">
+        <i data-lucide="wifi-off" class="w-4 h-4 text-rose-600 shrink-0"></i>
+        <span id="error-banner-text">Không thể kết nối máy chủ.</span>
       </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button id="btn-import-json-banner" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 transition shadow-sm whitespace-nowrap">
-          <i data-lucide="file-key-2" class="w-3.5 h-3.5"></i>
-          Nạp config.json
-        </button>
-        <button id="btn-simulate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm whitespace-nowrap">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          Giả lập nhận file
-        </button>
-      </div>
+      <button id="btn-retry" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition shrink-0">Thử lại</button>
     </div>
 
-    <!-- Hidden file input for manual config.json import -->
-    <input id="config-file-input" type="file" accept=".json,application/json" class="hidden" />
-
-    <!-- Top Grid: Dropzone + Stats/Quick Controls -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <!-- Drag & Drop Upload Card -->
       <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
-            <h2 class="text-sm font-semibold text-slate-900">Gửi file lên máy tính</h2>
-            <span id="device-tag" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
+            <h2 class="text-sm font-semibold text-slate-900">Gửi file</h2>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
               <i data-lucide="monitor" class="w-3 h-3"></i>
               <span id="device-tag-text">Máy tính</span>
             </span>
           </div>
           <div class="flex items-center gap-2">
-            <label for="sender-input" class="text-xs text-slate-500">Tên thiết bị:</label>
-            <input id="sender-input" type="text" placeholder="VD: iPhone 15" class="w-32 sm:w-36 px-2.5 py-1 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            <label for="sender-input" class="text-xs text-slate-500">Thiết bị:</label>
+            <input id="sender-input" type="text" placeholder="Tên thiết bị" class="w-32 sm:w-36 px-2.5 py-1 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
@@ -151,40 +119,37 @@
             <i data-lucide="upload-cloud" class="w-6 h-6"></i>
           </div>
           <p class="text-sm font-semibold text-slate-800">Kéo thả file vào đây, hoặc <span class="text-indigo-600 underline underline-offset-2">chọn từ thiết bị</span></p>
-          <p class="text-xs text-slate-500 mt-1">Hỗ trợ ảnh, PDF, tài liệu Word/Excel, video, file nén (tối đa 50 MB / file với Supabase Free)</p>
+          <p class="text-xs text-slate-500 mt-1">Ảnh, PDF, tài liệu, video, file nén (tối đa 50 MB / file)</p>
           <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
             <button type="button" id="btn-pick-files" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
               <i data-lucide="folder-up" class="w-3.5 h-3.5"></i>
-              Chọn file gửi ngay
+              Chọn file
             </button>
             <button type="button" id="btn-paste-hint" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition">
               <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
-              Hoặc dán ảnh (Ctrl+V)
+              Dán ảnh (Ctrl+V)
             </button>
           </div>
         </div>
 
-        <!-- Optional Note & Refresh -->
         <div class="mt-3 flex items-center gap-2">
-          <input id="note-input" type="text" placeholder="Ghi chú ngắn kèm theo file (không bắt buộc)..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button id="btn-refresh" title="Làm mới danh sách file" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition shrink-0">
+          <input id="note-input" type="text" placeholder="Ghi chú kèm theo (không bắt buộc)..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btn-refresh" title="Làm mới" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition shrink-0">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Làm mới</span>
           </button>
         </div>
 
-        <!-- Upload Progress Container -->
         <div id="upload-progress-list" class="mt-3 space-y-2 hidden"></div>
       </section>
 
-      <!-- Stats & Realtime Status Card -->
       <aside class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
         <div class="space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-slate-900">Trạng thái nhận file</h2>
+            <h2 class="text-sm font-semibold text-slate-900">Trạng thái</h2>
             <span id="realtime-pill" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
               <span class="w-2 h-2 rounded-full bg-slate-300"></span>
-              Sẵn sàng
+              Chờ kết nối
             </span>
           </div>
 
@@ -201,8 +166,8 @@
 
           <div class="rounded-xl bg-slate-50 border border-slate-100 p-3 flex items-center justify-between">
             <div>
-              <p class="text-[11px] font-medium text-slate-500">Tổng dung lượng</p>
-              <p id="stat-size" class="text-sm font-semibold text-slate-900 mt-0.5">0 KB</p>
+              <p class="text-[11px] font-medium text-slate-500">Dung lượng</p>
+              <p id="stat-size" class="text-sm font-semibold text-slate-900 mt-0.5">0 B</p>
             </div>
             <div class="text-right">
               <p class="text-[11px] font-medium text-slate-500">Mã phòng</p>
@@ -222,18 +187,17 @@
           <div class="flex items-center justify-between text-xs">
             <span class="text-slate-600 flex items-center gap-1.5">
               <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-400"></i>
-              Âm báo khi có file
+              Âm báo
             </span>
             <button id="btn-toggle-sound-text" class="font-semibold text-emerald-600 hover:text-emerald-700">Đang bật</button>
           </div>
           <button id="btn-mark-read" class="w-full mt-1 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-            Đánh dấu tất cả đã xem
+            Đánh dấu đã xem
           </button>
         </div>
       </aside>
     </div>
 
-    <!-- File List Section -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5" id="filter-tabs">
@@ -246,87 +210,30 @@
 
         <div class="relative w-full md:w-64">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="text" placeholder="Tìm tên file, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="search-input" type="text" placeholder="Tìm file, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
       </div>
 
       <div id="file-list" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <div id="empty-state" class="hidden py-14 px-6 text-center">
+      <div id="empty-state" class="py-14 px-6 text-center">
         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
           <i data-lucide="inbox" class="w-6 h-6"></i>
         </div>
-        <p class="text-sm font-semibold text-slate-700">Chưa có file nào phù hợp</p>
-        <p class="text-xs text-slate-500 mt-1">Kéo thả file ở khung phía trên hoặc gửi từ điện thoại để bắt đầu.</p>
+        <p class="text-sm font-semibold text-slate-700">Chưa có file nào</p>
+        <p class="text-xs text-slate-500 mt-1">Kéo thả hoặc chọn file để bắt đầu gửi.</p>
       </div>
     </section>
   </main>
 
-  <!-- Encrypted Config Status Modal -->
-  <div id="modal-config" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-          </div>
-          <h3 class="text-base font-bold text-slate-900">Trạng thái cấu hình <code>config.json</code></h3>
-        </div>
-        <button data-close="modal-config" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div id="config-status-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
-        <div class="flex justify-between gap-2">
-          <span class="text-slate-500">Nguồn cấu hình:</span>
-          <span id="cfg-source-text" class="font-semibold text-slate-800">Chưa nạp</span>
-        </div>
-        <div class="flex justify-between gap-2">
-          <span class="text-slate-500">Mã hóa giải mã:</span>
-          <span class="font-semibold text-emerald-700">AES-256-GCM + PBKDF2</span>
-        </div>
-        <div class="flex justify-between gap-2">
-          <span class="text-slate-500">Bucket / Bảng:</span>
-          <span id="cfg-meta-text" class="font-mono text-slate-700">—</span>
-        </div>
-        <div class="flex justify-between gap-2">
-          <span class="text-slate-500">Mã phòng mặc định:</span>
-          <span id="cfg-room-text" class="font-semibold text-indigo-600">phong-chinh</span>
-        </div>
-      </div>
-
-      <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
-        <p>Khi chạy trên web server (HTTPS hoặc localhost), <code>index.html</code> sẽ tự động tải <code>./config.json</code> cùng thư mục và giải mã bằng hàm băm nhiều vòng ẩn bên trong.</p>
-        <p>Nếu cần tạo hoặc cập nhật thông tin Supabase, hãy mở file <strong>setting.html</strong> nằm cùng thư mục, xuất file <code>config.json</code> mới rồi ghi đè lên file cũ.</p>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-        <div class="flex items-center gap-2">
-          <button id="btn-reload-config" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            Tải lại ./config.json
-          </button>
-          <button id="btn-import-json-modal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            Nạp file .json
-          </button>
-        </div>
-        <button data-close="modal-config" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">Đóng</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Room Modal -->
   <div id="modal-room" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Đổi phòng đồng bộ</h3>
+        <h3 class="text-base font-bold text-slate-900">Đổi phòng</h3>
         <button data-close="modal-room" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-600">Điện thoại và máy tính dùng chung mã phòng sẽ nhận file Realtime của nhau.</p>
       <div class="flex gap-2">
         <input id="quick-room-input" type="text" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         <button id="btn-apply-room" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Áp dụng</button>
@@ -334,7 +241,6 @@
     </div>
   </div>
 
-  <!-- Preview Modal -->
   <div id="modal-preview" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
@@ -356,7 +262,6 @@
     </div>
   </div>
 
-  <!-- Delete Confirm Modal -->
   <div id="modal-delete" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center gap-3">
@@ -370,17 +275,12 @@
       </div>
       <div class="flex justify-end gap-2">
         <button data-close="modal-delete" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
-        <button id="btn-confirm-delete" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Xóa vĩnh viễn</button>
+        <button id="btn-confirm-delete" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Xóa</button>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // PHẦN GIẢI MÃ KHÓA ĐƯỢC PHÂN MẢNH & BĂM NHIỀU VÒNG
-    // Nếu bạn đổi mã code trong setting.html, hãy dán đè toàn bộ khối hàm
-    // _deriveVaultSecret() bên dưới bằng đoạn mã mới từ setting.html.
-    // =========================================================================
     /* VAULT_SECRET_START */
     function _unmaskSeg(arr, mask, shift) {
       return arr.map((v, i) => (((v - shift - i * 3) & 0xff) ^ mask));
@@ -415,40 +315,27 @@
       return out;
     }
 
-    async function decryptConfigPayload(envelope) {
-      if (!envelope || !envelope.data || !envelope.iv || !envelope.salt) {
-        throw new Error('Cấu trúc config.json không hợp lệ.');
-      }
-      if (!window.crypto || !window.crypto.subtle) {
-        throw new Error('Trình duyệt không hỗ trợ Web Crypto API (cần HTTPS hoặc localhost).');
-      }
-      const salt = _b64ToBytes(envelope.salt);
-      const iv = _b64ToBytes(envelope.iv);
-      const cipher = _b64ToBytes(envelope.data);
-      const rounds = Number(envelope.rounds) || 100000;
-      const hashRounds = Number(envelope.hashRounds) || 256;
+    async function decryptPayload(env) {
+      if (!env || !env.data || !env.iv || !env.salt) throw new Error('ERR_CFG');
+      if (!window.crypto || !window.crypto.subtle) throw new Error('ERR_CRYPTO');
+      const salt = _b64ToBytes(env.salt);
+      const iv = _b64ToBytes(env.iv);
+      const cipher = _b64ToBytes(env.data);
+      const rounds = Number(env.rounds) || 100000;
+      const hashRounds = Number(env.hashRounds) || 256;
 
       const secretBytes = await _deriveVaultSecret(hashRounds);
-      const keyMaterial = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+      const km = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
       const aesKey = await crypto.subtle.deriveKey(
         { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
-        keyMaterial,
+        km,
         { name: 'AES-GCM', length: 256 },
         false,
         ['decrypt']
       );
-
-      let plainBuf;
-      try {
-        plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
-      } catch (e) {
-        throw new Error('Giải mã thất bại — mã khóa trong index.html không khớp với config.json.');
-      }
-      const text = new TextDecoder().decode(plainBuf);
-      const cfg = JSON.parse(text);
-      if (!cfg.url || !cfg.key) {
-        throw new Error('File config.json sau khi giải mã bị thiếu URL hoặc Anon Key.');
-      }
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+      const cfg = JSON.parse(new TextDecoder().decode(plainBuf));
+      if (!cfg.url || !cfg.key) throw new Error('ERR_CFG');
       return {
         url: String(cfg.url).trim().replace(/\/+$/, ''),
         key: String(cfg.key).trim(),
@@ -458,15 +345,12 @@
       };
     }
 
-    // ---------- Safe Preferences Storage ----------
-    const PREFS_KEY = 'filedrop_prefs_v2';
-    function safeGetStorage(key) {
-      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
-      catch (e) { return null; }
+    const PREFS_KEY = 'filedrop_prefs';
+    function safeGetStorage(k) {
+      try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; }
     }
-    function safeSetStorage(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); }
-      catch (e) {}
+    function safeSetStorage(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     }
 
     const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -474,14 +358,13 @@
     const savedPrefs = safeGetStorage(PREFS_KEY) || {};
 
     const state = {
-      mode: 'demo',
-      configSource: 'Chưa nạp',
+      connected: false,
       config: { url: '', key: '', bucket: 'transfers', table: 'file_transfers', room: 'phong-chinh' },
       prefs: {
         soundEnabled: savedPrefs.soundEnabled !== false,
         senderName: savedPrefs.senderName || defaultDevice,
       },
-      supabase: null,
+      client: null,
       channel: null,
       files: [],
       unreadIds: new Set(),
@@ -492,80 +375,28 @@
       audioCtx: null,
     };
 
-    const demoSeedFiles = [
-      {
-        id: 'demo-1',
-        file_name: 'hoa-don-mua-hang.pdf',
-        file_size: 428540,
-        mime_type: 'application/pdf',
-        file_url: '',
-        storage_path: 'demo/hoa-don-mua-hang.pdf',
-        sender_device: 'iPhone 15',
-        note: 'Hóa đơn cần in sáng mai',
-        room_code: 'phong-chinh',
-        created_at: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
-        isDemo: true,
-      },
-      {
-        id: 'demo-2',
-        file_name: 'anh-chup-bang-trang.png',
-        file_size: 1245800,
-        mime_type: 'image/png',
-        file_url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">' +
-          '<rect width="800" height="500" fill="#eef2ff"/>' +
-          '<rect x="60" y="60" width="680" height="380" rx="24" fill="#ffffff" stroke="#c7d2fe" stroke-width="4"/>' +
-          '<circle cx="170" cy="170" r="36" fill="#6366f1"/>' +
-          '<rect x="240" y="145" width="380" height="20" rx="10" fill="#e2e8f0"/>' +
-          '<rect x="240" y="182" width="260" height="16" rx="8" fill="#f1f5f9"/>' +
-          '<path d="M120 350 L260 270 L390 320 L540 230 L680 310" fill="none" stroke="#4f46e5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<text x="400" y="405" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#475569">Ảnh mẫu gửi từ điện thoại</text>' +
-          '</svg>'
-        ),
-        storage_path: 'demo/anh-chup-bang-trang.png',
-        sender_device: 'Samsung S24',
-        note: 'Ghi chú cuộc họp',
-        room_code: 'phong-chinh',
-        created_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
-        isDemo: true,
-      },
-      {
-        id: 'demo-3',
-        file_name: 'ghi-chu-nhanh.txt',
-        file_size: 1840,
-        mime_type: 'text/plain',
-        file_url: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Hướng dẫn:\n1. Mở setting.html để tạo file config.json đã mã hóa\n2. Đặt config.json cùng thư mục với index.html\n3. Tải lại trang để tự động kết nối Supabase Realtime!'),
-        storage_path: 'demo/ghi-chu-nhanh.txt',
-        sender_device: 'Máy tính',
-        note: 'Hướng dẫn ngắn',
-        room_code: 'phong-chinh',
-        created_at: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
-        isDemo: true,
-      },
-    ];
-
     function sanitizeIdent(value, fallback) {
       const cleaned = String(value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
       return cleaned || fallback;
     }
 
     function formatBytes(bytes) {
-      const num = Number(bytes) || 0;
-      if (num < 1024) return num + ' B';
-      if (num < 1024 * 1024) return (num / 1024).toFixed(1) + ' KB';
-      if (num < 1024 * 1024 * 1024) return (num / (1024 * 1024)).toFixed(2) + ' MB';
-      return (num / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+      const n = Number(bytes) || 0;
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + ' MB';
+      return (n / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
     }
 
     function formatRelativeTime(iso) {
       const date = new Date(iso);
-      const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
-      if (diffSec < 15) return 'Vừa xong';
-      if (diffSec < 60) return diffSec + ' giây trước';
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return diffMin + ' phút trước';
-      const diffHr = Math.floor(diffMin / 60);
-      if (diffHr < 24) return diffHr + ' giờ trước';
+      const s = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+      if (s < 15) return 'Vừa xong';
+      if (s < 60) return s + ' giây trước';
+      const m = Math.floor(s / 60);
+      if (m < 60) return m + ' phút trước';
+      const h = Math.floor(m / 60);
+      if (h < 24) return h + ' giờ trước';
       return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     }
 
@@ -596,7 +427,7 @@
     async function copyText(text, successMsg) {
       let ok = false;
       if (navigator.clipboard && window.isSecureContext) {
-        try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
       }
       if (!ok) {
         const ta = document.createElement('textarea');
@@ -605,11 +436,11 @@
         ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.select();
-        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        try { ok = document.execCommand('copy'); } catch (e) {}
         ta.remove();
       }
-      if (ok) showToast({ type: 'success', title: 'Đã sao chép', message: successMsg || 'Nội dung đã sẵn sàng.' });
-      else showToast({ type: 'error', title: 'Không thể sao chép', message: 'Vui lòng copy thủ công.' });
+      if (ok) showToast({ type: 'success', title: 'Đã sao chép', message: successMsg || 'Đã lưu vào bộ nhớ tạm.' });
+      else showToast({ type: 'error', title: 'Không thể sao chép', message: 'Vui lòng sao chép thủ công.' });
     }
 
     function playNotificationChime() {
@@ -657,7 +488,7 @@
         btnText.textContent = 'Đã chặn';
         btnText.className = 'font-semibold text-rose-500';
       } else {
-        btnText.textContent = 'Bật ngay';
+        btnText.textContent = 'Bật';
         btnText.className = 'font-semibold text-indigo-600 hover:text-indigo-700';
       }
 
@@ -706,159 +537,109 @@
       if (duration > 0) setTimeout(close, duration);
     }
 
-    function updateStatusUI(status, text) {
+    function setConnectionStatus(status, message) {
       const badge = document.getElementById('status-badge');
       const dot = document.getElementById('status-dot');
       const label = document.getElementById('status-text');
-      const banner = document.getElementById('demo-banner');
       const pill = document.getElementById('realtime-pill');
+      const errBanner = document.getElementById('error-banner');
 
-      if (status === 'connected') {
+      if (status === 'online') {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot';
-        label.textContent = text || 'Supabase Realtime';
-        banner.classList.add('hidden');
-        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span><span class="text-emerald-700 font-semibold">Đang lắng nghe Realtime</span>';
+        label.textContent = 'Trực tuyến';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span><span class="text-emerald-700 font-semibold">Đang lắng nghe</span>';
+        errBanner.classList.add('hidden');
       } else if (status === 'connecting') {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 pulse-dot';
-        label.textContent = text || 'Đang giải mã & kết nối...';
+        label.textContent = 'Đang kết nối...';
         pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500 pulse-dot"></span><span class="text-indigo-700">Đang kết nối...</span>';
-      } else if (status === 'error') {
+        errBanner.classList.add('hidden');
+      } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-        label.textContent = text || 'Lỗi config.json';
-        banner.classList.remove('hidden');
-        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-600">Chưa kết nối</span>';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-        label.textContent = text || 'Dùng thử';
-        banner.classList.remove('hidden');
-        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-slate-500">Chế độ dùng thử</span>';
+        label.textContent = 'Mất kết nối';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-600">Ngoại tuyến</span>';
+        document.getElementById('error-banner-text').textContent = message || 'Không thể kết nối máy chủ.';
+        errBanner.classList.remove('hidden');
       }
 
       document.getElementById('header-room-label').textContent = state.config.room;
       document.getElementById('stat-room').textContent = state.config.room;
       document.getElementById('quick-room-input').value = state.config.room;
-      document.getElementById('cfg-source-text').textContent = state.configSource;
-      document.getElementById('cfg-meta-text').textContent = state.config.url
-        ? `${state.config.bucket} / ${state.config.table}`
-        : '—';
-      document.getElementById('cfg-room-text').textContent = state.config.room;
     }
 
-    // ---------- Load & Decrypt ./config.json ----------
-    async function loadAndApplyConfigFromFetch() {
-      updateStatusUI('connecting', 'Đang tải config...');
+    async function bootstrap() {
+      cleanupRealtime();
+      state.connected = false;
+      setConnectionStatus('connecting');
       try {
         const res = await fetch('./config.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error('Không thể tải cấu hình.');
         const envelope = await res.json();
-        const cfg = await decryptConfigPayload(envelope);
+        const cfg = await decryptPayload(envelope);
         state.config = cfg;
-        state.configSource = './config.json (đã giải mã)';
-        await connectSupabase(cfg);
+        await connectClient(cfg);
       } catch (err) {
-        state.mode = 'demo';
-        state.supabase = null;
-        state.configSource = 'Không tải được ./config.json';
-        state.files = [...demoSeedFiles];
-        document.getElementById('banner-title').innerHTML = 'Chưa nạp được <code>./config.json</code> — Đang chạy chế độ Dùng thử';
-        document.getElementById('banner-desc').innerHTML = `Lý do: <em>${escapeHtml(err.message || 'Không tìm thấy file')}</em>. Đặt <strong>config.json</strong> (tạo từ <strong>setting.html</strong>) cùng thư mục với <strong>index.html</strong> và chạy qua HTTPS/localhost, hoặc nạp trực tiếp file để thử.`;
-        updateStatusUI('demo');
+        setConnectionStatus('offline', 'Không thể kết nối máy chủ.');
         renderFiles();
       }
     }
 
-    async function loadConfigFromLocalFile(file) {
-      if (!file) return;
-      try {
-        const rawText = await file.text();
-        const envelope = JSON.parse(rawText);
-        const cfg = await decryptConfigPayload(envelope);
-        state.config = cfg;
-        state.configSource = `${file.name} (nạp thủ công)`;
-        closeModal('modal-config');
-        await connectSupabase(cfg);
-      } catch (err) {
-        showToast({ type: 'error', title: 'Giải mã config.json thất bại', message: err.message });
-      }
-    }
-
-    // ---------- Supabase Connection ----------
-    async function connectSupabase(cfg) {
+    async function connectClient(cfg) {
       cleanupRealtime();
-      if (!cfg.url || !cfg.key) {
-        state.mode = 'demo';
-        state.files = [...demoSeedFiles];
-        updateStatusUI('demo');
-        renderFiles();
-        return;
-      }
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        state.mode = 'demo';
-        state.files = [...demoSeedFiles];
-        updateStatusUI('error', 'Thiếu SDK Supabase');
-        renderFiles();
+        setConnectionStatus('offline', 'Không tải được thư viện kết nối.');
         return;
       }
-      updateStatusUI('connecting', 'Đang kết nối Supabase...');
+      setConnectionStatus('connecting');
       try {
-        state.supabase = window.supabase.createClient(cfg.url, cfg.key);
-        state.mode = 'supabase';
-        await fetchSupabaseFiles();
+        state.client = window.supabase.createClient(cfg.url, cfg.key);
+        await fetchFiles();
         subscribeRealtime();
-        updateStatusUI('connected');
-        showToast({ type: 'success', title: 'Đã giải mã & kết nối Supabase', message: `Đang lắng nghe Realtime tại phòng "${cfg.room}".` });
+        state.connected = true;
+        setConnectionStatus('online');
       } catch (err) {
-        state.mode = 'demo';
-        state.supabase = null;
-        state.files = [...demoSeedFiles];
-        updateStatusUI('error', 'Lỗi kết nối');
-        document.getElementById('banner-title').textContent = 'Đã giải mã config.json nhưng không kết nối được Supabase';
-        document.getElementById('banner-desc').textContent = err.message || 'Kiểm tra URL, Anon Key hoặc chạy lại mã SQL trong setting.html.';
-        showToast({ type: 'error', title: 'Không kết nối được Supabase', message: err.message || 'Kiểm tra cấu hình.' });
+        state.connected = false;
+        setConnectionStatus('offline', err.message || 'Không thể kết nối máy chủ.');
         renderFiles();
       }
     }
 
     function cleanupRealtime() {
-      if (state.supabase && state.channel) {
-        try { state.supabase.removeChannel(state.channel); } catch (e) {}
+      if (state.client && state.channel) {
+        try { state.client.removeChannel(state.channel); } catch (e) {}
       }
       state.channel = null;
     }
 
-    async function fetchSupabaseFiles() {
-      if (!state.supabase) return;
-      const table = sanitizeIdent(state.config.table, 'file_transfers');
-      const { data, error } = await state.supabase
-        .from(table)
+    async function fetchFiles() {
+      if (!state.client) return;
+      const { data, error } = await state.client
+        .from(state.config.table)
         .select('*')
         .eq('room_code', state.config.room)
         .order('created_at', { ascending: false })
         .limit(100);
-      if (error) throw new Error(error.message || 'Chưa tạo bảng file_transfers?');
+      if (error) throw error;
       state.files = Array.isArray(data) ? data : [];
       renderFiles();
     }
 
     function subscribeRealtime() {
-      if (!state.supabase) return;
-      const table = sanitizeIdent(state.config.table, 'file_transfers');
-      const room = state.config.room;
-      state.channel = state.supabase
-        .channel(`room-${room}`)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table }, (payload) => {
-          const newFile = payload.new;
-          if (!newFile || newFile.room_code !== state.config.room) return;
-          if (state.files.some((f) => f.id === newFile.id)) return;
-          state.files.unshift(newFile);
-          notifyNewIncomingFile(newFile);
+      if (!state.client) return;
+      state.channel = state.client
+        .channel(`room-${state.config.room}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: state.config.table }, (payload) => {
+          const item = payload.new;
+          if (!item || item.room_code !== state.config.room) return;
+          if (state.files.some((f) => f.id === item.id)) return;
+          state.files.unshift(item);
+          notifyNewFile(item);
           renderFiles();
         })
-        .on('postgres_changes', { event: 'DELETE', schema: 'public', table }, (payload) => {
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: state.config.table }, (payload) => {
           const deletedId = payload.old && payload.old.id;
           if (!deletedId) return;
           state.files = state.files.filter((f) => f.id !== deletedId);
@@ -868,11 +649,11 @@
         .subscribe();
     }
 
-    function notifyNewIncomingFile(fileObj) {
+    function notifyNewFile(fileObj) {
       state.unreadIds.add(fileObj.id);
       playNotificationChime();
       const sender = fileObj.sender_device || 'Thiết bị khác';
-      sendBrowserNotification('FileDrop — Có file mới!', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`);
+      sendBrowserNotification('FileDrop — Có file mới', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`);
       showToast({
         type: 'newfile',
         title: `File mới từ ${sender}`,
@@ -898,7 +679,6 @@
       }
     }
 
-    // ---------- Upload Flow ----------
     function showUploadRow(id, name, statusText, percent, isError = false) {
       const list = document.getElementById('upload-progress-list');
       list.classList.remove('hidden');
@@ -929,6 +709,11 @@
     async function handleFilesUpload(fileList) {
       const files = Array.from(fileList || []);
       if (!files.length) return;
+      if (!state.connected || !state.client) {
+        showToast({ type: 'error', title: 'Chưa kết nối', message: 'Không thể gửi file khi ngoại tuyến.' });
+        return;
+      }
+
       const note = document.getElementById('note-input').value.trim();
       const sender = document.getElementById('sender-input').value.trim() || defaultDevice;
       state.prefs.senderName = sender;
@@ -941,133 +726,43 @@
           showToast({ type: 'error', title: 'File quá lớn', message: `${file.name} vượt giới hạn 50 MB.` });
           continue;
         }
-        if (state.mode === 'supabase' && state.supabase) {
-          await uploadToSupabase(file, tempId, sender, note);
-        } else {
-          await uploadToDemo(file, tempId, sender, note);
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const storagePath = `${state.config.room}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
+        showUploadRow(tempId, file.name, 'Đang tải lên...', 35);
+        try {
+          const { error: uploadError } = await state.client.storage.from(state.config.bucket).upload(storagePath, file, { cacheControl: '3600', upsert: false });
+          if (uploadError) throw uploadError;
+          showUploadRow(tempId, file.name, 'Đang lưu...', 75);
+          const { data: pubData } = state.client.storage.from(state.config.bucket).getPublicUrl(storagePath);
+          const record = {
+            file_name: file.name,
+            file_size: file.size,
+            mime_type: file.type || 'application/octet-stream',
+            file_url: pubData.publicUrl,
+            storage_path: storagePath,
+            sender_device: sender,
+            note: note || null,
+            room_code: state.config.room,
+          };
+          const { data: inserted, error: dbError } = await state.client.from(state.config.table).insert([record]).select().single();
+          if (dbError) throw dbError;
+          if (inserted && !state.files.some((f) => f.id === inserted.id)) {
+            state.files.unshift(inserted);
+            renderFiles();
+          }
+          showUploadRow(tempId, file.name, 'Hoàn tất', 100);
+          showToast({ type: 'success', title: 'Đã gửi file', message: file.name });
+        } catch (err) {
+          showUploadRow(tempId, file.name, 'Lỗi tải lên', 100, true);
+          showToast({ type: 'error', title: 'Gửi file thất bại', message: err.message || 'Vui lòng thử lại.' });
         }
       }
+
       document.getElementById('note-input').value = '';
       setTimeout(() => {
         const list = document.getElementById('upload-progress-list');
         if (list.children.length > 0) { list.innerHTML = ''; list.classList.add('hidden'); }
-      }, 3200);
-    }
-
-    async function uploadToSupabase(file, tempId, sender, note) {
-      const bucket = sanitizeIdent(state.config.bucket, 'transfers');
-      const table = sanitizeIdent(state.config.table, 'file_transfers');
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const storagePath = `${state.config.room}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
-      showUploadRow(tempId, file.name, 'Đang tải lên...', 35);
-      try {
-        const { error: uploadError } = await state.supabase.storage.from(bucket).upload(storagePath, file, { cacheControl: '3600', upsert: false });
-        if (uploadError) throw uploadError;
-        showUploadRow(tempId, file.name, 'Đang lưu thông tin...', 75);
-        const { data: pubData } = state.supabase.storage.from(bucket).getPublicUrl(storagePath);
-        const record = {
-          file_name: file.name,
-          file_size: file.size,
-          mime_type: file.type || 'application/octet-stream',
-          file_url: pubData.publicUrl,
-          storage_path: storagePath,
-          sender_device: sender,
-          note: note || null,
-          room_code: state.config.room,
-        };
-        const { data: inserted, error: dbError } = await state.supabase.from(table).insert([record]).select().single();
-        if (dbError) throw dbError;
-        if (inserted && !state.files.some((f) => f.id === inserted.id)) {
-          state.files.unshift(inserted);
-          renderFiles();
-        }
-        showUploadRow(tempId, file.name, 'Hoàn tất!', 100);
-        showToast({ type: 'success', title: 'Đã gửi file thành công', message: `${file.name} đã sẵn sàng trên máy tính.` });
-      } catch (err) {
-        showUploadRow(tempId, file.name, 'Lỗi tải lên', 100, true);
-        showToast({ type: 'error', title: 'Gửi file thất bại', message: err.message || 'Kiểm tra policy Storage Bucket.' });
-      }
-    }
-
-    async function uploadToDemo(file, tempId, sender, note) {
-      showUploadRow(tempId, file.name, 'Đang xử lý...', 55);
-      await new Promise((r) => setTimeout(r, 320));
-      let previewUrl = '';
-      if (file.size <= 4 * 1024 * 1024 && (file.type.startsWith('image/') || file.type.startsWith('text/') || file.type.startsWith('audio/'))) {
-        previewUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ''));
-          reader.onerror = () => resolve('');
-          reader.readAsDataURL(file);
-        });
-      } else {
-        previewUrl = URL.createObjectURL(file);
-      }
-      const item = {
-        id: 'local-' + Date.now() + '-' + tempId,
-        file_name: file.name,
-        file_size: file.size,
-        mime_type: file.type || 'application/octet-stream',
-        file_url: previewUrl,
-        storage_path: 'demo/' + file.name,
-        sender_device: sender,
-        note: note || '',
-        room_code: state.config.room,
-        created_at: new Date().toISOString(),
-        isDemo: true,
-      };
-      state.files.unshift(item);
-      showUploadRow(tempId, file.name, 'Hoàn tất (Dùng thử)', 100);
-      notifyNewIncomingFile(item);
-      renderFiles();
-    }
-
-    let simIndex = 0;
-    function simulateIncomingPhoneFile() {
-      const samples = [
-        {
-          file_name: `anh-don-hang-${Math.floor(100 + Math.random() * 899)}.png`,
-          file_size: 842100,
-          mime_type: 'image/png',
-          sender_device: 'iPhone 15 Pro',
-          note: 'Vừa chụp xong từ camera',
-          file_url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-            '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">' +
-            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs>' +
-            '<rect width="800" height="500" fill="url(#g)"/>' +
-            '<rect x="90" y="90" width="620" height="320" rx="28" fill="rgba(255,255,255,0.92)"/>' +
-            '<text x="400" y="230" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#1e293b">File mới từ Điện thoại!</text>' +
-            '<text x="400" y="278" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#64748b">Thông báo Realtime + Âm báo hoạt động tốt</text>' +
-            '</svg>'
-          ),
-        },
-        {
-          file_name: 'bao-cao-tuan.xlsx',
-          file_size: 215400,
-          mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          sender_device: 'Android Pixel',
-          note: 'Gửi từ Zalo chuyển sang',
-          file_url: '',
-        },
-      ];
-      const pick = samples[simIndex % samples.length];
-      simIndex++;
-      const newObj = {
-        id: 'sim-' + Date.now(),
-        file_name: pick.file_name,
-        file_size: pick.file_size,
-        mime_type: pick.mime_type,
-        file_url: pick.file_url,
-        storage_path: 'demo/' + pick.file_name,
-        sender_device: pick.sender_device,
-        note: pick.note,
-        room_code: state.config.room,
-        created_at: new Date().toISOString(),
-        isDemo: true,
-      };
-      state.files.unshift(newObj);
-      notifyNewIncomingFile(newObj);
-      renderFiles();
+      }, 3000);
     }
 
     function renderFiles() {
@@ -1096,7 +791,7 @@
         const isUnread = state.unreadIds.has(f.id);
         const canThumb = cat === 'image' && Boolean(f.file_url);
         const safeName = escapeHtml(f.file_name);
-        const safeSender = escapeHtml(f.sender_device || 'Không rõ thiết bị');
+        const safeSender = escapeHtml(f.sender_device || 'Thiết bị');
         const safeNote = escapeHtml(f.note || '');
         const safeUrl = escapeHtml(f.file_url || '');
         return `
@@ -1123,14 +818,10 @@
                 <button data-action="preview" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                   <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
                 </button>
-                ${safeUrl ? `
-                  <a href="${safeUrl}" download="${safeName}" target="_blank" rel="noopener" data-action="mark-one" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
-                  </a>` : `
-                  <button class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-slate-50 text-slate-400 cursor-not-allowed">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Mẫu
-                  </button>`}
-                ${safeUrl ? `<button data-action="copy" data-id="${escapeHtml(f.id)}" title="Sao chép link" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>` : ''}
+                <a href="${safeUrl}" download="${safeName}" target="_blank" rel="noopener" data-action="mark-one" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
+                </a>
+                <button data-action="copy" data-id="${escapeHtml(f.id)}" title="Sao chép link" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
                 <button data-action="delete" data-id="${escapeHtml(f.id)}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
@@ -1155,24 +846,16 @@
       updateUnreadBadge();
       renderFiles();
       document.getElementById('preview-title').textContent = f.file_name;
-      document.getElementById('preview-meta').textContent = `${formatBytes(f.file_size)} • Gửi từ ${f.sender_device || 'Không rõ'} • ${formatRelativeTime(f.created_at)}`;
+      document.getElementById('preview-meta').textContent = `${formatBytes(f.file_size)} • ${f.sender_device || 'Thiết bị'} • ${formatRelativeTime(f.created_at)}`;
       const dl = document.getElementById('preview-download');
-      if (f.file_url) { dl.href = f.file_url; dl.download = f.file_name; dl.classList.remove('hidden'); }
-      else dl.classList.add('hidden');
+      dl.href = f.file_url;
+      dl.download = f.file_name;
       const body = document.getElementById('preview-body');
       const cat = getFileCategory(f.mime_type, f.file_name);
-      if (!f.file_url) body.innerHTML = `<div class="text-center p-8 text-slate-500 text-xs">File minh họa trong chế độ Dùng thử.</div>`;
-      else if (cat === 'image') body.innerHTML = `<img src="${escapeHtml(f.file_url)}" alt="${escapeHtml(f.file_name)}" class="max-w-full max-h-[65vh] rounded-xl shadow-sm object-contain" />`;
+      if (cat === 'image') body.innerHTML = `<img src="${escapeHtml(f.file_url)}" alt="${escapeHtml(f.file_name)}" class="max-w-full max-h-[65vh] rounded-xl shadow-sm object-contain" />`;
       else if ((f.mime_type || '').startsWith('video/')) body.innerHTML = `<video src="${escapeHtml(f.file_url)}" controls class="max-w-full max-h-[65vh] rounded-xl"></video>`;
       else if ((f.mime_type || '').startsWith('audio/')) body.innerHTML = `<audio src="${escapeHtml(f.file_url)}" controls class="w-full max-w-md"></audio>`;
-      else if ((f.mime_type || '').startsWith('text/') && f.file_url.startsWith('data:text/')) {
-        try {
-          const decoded = decodeURIComponent(f.file_url.split(',')[1] || '');
-          body.innerHTML = `<pre class="w-full bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-800 whitespace-pre-wrap font-mono max-h-[60vh] overflow-auto">${escapeHtml(decoded)}</pre>`;
-        } catch (e) { body.innerHTML = `<div class="text-xs text-slate-500">Không đọc được nội dung.</div>`; }
-      } else {
-        body.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${escapeHtml(f.file_name)}</p><p class="text-xs text-slate-500">Bấm <strong>Tải về</strong> để mở file trên máy tính.</p></div>`;
-      }
+      else body.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${escapeHtml(f.file_name)}</p><p class="text-xs text-slate-500">Bấm <strong>Tải về</strong> để mở file.</p></div>`;
       openModal('modal-preview');
     }
 
@@ -1181,26 +864,17 @@
       if (!id) return;
       const target = state.files.find((x) => x.id === id);
       closeModal('modal-delete'); state.pendingDeleteId = null;
-      if (!target) return;
-      if (state.mode === 'supabase' && state.supabase && !target.isDemo) {
-        const bucket = sanitizeIdent(state.config.bucket, 'transfers');
-        const table = sanitizeIdent(state.config.table, 'file_transfers');
-        try {
-          if (target.storage_path) await state.supabase.storage.from(bucket).remove([target.storage_path]);
-          const { error } = await state.supabase.from(table).delete().eq('id', target.id);
-          if (error) throw error;
-          state.files = state.files.filter((x) => x.id !== target.id);
-          state.unreadIds.delete(target.id);
-          renderFiles();
-          showToast({ type: 'success', title: 'Đã xóa file', message: target.file_name });
-        } catch (err) {
-          showToast({ type: 'error', title: 'Xóa thất bại', message: err.message });
-        }
-      } else {
+      if (!target || !state.client) return;
+      try {
+        if (target.storage_path) await state.client.storage.from(state.config.bucket).remove([target.storage_path]);
+        const { error } = await state.client.from(state.config.table).delete().eq('id', target.id);
+        if (error) throw error;
         state.files = state.files.filter((x) => x.id !== target.id);
         state.unreadIds.delete(target.id);
         renderFiles();
-        showToast({ type: 'info', title: 'Đã xóa khỏi danh sách', message: target.file_name });
+        showToast({ type: 'success', title: 'Đã xóa file', message: target.file_name });
+      } catch (err) {
+        showToast({ type: 'error', title: 'Xóa thất bại', message: err.message || 'Vui lòng thử lại.' });
       }
     }
 
@@ -1218,7 +892,7 @@
       document.getElementById('btn-pick-files').addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
       document.getElementById('btn-paste-hint').addEventListener('click', (e) => {
         e.stopPropagation();
-        showToast({ type: 'info', title: 'Mẹo dán nhanh', message: 'Chụp màn hình rồi nhấn Ctrl+V (Cmd+V) trên trang để gửi ngay.' });
+        showToast({ type: 'info', title: 'Dán nhanh', message: 'Nhấn Ctrl+V (hoặc Cmd+V) để dán ảnh trực tiếp.' });
       });
       fileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files.length) { handleFilesUpload(e.target.files); fileInput.value = ''; }
@@ -1243,7 +917,7 @@
         const { action, id } = t.dataset;
         if (action === 'preview') openPreview(id);
         if (action === 'mark-one') { state.unreadIds.delete(id); updateUnreadBadge(); setTimeout(renderFiles, 100); }
-        if (action === 'copy') { const f = state.files.find((x) => x.id === id); if (f && f.file_url) copyText(f.file_url, `Đã sao chép link của ${f.file_name}`); }
+        if (action === 'copy') { const f = state.files.find((x) => x.id === id); if (f && f.file_url) copyText(f.file_url, `Đã sao chép link ${f.file_name}`); }
         if (action === 'delete') {
           const f = state.files.find((x) => x.id === id);
           if (!f) return;
@@ -1267,12 +941,11 @@
       });
       document.getElementById('search-input').addEventListener('input', (e) => { state.search = e.target.value; renderFiles(); });
       document.getElementById('btn-refresh').addEventListener('click', async () => {
-        if (state.mode === 'supabase' && state.supabase) {
-          try { await fetchSupabaseFiles(); showToast({ type: 'success', title: 'Đã làm mới', message: 'Danh sách file đã đồng bộ.' }); }
-          catch (err) { showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message }); }
-        } else { renderFiles(); showToast({ type: 'info', title: 'Đã làm mới', message: 'Đang hiển thị dữ liệu dùng thử.' }); }
+        if (!state.connected) { await bootstrap(); return; }
+        try { await fetchFiles(); showToast({ type: 'success', title: 'Đã làm mới', message: 'Danh sách đã cập nhật.' }); }
+        catch (err) { showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message }); }
       });
-      document.getElementById('btn-simulate').addEventListener('click', simulateIncomingPhoneFile);
+      document.getElementById('btn-retry').addEventListener('click', bootstrap);
       document.getElementById('btn-mark-read').addEventListener('click', () => { state.unreadIds.clear(); updateUnreadBadge(); renderFiles(); });
 
       const toggleSound = () => {
@@ -1290,7 +963,7 @@
         try {
           const res = await Notification.requestPermission();
           updateNotificationUI();
-          if (res === 'granted') showToast({ type: 'success', title: 'Đã bật thông báo', message: 'Sẵn sàng báo ngay khi có file mới!' });
+          if (res === 'granted') showToast({ type: 'success', title: 'Đã bật thông báo', message: 'Sẵn sàng báo khi có file mới.' });
         } catch (e) {}
       };
       document.getElementById('btn-notify-perm').addEventListener('click', () => {
@@ -1299,39 +972,24 @@
       });
       document.getElementById('btn-toggle-browser-notify').addEventListener('click', reqNotifyPerm);
 
-      // Config modal & import
-      const cfgInput = document.getElementById('config-file-input');
-      document.getElementById('btn-config-info').addEventListener('click', () => openModal('modal-config'));
-      document.getElementById('btn-import-json-banner').addEventListener('click', () => cfgInput.click());
-      document.getElementById('btn-import-json-modal').addEventListener('click', () => cfgInput.click());
-      cfgInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) { loadConfigFromLocalFile(e.target.files[0]); cfgInput.value = ''; }
-      });
-      document.getElementById('btn-reload-config').addEventListener('click', async () => {
-        closeModal('modal-config');
-        await loadAndApplyConfigFromFetch();
-      });
-
-      // Room modal
       document.getElementById('btn-room').addEventListener('click', () => openModal('modal-room'));
       document.getElementById('btn-apply-room').addEventListener('click', async () => {
         state.config.room = sanitizeIdent(document.getElementById('quick-room-input').value, 'phong-chinh');
         closeModal('modal-room');
-        if (state.mode === 'supabase' && state.config.url) await connectSupabase(state.config);
-        else { updateStatusUI('demo'); renderFiles(); }
+        if (state.config.url && state.config.key) await connectClient(state.config);
       });
 
       document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
       document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); }));
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') ['modal-config', 'modal-room', 'modal-preview', 'modal-delete'].forEach(closeModal);
+        if (e.key === 'Escape') ['modal-room', 'modal-preview', 'modal-delete'].forEach(closeModal);
       });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       bindEvents();
       updateNotificationUI();
-      loadAndApplyConfigFromFetch();
+      bootstrap();
       refreshIcons();
     });
   </script>
