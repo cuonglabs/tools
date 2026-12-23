@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html  lang="vi">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -323,33 +323,49 @@ create table if not exists public.${table} (
   created_at timestamptz default now()
 );
 
--- 2. RLS Policy
+-- 2. Cấp quyền GRANT mức schema và bảng cho anon / authenticated
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.${table} to anon, authenticated;
+
+-- 3. Bật RLS & tạo policy đầy đủ
 alter table public.${table} enable row level security;
 drop policy if exists "Allow public read ${table}" on public.${table};
-create policy "Allow public read ${table}" on public.${table} for select using (true);
+create policy "Allow public read ${table}" on public.${table}
+  for select to anon, authenticated using (true);
 drop policy if exists "Allow public insert ${table}" on public.${table};
-create policy "Allow public insert ${table}" on public.${table} for insert with check (true);
+create policy "Allow public insert ${table}" on public.${table}
+  for insert to anon, authenticated with check (true);
+drop policy if exists "Allow public update ${table}" on public.${table};
+create policy "Allow public update ${table}" on public.${table}
+  for update to anon, authenticated using (true) with check (true);
 drop policy if exists "Allow public delete ${table}" on public.${table};
-create policy "Allow public delete ${table}" on public.${table} for delete using (true);
+create policy "Allow public delete ${table}" on public.${table}
+  for delete to anon, authenticated using (true);
 
--- 3. Bật Realtime
+-- 4. Bật Realtime cho bảng
 do $$
 begin
   alter publication supabase_realtime add table public.${table};
 exception when duplicate_object then null;
 end $$;
 
--- 4. Storage Bucket
+-- 5. Tạo Storage Bucket public & cấp quyền
 insert into storage.buckets (id, name, public)
 values ('${bucket}', '${bucket}', true)
 on conflict (id) do update set public = true;
 
 drop policy if exists "Allow public read ${bucket}" on storage.objects;
-create policy "Allow public read ${bucket}" on storage.objects for select using (bucket_id = '${bucket}');
+create policy "Allow public read ${bucket}" on storage.objects
+  for select to anon, authenticated using (bucket_id = '${bucket}');
 drop policy if exists "Allow public upload ${bucket}" on storage.objects;
-create policy "Allow public upload ${bucket}" on storage.objects for insert with check (bucket_id = '${bucket}');
+create policy "Allow public upload ${bucket}" on storage.objects
+  for insert to anon, authenticated with check (bucket_id = '${bucket}');
 drop policy if exists "Allow public delete ${bucket}" on storage.objects;
-create policy "Allow public delete ${bucket}" on storage.objects for delete using (bucket_id = '${bucket}');`;
+create policy "Allow public delete ${bucket}" on storage.objects
+  for delete to anon, authenticated using (bucket_id = '${bucket}');
+
+-- 6. Nạp lại schema cache của Supabase API
+notify pgrst, 'reload schema';`;
     }
 
     function updateCodePreviews() {
