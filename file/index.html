@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FileDrop — Truyền File</title>
+  <title>Truyền Tệp — Điện Thoại & Máy Tính</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M20 26h24m0 0-7-7m7 7-7 7M44 38H20m0 0 7-7m-7 7 7 7' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script src="./libs/tailwindcss.js"></script>
   <script src="./libs/lucide.min.js"></script>
   <script src="./libs/supabase.js"></script>
@@ -58,7 +59,7 @@
           <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
         </div>
         <div class="flex items-center gap-2 min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">FileDrop</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">Truyền Tệp</h1>
           <span id="status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
             <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             <span id="status-text">Đang kết nối...</span>
@@ -98,7 +99,7 @@
       <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
-            <h2 class="text-sm font-semibold text-slate-900">Gửi file</h2>
+            <h2 class="text-sm font-semibold text-slate-900">Gửi tệp</h2>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
               <i data-lucide="monitor" class="w-3 h-3"></i>
               <span id="device-tag-text">Máy tính</span>
@@ -116,11 +117,11 @@
             <i data-lucide="upload-cloud" class="w-6 h-6"></i>
           </div>
           <p class="text-sm font-semibold text-slate-800">Kéo thả file vào đây, hoặc <span class="text-indigo-600 underline underline-offset-2">chọn từ thiết bị</span></p>
-          <p class="text-xs text-slate-500 mt-1">Ảnh, PDF, tài liệu, video, file nén (tối đa 50 MB / file)</p>
+          <p class="text-xs text-slate-500 mt-1">Ảnh, PDF, tài liệu, video, tệp nén (tối đa 50 MB / tệp)</p>
           <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
             <button type="button" id="btn-pick-files" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
               <i data-lucide="folder-up" class="w-3.5 h-3.5"></i>
-              Chọn file
+              Chọn tệp
             </button>
             <button type="button" id="btn-paste-hint" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition">
               <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
@@ -152,11 +153,11 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
-              <p class="text-[11px] font-medium text-slate-500">Tổng số file</p>
+              <p class="text-[11px] font-medium text-slate-500">Tổng số tệp</p>
               <p id="stat-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
             </div>
             <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3">
-              <p class="text-[11px] font-medium text-indigo-600">File mới</p>
+              <p class="text-[11px] font-medium text-indigo-600">Tệp mới</p>
               <p id="stat-unread" class="text-2xl font-bold text-indigo-700 mt-0.5">0</p>
             </div>
           </div>
@@ -207,7 +208,7 @@
 
         <div class="relative w-full md:w-64">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="text" placeholder="Tìm file, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="search-input" type="text" placeholder="Tìm tệp, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
       </div>
 
@@ -217,8 +218,8 @@
         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
           <i data-lucide="inbox" class="w-6 h-6"></i>
         </div>
-        <p class="text-sm font-semibold text-slate-700">Chưa có file nào</p>
-        <p class="text-xs text-slate-500 mt-1">Kéo thả hoặc chọn file để bắt đầu gửi.</p>
+        <p class="text-sm font-semibold text-slate-700">Chưa có tệp nào</p>
+        <p class="text-xs text-slate-500 mt-1">Kéo thả hoặc chọn tệp để bắt đầu gửi.</p>
       </div>
     </section>
   </main>
@@ -246,10 +247,10 @@
           <p id="preview-meta" class="text-[11px] text-slate-500 truncate"></p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a id="preview-download" href="#" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+          <button id="preview-download" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             Tải về
-          </a>
+          </button>
           <button data-close="modal-preview" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
@@ -266,7 +267,7 @@
           <i data-lucide="trash-2" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="text-sm font-bold text-slate-900">Xóa file này?</h3>
+          <h3 class="text-sm font-bold text-slate-900">Xóa tệp này?</h3>
           <p id="delete-filename" class="text-xs text-slate-500 break-all mt-0.5"></p>
         </div>
       </div>
@@ -650,10 +651,10 @@
       state.unreadIds.add(fileObj.id);
       playNotificationChime();
       const sender = fileObj.sender_device || 'Thiết bị khác';
-      sendBrowserNotification('FileDrop — Có file mới', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`);
+      sendBrowserNotification('Truyền Tệp — Có tệp mới', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`);
       showToast({
         type: 'newfile',
-        title: `File mới từ ${sender}`,
+        title: `Tệp mới từ ${sender}`,
         message: `${fileObj.file_name} • ${formatBytes(fileObj.file_size)}`,
         actionLabel: 'Xem ngay',
         onAction: () => openPreview(fileObj.id),
@@ -707,7 +708,7 @@
       const files = Array.from(fileList || []);
       if (!files.length) return;
       if (!state.connected || !state.client) {
-        showToast({ type: 'error', title: 'Chưa kết nối', message: 'Không thể gửi file khi ngoại tuyến.' });
+        showToast({ type: 'error', title: 'Chưa kết nối', message: 'Không thể gửi tệp khi ngoại tuyến.' });
         return;
       }
 
@@ -720,7 +721,7 @@
         const tempId = Math.random().toString(36).slice(2, 9);
         if (file.size > 50 * 1024 * 1024) {
           showUploadRow(tempId, file.name, 'Vượt quá 50 MB', 100, true);
-          showToast({ type: 'error', title: 'File quá lớn', message: `${file.name} vượt giới hạn 50 MB.` });
+          showToast({ type: 'error', title: 'Tệp quá lớn', message: `${file.name} vượt giới hạn 50 MB.` });
           continue;
         }
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -748,10 +749,10 @@
             renderFiles();
           }
           showUploadRow(tempId, file.name, 'Hoàn tất', 100);
-          showToast({ type: 'success', title: 'Đã gửi file', message: file.name });
+          showToast({ type: 'success', title: 'Đã gửi tệp', message: file.name });
         } catch (err) {
           showUploadRow(tempId, file.name, 'Lỗi tải lên', 100, true);
-          showToast({ type: 'error', title: 'Gửi file thất bại', message: err.message || 'Vui lòng thử lại.' });
+          showToast({ type: 'error', title: 'Gửi tệp thất bại', message: err.message || 'Vui lòng thử lại.' });
         }
       }
 
@@ -815,10 +816,10 @@
                 <button data-action="preview" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                   <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
                 </button>
-                <a href="${safeUrl}" download="${safeName}" target="_blank" rel="noopener" data-action="mark-one" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+                <button data-action="download" data-id="${escapeHtml(f.id)}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
-                </a>
-                <button data-action="copy" data-id="${escapeHtml(f.id)}" title="Sao chép link" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                </button>
+                <button data-action="copy" data-id="${escapeHtml(f.id)}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
                 <button data-action="delete" data-id="${escapeHtml(f.id)}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
@@ -836,6 +837,32 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
+    function buildShareUrl(fileId) {
+      return new URL(`./download.html?file=${encodeURIComponent(fileId)}`, window.location.href).href;
+    }
+
+    async function triggerBlobDownload(fileObj) {
+      if (!fileObj || !fileObj.file_url) return;
+      state.unreadIds.delete(fileObj.id);
+      updateUnreadBadge();
+      showToast({ type: 'info', title: 'Đang tải xuống', message: fileObj.file_name, duration: 2500 });
+      try {
+        const res = await fetch(fileObj.file_url);
+        if (!res.ok) throw new Error('Lỗi tải dữ liệu');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileObj.file_name || 'tai-ve';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (err) {
+        showToast({ type: 'error', title: 'Tải xuống thất bại', message: 'Không thể tải tệp lúc này.' });
+      }
+    }
+
     function openPreview(fileId) {
       const f = state.files.find((x) => x.id === fileId);
       if (!f) return;
@@ -845,14 +872,13 @@
       document.getElementById('preview-title').textContent = f.file_name;
       document.getElementById('preview-meta').textContent = `${formatBytes(f.file_size)} • ${f.sender_device || 'Thiết bị'} • ${formatRelativeTime(f.created_at)}`;
       const dl = document.getElementById('preview-download');
-      dl.href = f.file_url;
-      dl.download = f.file_name;
+      dl.onclick = () => triggerBlobDownload(f);
       const body = document.getElementById('preview-body');
       const cat = getFileCategory(f.mime_type, f.file_name);
       if (cat === 'image') body.innerHTML = `<img src="${escapeHtml(f.file_url)}" alt="${escapeHtml(f.file_name)}" class="max-w-full max-h-[65vh] rounded-xl shadow-sm object-contain" />`;
       else if ((f.mime_type || '').startsWith('video/')) body.innerHTML = `<video src="${escapeHtml(f.file_url)}" controls class="max-w-full max-h-[65vh] rounded-xl"></video>`;
       else if ((f.mime_type || '').startsWith('audio/')) body.innerHTML = `<audio src="${escapeHtml(f.file_url)}" controls class="w-full max-w-md"></audio>`;
-      else body.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${escapeHtml(f.file_name)}</p><p class="text-xs text-slate-500">Bấm <strong>Tải về</strong> để mở file.</p></div>`;
+      else body.innerHTML = `<div class="text-center p-8 space-y-2"><p class="text-sm font-semibold text-slate-800">${escapeHtml(f.file_name)}</p><p class="text-xs text-slate-500">Bấm <strong>Tải về</strong> để mở tệp.</p></div>`;
       openModal('modal-preview');
     }
 
@@ -869,7 +895,7 @@
         state.files = state.files.filter((x) => x.id !== target.id);
         state.unreadIds.delete(target.id);
         renderFiles();
-        showToast({ type: 'success', title: 'Đã xóa file', message: target.file_name });
+        showToast({ type: 'success', title: 'Đã xóa tệp', message: target.file_name });
       } catch (err) {
         showToast({ type: 'error', title: 'Xóa thất bại', message: err.message || 'Vui lòng thử lại.' });
       }
@@ -914,7 +940,14 @@
         const { action, id } = t.dataset;
         if (action === 'preview') openPreview(id);
         if (action === 'mark-one') { state.unreadIds.delete(id); updateUnreadBadge(); setTimeout(renderFiles, 100); }
-        if (action === 'copy') { const f = state.files.find((x) => x.id === id); if (f && f.file_url) copyText(f.file_url, `Đã sao chép link ${f.file_name}`); }
+        if (action === 'download') { const f = state.files.find((x) => x.id === id); if (f) triggerBlobDownload(f); }
+        if (action === 'copy') {
+          const f = state.files.find((x) => x.id === id);
+          if (f && f.id) {
+            const shareUrl = buildShareUrl(f.id);
+            copyText(shareUrl, `Đã sao chép liên kết tải ${f.file_name}`);
+          }
+        }
         if (action === 'delete') {
           const f = state.files.find((x) => x.id === id);
           if (!f) return;
@@ -956,11 +989,11 @@
 
       const reqNotifyPerm = async () => {
         if (!('Notification' in window)) return;
-        if (Notification.permission === 'granted') { showToast({ type: 'success', title: 'Thông báo đang bật', message: 'Sẵn sàng báo file mới.' }); return; }
+        if (Notification.permission === 'granted') { showToast({ type: 'success', title: 'Thông báo đang bật', message: 'Sẵn sàng báo tệp mới.' }); return; }
         try {
           const res = await Notification.requestPermission();
           updateNotificationUI();
-          if (res === 'granted') showToast({ type: 'success', title: 'Đã bật thông báo', message: 'Sẵn sàng báo khi có file mới.' });
+          if (res === 'granted') showToast({ type: 'success', title: 'Đã bật thông báo', message: 'Sẵn sàng báo khi có tệp mới.' });
         } catch (e) {}
       };
       document.getElementById('btn-notify-perm').addEventListener('click', () => {
