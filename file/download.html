@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tải tệp xuống — Truyền Tệp</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M32 16v22m0 0-9-9m9 9 9-9M18 46h28' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <script src="./libs/tailwindcss.js"></script>
+  <script src="./libs/lucide.min.js"></script>
+  <script src="./libs/supabase.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <a href="./index.html" class="flex items-center gap-2.5 min-w-0 hover:opacity-85 transition">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+        </div>
+        <span class="text-base font-bold tracking-tight text-slate-900 truncate">Truyền Tệp</span>
+      </a>
+      <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        Trang chính
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-lg">
+      <!-- Trạng thái đang tải -->
+      <div id="state-loading" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto animate-pulse">
+          <i data-lucide="loader-circle" class="w-6 h-6 animate-spin"></i>
+        </div>
+        <h1 class="text-sm font-bold text-slate-900">Đang kiểm tra thông tin tệp...</h1>
+        <p class="text-xs text-slate-500">Vui lòng chờ trong giây lát.</p>
+      </div>
+
+      <!-- Trạng thái lỗi -->
+      <div id="state-error" class="hidden bg-white rounded-2xl border border-rose-200 shadow-sm p-8 text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+          <i data-lucide="file-x" class="w-6 h-6"></i>
+        </div>
+        <div class="space-y-1">
+          <h1 class="text-base font-bold text-slate-900">Không tìm thấy tệp</h1>
+          <p id="error-message" class="text-xs text-slate-600">Đường dẫn không hợp lệ hoặc tệp đã bị xóa.</p>
+        </div>
+        <a href="./index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          Về trang chính
+        </a>
+      </div>
+
+      <!-- Thẻ thông tin tệp & tải xuống -->
+      <div id="state-ready" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div id="preview-box" class="bg-slate-50 border-b border-slate-100 flex items-center justify-center min-h-[190px] max-h-[340px] overflow-hidden p-4"></div>
+
+        <div class="p-6 space-y-5">
+          <div class="space-y-1.5 text-center">
+            <h1 id="file-name" class="text-base font-bold text-slate-900 break-all"></h1>
+            <p id="file-meta" class="text-xs text-slate-500"></p>
+            <p id="file-note" class="hidden text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 mt-2 inline-block"></p>
+          </div>
+
+          <div class="space-y-2.5">
+            <button id="btn-download" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm">
+              <i data-lucide="download" class="w-4.5 h-4.5"></i>
+              <span id="btn-download-text">Tải xuống ngay</span>
+            </button>
+            <p id="download-status" class="hidden text-center text-xs text-slate-500"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /* VAULT_SECRET_START */
+    function _unmaskSeg(arr, mask, shift) {
+      return arr.map((v, i) => (((v - shift - i * 3) & 0xff) ^ mask));
+    }
+    function _segA() { return _unmaskSeg([35, 40, 132, 120, 125], 0x5a, 7); }
+    function _segB() { return _unmaskSeg([158, 165, 147, 11, 230], 0xa3, 13); }
+    function _segC() { return _unmaskSeg([24, 90, 54, 137, 112], 0x3c, 19); }
+    function _segD() { return _unmaskSeg([96, 39, 95, 102], 0x77, 29); }
+
+    async function _deriveVaultSecret(hashRounds = 256) {
+      const merged = new Uint8Array([..._segA(), ..._segB(), ..._segC(), ..._segD()]);
+      let digest = await crypto.subtle.digest('SHA-256', merged);
+      const rounds = Math.max(16, Math.min(5000, Number(hashRounds) || 256));
+      for (let i = 0; i < rounds; i++) {
+        const prev = new Uint8Array(digest);
+        const buf = new Uint8Array(prev.length + 4);
+        buf.set(prev, 0);
+        buf[prev.length] = (i >>> 24) & 0xff;
+        buf[prev.length + 1] = (i >>> 16) & 0xff;
+        buf[prev.length + 2] = (i >>> 8) & 0xff;
+        buf[prev.length + 3] = i & 0xff;
+        digest = await crypto.subtle.digest('SHA-256', buf);
+      }
+      return new Uint8Array(digest);
+    }
+    /* VAULT_SECRET_END */
+
+    function _b64ToBytes(b64) {
+      const bin = atob(String(b64 || ''));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function sanitizeIdent(value, fallback) {
+      const cleaned = String(value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      return cleaned || fallback;
+    }
+
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + ' MB';
+      return (n / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleString('vi-VN', {
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) { return ''; }
+    }
+
+    function getFileCategory(mime, name) {
+      const m = (mime || '').toLowerCase();
+      const n = (name || '').toLowerCase();
+      if (m.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|heic|bmp)$/.test(n)) return 'image';
+      if (m.startsWith('video/') || m.startsWith('audio/') || /\.(mp4|mov|webm|mkv|mp3|wav|m4a|ogg)$/.test(n)) return 'media';
+      if (m.includes('pdf') || m.includes('word') || m.includes('sheet') || m.includes('excel') || m.includes('text') || /\.(pdf|docx?|xlsx?|pptx?|txt|csv|md)$/.test(n)) return 'doc';
+      return 'other';
+    }
+
+    function getFileIconMeta(cat) {
+      switch (cat) {
+        case 'image': return { icon: 'image', bg: 'bg-emerald-50', text: 'text-emerald-600' };
+        case 'media': return { icon: 'film', bg: 'bg-violet-50', text: 'text-violet-600' };
+        case 'doc': return { icon: 'file-text', bg: 'bg-sky-50', text: 'text-sky-600' };
+        default: return { icon: 'file-archive', bg: 'bg-amber-50', text: 'text-amber-600' };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    async function decryptPayload(env) {
+      if (!env || !env.data || !env.iv || !env.salt) throw new Error('Cấu hình không hợp lệ.');
+      const salt = _b64ToBytes(env.salt);
+      const iv = _b64ToBytes(env.iv);
+      const cipher = _b64ToBytes(env.data);
+      const rounds = Number(env.rounds) || 100000;
+      const hashRounds = Number(env.hashRounds) || 256;
+      const secretBytes = await _deriveVaultSecret(hashRounds);
+      const km = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+        km,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+      const cfg = JSON.parse(new TextDecoder().decode(plainBuf));
+      if (!cfg.url || !cfg.key) throw new Error('Cấu hình thiếu dữ liệu.');
+      return {
+        url: String(cfg.url).trim().replace(/\/+$/, ''),
+        key: String(cfg.key).trim(),
+        bucket: sanitizeIdent(cfg.bucket, 'transfers'),
+        table: sanitizeIdent(cfg.table, 'file_transfers'),
+      };
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function showError(msg) {
+      document.getElementById('state-loading').classList.add('hidden');
+      document.getElementById('state-ready').classList.add('hidden');
+      document.getElementById('state-error').classList.remove('hidden');
+      document.getElementById('error-message').textContent = msg;
+      refreshIcons();
+    }
+
+    let currentRecord = null;
+    let cachedBlobUrl = null;
+
+    async function downloadViaBlob() {
+      if (!currentRecord || !currentRecord.file_url) return;
+      const btn = document.getElementById('btn-download');
+      const btnText = document.getElementById('btn-download-text');
+      const status = document.getElementById('download-status');
+      btn.disabled = true;
+      btnText.textContent = 'Đang chuẩn bị tệp...';
+      status.classList.remove('hidden');
+      status.textContent = 'Đang tải dữ liệu tệp về máy...';
+
+      try {
+        if (!cachedBlobUrl) {
+          const res = await fetch(currentRecord.file_url);
+          if (!res.ok) throw new Error('Không thể tải dữ liệu tệp.');
+          const blob = await res.blob();
+          cachedBlobUrl = URL.createObjectURL(blob);
+        }
+        const a = document.createElement('a');
+        a.href = cachedBlobUrl;
+        a.download = currentRecord.file_name || 'tai-ve';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        btnText.textContent = 'Tải xuống lại';
+        status.textContent = 'Đã bắt đầu tải xuống tệp.';
+      } catch (err) {
+        btnText.textContent = 'Thử tải lại';
+        status.textContent = 'Không thể tải tệp lúc này. Vui lòng thử lại sau.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function initDownloadPage() {
+      refreshIcons();
+      const params = new URLSearchParams(window.location.search);
+      const fileId = (params.get('file') || '').trim();
+      if (!fileId) {
+        showError('Thiếu mã tệp cần tải xuống.');
+        return;
+      }
+
+      try {
+        const res = await fetch('./config.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Không thể kết nối máy chủ.');
+        const envelope = await res.json();
+        const cfg = await decryptPayload(envelope);
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          throw new Error('Không tải được thư viện kết nối.');
+        }
+
+        const client = window.supabase.createClient(cfg.url, cfg.key);
+        const { data, error } = await client
+          .from(cfg.table)
+          .select('id, file_name, file_size, mime_type, file_url, sender_device, note, created_at')
+          .eq('id', fileId)
+          .single();
+
+        if (error || !data || !data.file_url) {
+          throw new Error('Tệp không tồn tại hoặc đã bị xóa.');
+        }
+
+        currentRecord = data;
+        document.title = `${data.file_name} — Tải xuống`;
+        document.getElementById('file-name').textContent = data.file_name;
+        const sender = data.sender_device || 'Thiết bị';
+        document.getElementById('file-meta').textContent = `${formatBytes(data.file_size)} • Gửi từ ${sender} • ${formatTime(data.created_at)}`;
+
+        if (data.note) {
+          const noteEl = document.getElementById('file-note');
+          noteEl.textContent = data.note;
+          noteEl.classList.remove('hidden');
+        }
+
+        const previewBox = document.getElementById('preview-box');
+        const cat = getFileCategory(data.mime_type, data.file_name);
+        if (cat === 'image') {
+          // Hiển thị ảnh qua Blob để không lộ đường dẫn gốc trong thuộc tính src
+          try {
+            const imgRes = await fetch(data.file_url);
+            if (imgRes.ok) {
+              const blob = await imgRes.blob();
+              cachedBlobUrl = URL.createObjectURL(blob);
+              previewBox.innerHTML = `<img src="${cachedBlobUrl}" alt="${escapeHtml(data.file_name)}" class="max-w-full max-h-[300px] rounded-xl object-contain shadow-xs" />`;
+            } else {
+              throw new Error('skip');
+            }
+          } catch (e) {
+            const meta = getFileIconMeta(cat);
+            previewBox.innerHTML = `<div class="w-16 h-16 rounded-2xl ${meta.bg} ${meta.text} flex items-center justify-center"><i data-lucide="${meta.icon}" class="w-8 h-8"></i></div>`;
+          }
+        } else {
+          const meta = getFileIconMeta(cat);
+          previewBox.innerHTML = `<div class="w-16 h-16 rounded-2xl ${meta.bg} ${meta.text} flex items-center justify-center"><i data-lucide="${meta.icon}" class="w-8 h-8"></i></div>`;
+        }
+
+        document.getElementById('state-loading').classList.add('hidden');
+        document.getElementById('state-ready').classList.remove('hidden');
+        document.getElementById('btn-download').addEventListener('click', downloadViaBlob);
+        refreshIcons();
+      } catch (err) {
+        showError(err.message || 'Đường dẫn không hợp lệ hoặc tệp đã bị xóa.');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initDownloadPage);
+    window.addEventListener('beforeunload', () => {
+      if (cachedBlobUrl) URL.revokeObjectURL(cachedBlobUrl);
+    });
+  </script>
+</body>
+</html>
