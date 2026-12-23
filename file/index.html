@@ -298,11 +298,11 @@
         <div id="file-list" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
         <div id="empty-state" class="flex-1 flex flex-col items-center justify-center py-14 px-6 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="inbox" class="w-6 h-6"></i>
-        </div>
-        <p class="text-sm font-semibold text-slate-700">Chưa có tệp nào</p>
-        <p class="text-xs text-slate-500 mt-1">Kéo thả hoặc chọn tệp để bắt đầu gửi.</p>
+          <div id="empty-icon-wrap" class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="loader-circle" class="w-6 h-6 animate-spin"></i>
+          </div>
+          <p id="empty-title" class="text-sm font-semibold text-slate-700">Đang tải ...</p>
+          <p id="empty-subtitle" class="text-xs text-slate-500 mt-1">Vui lòng chờ trong giây lát.</p>
         </div>
       </div>
     </section>
@@ -523,6 +523,7 @@
 
     const state = {
       connected: false,
+      listStatus: 'loading', // 'loading' | 'error' | 'ready'
       config: { url: '', key: '', bucket: 'transfers', table: 'file_transfers', room: 'phong-chinh' },
       prefs: {
         soundEnabled: savedPrefs.soundEnabled !== false,
@@ -731,7 +732,9 @@
     async function bootstrap() {
       cleanupRealtime();
       state.connected = false;
+      state.listStatus = 'loading';
       setConnectionStatus('connecting');
+      renderFiles();
       try {
         const res = await fetch('./config.json', { cache: 'no-store' });
         if (!res.ok) throw new Error('Không thể tải cấu hình.');
@@ -752,6 +755,7 @@
         state.config = cfg;
         await connectClient(cfg);
       } catch (err) {
+        state.listStatus = 'error';
         setConnectionStatus('offline', 'Không thể kết nối máy chủ.');
         renderFiles();
       }
@@ -760,7 +764,9 @@
     async function connectClient(cfg) {
       cleanupRealtime();
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        state.listStatus = 'error';
         setConnectionStatus('offline', 'Không tải được thư viện kết nối.');
+        renderFiles();
         return;
       }
       setConnectionStatus('connecting');
@@ -772,6 +778,7 @@
         setConnectionStatus('online');
       } catch (err) {
         state.connected = false;
+        state.listStatus = 'error';
         setConnectionStatus('offline', err.message || 'Không thể kết nối máy chủ.');
         renderFiles();
       }
@@ -794,6 +801,7 @@
         .limit(100);
       if (error) throw error;
       state.files = Array.isArray(data) ? data : [];
+      state.listStatus = 'ready';
       syncUnreadFromStorage(state.files);
       renderFiles();
     }
@@ -1328,10 +1336,41 @@
       updateSortUI();
       updateBatchBarUI(filtered);
 
+      const iconWrap = document.getElementById('empty-icon-wrap');
+      const titleEl = document.getElementById('empty-title');
+      const subEl = document.getElementById('empty-subtitle');
+
+      if (state.listStatus === 'loading') {
+        listEl.innerHTML = '';
+        listEl.className = 'hidden';
+        emptyEl.classList.remove('hidden');
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3';
+        iconWrap.innerHTML = '<i data-lucide="loader-circle" class="w-6 h-6 animate-spin"></i>';
+        titleEl.textContent = 'Đang tải ...';
+        subEl.textContent = 'Vui lòng chờ trong giây lát.';
+        refreshIcons();
+        return;
+      }
+      if (state.listStatus === 'error') {
+        listEl.innerHTML = '';
+        listEl.className = 'hidden';
+        emptyEl.classList.remove('hidden');
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3';
+        iconWrap.innerHTML = '<i data-lucide="alert-triangle" class="w-6 h-6"></i>';
+        titleEl.textContent = 'Tải dữ liệu bị lỗi !';
+        subEl.textContent = 'Không thể tải danh sách tệp. Vui lòng thử làm mới lại.';
+        refreshIcons();
+        return;
+      }
       if (!filtered.length) {
         listEl.innerHTML = '';
-        listEl.className = 'p-4';
+        listEl.className = 'hidden';
         emptyEl.classList.remove('hidden');
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3';
+        iconWrap.innerHTML = '<i data-lucide="inbox" class="w-6 h-6"></i>';
+        titleEl.textContent = 'Chưa có tệp nào';
+        subEl.textContent = 'Kéo thả hoặc chọn tệp để bắt đầu gửi.';
+        refreshIcons();
         return;
       }
       emptyEl.classList.add('hidden');
@@ -1838,8 +1877,9 @@
       });
       document.getElementById('btn-refresh').addEventListener('click', async () => {
         if (!state.connected) { await bootstrap(); return; }
+        state.listStatus = 'loading'; renderFiles();
         try { await fetchFiles(); showToast({ type: 'success', title: 'Đã làm mới', message: 'Danh sách đã cập nhật.' }); }
-        catch (err) { showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message }); }
+        catch (err) { state.listStatus = 'error'; renderFiles(); showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message }); }
       });
       document.getElementById('btn-retry').addEventListener('click', bootstrap);
 
