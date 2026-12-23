@@ -480,6 +480,7 @@ notify pgrst, 'reload schema';`;
         document.getElementById('out-json').textContent = lastJsonString;
         document.getElementById('btn-download-json').disabled = false;
         updateCodePreviews();
+      autoLoadConfigJson();
         switchTab('json');
         showToast('Mã hóa thành công!', 'Bấm "Tải config.json" và đặt cạnh file index.html.', 'success');
       } catch (err) {
@@ -588,7 +589,7 @@ notify pgrst, 'reload schema';`;
       const bucket = sanitizeIdent(document.getElementById('in-bucket').value, 'transfers');
       const box = document.getElementById('rooms-list');
       if (!url || !key) {
-        showToast('Thiếu thông tin', 'Nhập Project URL và Anon Key (hoặc giải mã config.json) trước.', 'error');
+        box.innerHTML = '<p class="text-slate-500 text-center py-6">Chưa có URL/Key. Hãy đặt tệp <code>config.json</code> cùng thư mục hoặc nạp thủ công.</p>';
         return;
       }
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
@@ -656,6 +657,44 @@ notify pgrst, 'reload schema';`;
         });
       } catch (err) {
         box.innerHTML = `<p class="text-rose-600 text-center py-6">${err.message || 'Không tải được danh sách.'}</p>`;
+      }
+    }
+
+
+    async function autoLoadConfigJson() {
+      try {
+        const res = await fetch('./config.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const envelope = await res.json();
+        const secret = document.getElementById('in-secret').value;
+        const hashRounds = Number(envelope.hashRounds) || 256;
+        const rounds = Number(envelope.rounds) || 100000;
+        const salt = b64ToBytes(envelope.salt);
+        const iv = b64ToBytes(envelope.iv);
+        const cipher = b64ToBytes(envelope.data);
+        const secretBytes = await deriveVaultSecretFromString(secret, hashRounds);
+        const keyMaterial = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+        const data = JSON.parse(new TextDecoder().decode(plainBuf));
+        document.getElementById('in-url').value = data.url || '';
+        document.getElementById('in-key').value = data.key || '';
+        document.getElementById('in-bucket').value = data.bucket || 'transfers';
+        document.getElementById('in-table').value = data.table || 'file_transfers';
+        document.getElementById('in-room').value = data.room || 'phong-chinh';
+        document.getElementById('in-hash-rounds').value = hashRounds;
+        document.getElementById('in-pbkdf2-rounds').value = rounds;
+        updateCodePreviews();
+        showToast('Đã tự động nạp config.json', 'Thông tin kết nối và danh sách ngăn chứa đã sẵn sàng.', 'success');
+        await scanCompartments();
+      } catch (e) {
+        // Bỏ qua nếu chưa có ./config.json cùng thư mục
       }
     }
 

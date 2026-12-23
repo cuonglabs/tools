@@ -64,6 +64,7 @@
     html.dark-theme .bg-indigo-50, html.dark-theme .bg-indigo-50\/70 { background-color: rgba(79,70,229,0.18) !important; }
     html.dark-theme .border-indigo-100 { border-color: rgba(99,102,241,0.35) !important; }
     html.dark-theme .drop-zone-active { background-color: rgba(79,70,229,0.22) !important; }
+    html.dark-theme #notify-menu { background-color: #1e293b !important; border-color: #334155 !important; }
     html.dark-theme .hover\:bg-slate-100:hover, html.dark-theme .hover\:bg-slate-200:hover, html.dark-theme .hover\:bg-slate-50:hover { background-color: #334155 !important; }
     html.dark-theme table.preview-table th { background-color: #1e293b; color: #e2e8f0; border-color: #334155; }
     html.dark-theme table.preview-table td { border-color: #334155; color: #cbd5e1; }
@@ -109,10 +110,23 @@
           <i data-lucide="volume-2" class="w-4.5 h-4.5"></i>
         </button>
 
-        <button id="btn-notify-perm" title="Thông báo" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
-          <i data-lucide="bell" class="w-4.5 h-4.5"></i>
-          <span id="unread-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-        </button>
+        <div class="relative" id="notify-wrap">
+          <button id="btn-notify-perm" title="Lịch sử thông báo" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="bell" class="w-4.5 h-4.5"></i>
+            <span id="unread-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <div id="notify-menu" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-50">
+            <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900">Lịch sử thông báo</span>
+              <div class="flex items-center gap-2 text-[11px]">
+                <button type="button" id="btn-noti-mark-all" class="font-semibold text-indigo-600 hover:text-indigo-700">Đã xem hết</button>
+                <span class="text-slate-300">•</span>
+                <button type="button" id="btn-noti-clear" class="text-slate-500 hover:text-rose-600">Xóa</button>
+              </div>
+            </div>
+            <div id="notify-list" class="max-h-80 overflow-y-auto custom-scroll divide-y divide-slate-100"></div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -221,9 +235,7 @@
             </span>
             <button id="btn-toggle-sound-text" class="font-semibold text-emerald-600 hover:text-emerald-700">Đang bật</button>
           </div>
-          <button id="btn-mark-read" class="w-full mt-1 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-            Đánh dấu đã xem
-          </button>
+
         </div>
       </aside>
     </div>
@@ -694,8 +706,69 @@
         .subscribe();
     }
 
+
+    const NOTI_KEY = 'filedrop_noti_history_v1';
+    function loadNotiHistory() {
+      const arr = safeGetStorage(NOTI_KEY);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function saveNotiHistory(list) {
+      safeSetStorage(NOTI_KEY, list.slice(0, 30));
+    }
+    function pushNotiHistory(fileObj) {
+      const list = loadNotiHistory();
+      if (list.some((x) => x.id === fileObj.id)) return;
+      list.unshift({
+        id: fileObj.id,
+        file_name: fileObj.file_name || 'Tệp mới',
+        file_size: Number(fileObj.file_size) || 0,
+        sender_device: fileObj.sender_device || 'Thiết bị khác',
+        room_code: fileObj.room_code || state.config.room,
+        created_at: fileObj.created_at || new Date().toISOString(),
+        read: false,
+      });
+      saveNotiHistory(list);
+      renderNotiMenu();
+    }
+    function markNotiRead(fileId) {
+      const list = loadNotiHistory().map((x) => (x.id === fileId ? { ...x, read: true } : x));
+      saveNotiHistory(list);
+      renderNotiMenu();
+    }
+    function markAllNotiRead() {
+      const list = loadNotiHistory().map((x) => ({ ...x, read: true }));
+      saveNotiHistory(list);
+      markAllSeen();
+      renderNotiMenu();
+    }
+    function clearNotiHistory() {
+      saveNotiHistory([]);
+      renderNotiMenu();
+    }
+    function renderNotiMenu() {
+      const box = document.getElementById('notify-list');
+      if (!box) return;
+      const list = loadNotiHistory();
+      if (!list.length) {
+        box.innerHTML = '<div class="py-8 px-4 text-center text-xs text-slate-500">Chưa có thông báo nào.</div>';
+        return;
+      }
+      box.innerHTML = list.map((item) => {
+        const unread = !item.read || state.unreadIds.has(item.id);
+        return `
+          <button type="button" data-noti-id="${escapeHtml(item.id)}" class="w-full text-left px-3.5 py-2.5 flex items-start gap-2.5 hover:bg-slate-50 transition ${unread ? 'bg-indigo-50/40' : ''}">
+            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${unread ? 'bg-indigo-600' : 'bg-transparent'}"></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(item.file_name)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(item.sender_device)} • ${formatBytes(item.file_size)} • ${formatRelativeTime(item.created_at)}</p>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
     function notifyNewFile(fileObj) {
       state.unreadIds.add(fileObj.id);
+      pushNotiHistory(fileObj);
       playNotificationChime();
       const sender = fileObj.sender_device || 'Thiết bị khác';
       sendBrowserNotification('Truyền Tệp — Có tệp mới', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`);
@@ -762,6 +835,8 @@
         }
       }
       state.unreadIds = nextUnread;
+      files.filter(f => nextUnread.has(f.id)).forEach(pushNotiHistory);
+      renderNotiMenu();
     }
 
     function markFileSeen(fileId) {
@@ -769,6 +844,7 @@
       const seen = loadSeenState() || { lastSeenAt: 0, seenIds: new Set() };
       seen.seenIds.add(fileId);
       saveSeenState(seen.lastSeenAt, seen.seenIds);
+      const _nl = loadNotiHistory(); if (_nl.some(x => x.id === fileId && !x.read)) { saveNotiHistory(_nl.map(x => x.id === fileId ? { ...x, read: true } : x)); renderNotiMenu(); }
       updateUnreadBadge();
     }
 
@@ -1340,7 +1416,6 @@
         catch (err) { showToast({ type: 'error', title: 'Lỗi tải danh sách', message: err.message }); }
       });
       document.getElementById('btn-retry').addEventListener('click', bootstrap);
-      document.getElementById('btn-mark-read').addEventListener('click', markAllSeen);
 
       const toggleSound = () => {
         state.prefs.soundEnabled = !state.prefs.soundEnabled;
@@ -1360,9 +1435,37 @@
           if (res === 'granted') showToast({ type: 'success', title: 'Đã bật thông báo', message: 'Sẵn sàng báo khi có tệp mới.' });
         } catch (e) {}
       };
-      document.getElementById('btn-notify-perm').addEventListener('click', () => {
-        if (state.unreadIds.size > 0) { markAllSeen(); }
-        else reqNotifyPerm();
+      document.getElementById('btn-notify-perm').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menu = document.getElementById('notify-menu');
+        menu.classList.toggle('hidden');
+        renderNotiMenu();
+      });
+      document.getElementById('btn-noti-mark-all').addEventListener('click', (e) => {
+        e.stopPropagation();
+        markAllNotiRead();
+      });
+      document.getElementById('btn-noti-clear').addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearNotiHistory();
+      });
+      document.getElementById('notify-list').addEventListener('click', (e) => {
+        const item = e.target.closest('[data-noti-id]');
+        if (!item) return;
+        const id = item.dataset.notiId;
+        markNotiRead(id);
+        document.getElementById('notify-menu').classList.add('hidden');
+        if (state.files.some((f) => f.id === id)) {
+          openPreview(id);
+        } else {
+          showToast({ type: 'info', title: 'Tệp không có trong ngăn hiện tại', message: 'Hãy chuyển sang đúng ngăn chứa để xem tệp.' });
+        }
+      });
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('notify-wrap');
+        if (wrap && !wrap.contains(e.target)) {
+          document.getElementById('notify-menu').classList.add('hidden');
+        }
       });
       document.getElementById('btn-toggle-browser-notify').addEventListener('click', reqNotifyPerm);
 
@@ -1376,7 +1479,7 @@
       document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
       document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); }));
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') ['modal-room', 'modal-preview', 'modal-delete'].forEach(closeModal);
+        if (e.key === 'Escape') { ['modal-room', 'modal-preview', 'modal-delete'].forEach(closeModal); document.getElementById('notify-menu').classList.add('hidden'); }
       });
     }
 
