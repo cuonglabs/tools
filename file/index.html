@@ -98,7 +98,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btn-room" title="Đổi ngăn chứa" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        <button id="btn-room" title="Đổi thư mục" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           <i data-lucide="hash" class="w-3.5 h-3.5 text-slate-500"></i>
           <span id="header-room-label">phong-chinh</span>
         </button>
@@ -214,7 +214,7 @@
               <p id="stat-size" class="text-sm font-semibold text-slate-900 mt-0.5">0 B</p>
             </div>
             <div class="text-right">
-              <p class="text-[11px] font-medium text-slate-500">Ngăn chứa</p>
+              <p class="text-[11px] font-medium text-slate-500">Thư mục</p>
               <p id="stat-room" class="text-sm font-semibold text-indigo-600 mt-0.5">phong-chinh</p>
             </div>
           </div>
@@ -246,14 +246,29 @@
           <button data-filter="all" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Tất cả</button>
           <button data-filter="image" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Ảnh</button>
           <button data-filter="doc" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Tài liệu</button>
-          <button data-filter="media" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Video / Nhạc</button>
+          <button data-filter="video" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Video</button>
+          <button data-filter="audio" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Nhạc</button>
           <button data-filter="other" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Khác</button>
         </div>
 
-        <div class="flex items-center gap-2 w-full md:w-auto">
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
           <div class="relative flex-1 md:w-64">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="search-input" type="text" placeholder="Tìm tệp, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div id="sort-modes" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="group" aria-label="Sắp xếp tệp">
+            <button type="button" data-sort="date" title="Sắp xếp theo ngày" class="sort-btn p-1.5 rounded-lg transition">
+              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-sort="size" title="Sắp xếp theo dung lượng" class="sort-btn p-1.5 rounded-lg transition">
+              <i data-lucide="hard-drive" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-sort="device" title="Sắp xếp theo thiết bị" class="sort-btn p-1.5 rounded-lg transition">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-sort="type" title="Sắp xếp theo loại tệp" class="sort-btn p-1.5 rounded-lg transition">
+              <i data-lucide="file-type" class="w-4 h-4"></i>
+            </button>
           </div>
           <div id="view-modes" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="group" aria-label="Chế độ hiển thị">
             <button type="button" data-view="detail" title="Hiển thị chi tiết" class="view-btn p-1.5 rounded-lg transition">
@@ -266,6 +281,24 @@
               <i data-lucide="align-justify" class="w-4 h-4"></i>
             </button>
           </div>
+        </div>
+      </div>
+
+      <div id="batch-bar" class="hidden px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5">
+          <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
+            <input id="chk-select-all" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span id="batch-count">Đã chọn 0 tệp</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-batch-download" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition shadow-xs">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Tải đã chọn
+          </button>
+          <button type="button" id="btn-batch-clear" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-medium transition">
+            Bỏ chọn
+          </button>
         </div>
       </div>
 
@@ -284,7 +317,7 @@
   <div id="modal-room" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Đổi ngăn chứa</h3>
+        <h3 class="text-base font-bold text-slate-900">Đổi thư mục</h3>
         <button data-close="modal-room" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -314,6 +347,35 @@
         </div>
       </div>
       <div id="preview-body" class="p-4 bg-slate-50 overflow-auto flex-1 flex items-center justify-center min-h-[260px]"></div>
+    </div>
+  </div>
+
+
+  <div id="modal-share" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-slate-900">Chia sẻ liên kết</h3>
+          <p id="share-filename" class="text-[11px] text-slate-500 truncate mt-0.5"></p>
+        </div>
+        <button data-close="modal-share" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="share-url-input" type="text" readonly class="flex-1 px-3 py-2 text-[11px] font-mono rounded-xl border border-slate-200 bg-slate-50 text-slate-700" />
+        <button type="button" id="btn-share-copy" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0">Chép</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <a id="share-zalo" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-100 transition">Zalo</a>
+        <a id="share-fb" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 transition">Facebook</a>
+        <a id="share-tg" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-100 transition">Telegram</a>
+        <a id="share-mail" href="#" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Email</a>
+      </div>
+      <button type="button" id="btn-share-native" class="hidden w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+        Chia sẻ qua ứng dụng khác
+      </button>
     </div>
   </div>
 
@@ -423,6 +485,9 @@
       channel: null,
       files: [],
       unreadIds: new Set(),
+      selectedIds: new Set(),
+      sortBy: (function(){try{const s=JSON.parse(localStorage.getItem('filedrop_sort')||'{}');return ['date','size','device','type'].includes(s.by)?s.by:'date';}catch(e){return 'date';}})(),
+      sortDir: (function(){try{const s=JSON.parse(localStorage.getItem('filedrop_sort')||'{}');return s.dir==='asc'?'asc':'desc';}catch(e){return 'desc';}})(),
       filter: 'all',
       viewMode: (function(){try{const v=localStorage.getItem('filedrop_view_mode');return ['detail','grid','compact'].includes(v)?v:'detail';}catch(e){return 'detail';}})(),
       search: '',
@@ -460,7 +525,8 @@
       const m = (mime || '').toLowerCase();
       const n = (name || '').toLowerCase();
       if (m.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|heic|bmp)$/.test(n)) return 'image';
-      if (m.startsWith('video/') || m.startsWith('audio/') || /\.(mp4|mov|webm|mkv|mp3|wav|m4a|ogg)$/.test(n)) return 'media';
+      if (m.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi|m4v)$/.test(n)) return 'video';
+      if (m.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac)$/.test(n)) return 'audio';
       if (m.includes('pdf') || m.includes('word') || m.includes('sheet') || m.includes('excel') || m.includes('text') || /\.(pdf|docx?|xlsx?|pptx?|txt|csv|md)$/.test(n)) return 'doc';
       return 'other';
     }
@@ -468,7 +534,8 @@
     function getFileIconMeta(cat) {
       switch (cat) {
         case 'image': return { icon: 'image', bg: 'bg-emerald-50', text: 'text-emerald-600' };
-        case 'media': return { icon: 'film', bg: 'bg-violet-50', text: 'text-violet-600' };
+        case 'video': return { icon: 'film', bg: 'bg-violet-50', text: 'text-violet-600' };
+        case 'audio': return { icon: 'music', bg: 'bg-fuchsia-50', text: 'text-fuchsia-600' };
         case 'doc': return { icon: 'file-text', bg: 'bg-sky-50', text: 'text-sky-600' };
         default: return { icon: 'file-archive', bg: 'bg-amber-50', text: 'text-amber-600' };
       }
@@ -635,6 +702,10 @@
         if (!res.ok) throw new Error('Không thể tải cấu hình.');
         const envelope = await res.json();
         const cfg = await decryptPayload(envelope);
+        try {
+          const savedFolder = localStorage.getItem('filedrop_selected_folder');
+          if (savedFolder && savedFolder.trim()) cfg.room = sanitizeIdent(savedFolder, cfg.room);
+        } catch (e) {}
         state.config = cfg;
         await connectClient(cfg);
       } catch (err) {
@@ -858,6 +929,84 @@
       renderFiles();
     }
 
+
+    const SORT_LABELS = { date: 'Ngày', size: 'Dung lượng', device: 'Thiết bị', type: 'Loại tệp' };
+    function updateSortUI() {
+      document.querySelectorAll('.sort-btn').forEach((b) => {
+        const key = b.dataset.sort;
+        const active = key === state.sortBy;
+        const dirText = state.sortDir === 'asc' ? 'tăng dần' : 'giảm dần';
+        b.title = `Sắp xếp theo ${SORT_LABELS[key] || key}${active ? ' (' + dirText + ')' : ''}`;
+        b.className = active
+          ? 'sort-btn p-1.5 rounded-lg bg-white text-indigo-600 shadow-xs transition'
+          : 'sort-btn p-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition';
+      });
+    }
+
+    function sortFilesList(arr) {
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      return [...arr].sort((a, b) => {
+        if (state.sortBy === 'size') {
+          return ((Number(a.file_size) || 0) - (Number(b.file_size) || 0)) * dir;
+        }
+        if (state.sortBy === 'device') {
+          return String(a.sender_device || '').localeCompare(String(b.sender_device || ''), 'vi') * dir;
+        }
+        if (state.sortBy === 'type') {
+          const ea = (a.file_name || '').split('.').pop().toLowerCase();
+          const eb = (b.file_name || '').split('.').pop().toLowerCase();
+          return ea.localeCompare(eb, 'vi') * dir;
+        }
+        return ((new Date(a.created_at || 0).getTime() || 0) - (new Date(b.created_at || 0).getTime() || 0)) * dir;
+      });
+    }
+
+    function updateBatchBarUI(visibleList) {
+      const bar = document.getElementById('batch-bar');
+      const countEl = document.getElementById('batch-count');
+      const chkAll = document.getElementById('chk-select-all');
+      if (!bar || !countEl || !chkAll) return;
+      const n = state.selectedIds.size;
+      if (n > 0) {
+        bar.classList.remove('hidden');
+        countEl.textContent = `Đã chọn ${n} tệp`;
+        const allVisibleSelected = visibleList.length > 0 && visibleList.every(f => state.selectedIds.has(f.id));
+        chkAll.checked = allVisibleSelected;
+      } else {
+        bar.classList.add('hidden');
+        chkAll.checked = false;
+      }
+    }
+
+    async function batchDownloadSelected() {
+      const selected = state.files.filter(f => state.selectedIds.has(f.id));
+      if (!selected.length) return;
+      showToast({ type: 'info', title: `Đang tải ${selected.length} tệp`, message: 'Vui lòng giữ trình duyệt mở trong giây lát.', duration: 3500 });
+      for (let i = 0; i < selected.length; i++) {
+        await triggerBlobDownload(selected[i]);
+        if (i < selected.length - 1) await new Promise(r => setTimeout(r, 350));
+      }
+    }
+
+    let currentShareUrl = '';
+    let currentShareName = '';
+    function openShareModal(fileObj) {
+      if (!fileObj || !fileObj.id) return;
+      currentShareUrl = buildShareUrl(fileObj.id);
+      currentShareName = fileObj.file_name || 'Tệp chia sẻ';
+      document.getElementById('share-filename').textContent = currentShareName;
+      document.getElementById('share-url-input').value = currentShareUrl;
+      const encUrl = encodeURIComponent(currentShareUrl);
+      const encTitle = encodeURIComponent(currentShareName);
+      document.getElementById('share-zalo').href = `https://zalo.me/share?url=${encUrl}`;
+      document.getElementById('share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+      document.getElementById('share-tg').href = `https://t.me/share/url?url=${encUrl}&text=${encTitle}`;
+      document.getElementById('share-mail').href = `mailto:?subject=${encTitle}&body=${encUrl}`;
+      const nativeBtn = document.getElementById('btn-share-native');
+      nativeBtn.classList.toggle('hidden', typeof navigator.share !== 'function');
+      openModal('modal-share');
+    }
+
     function updateViewModeUI() {
       document.querySelectorAll('.view-btn').forEach((b) => {
         const active = b.dataset.view === state.viewMode;
@@ -958,16 +1107,23 @@
       const listEl = document.getElementById('file-list');
       const emptyEl = document.getElementById('empty-state');
       const q = state.search.trim().toLowerCase();
-      const filtered = state.files.filter((f) => {
+      const filteredRaw = state.files.filter((f) => {
         if (state.filter !== 'all' && getFileCategory(f.mime_type, f.file_name) !== state.filter) return false;
         if (q) return `${f.file_name} ${f.sender_device || ''} ${f.note || ''}`.toLowerCase().includes(q);
         return true;
       });
+      const filtered = sortFilesList(filteredRaw);
+      // Loại bỏ id đã xóa khỏi selectedIds
+      const aliveIds = new Set(state.files.map(f => f.id));
+      Array.from(state.selectedIds).forEach(id => { if (!aliveIds.has(id)) state.selectedIds.delete(id); });
+
       const totalBytes = state.files.reduce((sum, f) => sum + (Number(f.file_size) || 0), 0);
       document.getElementById('stat-total').textContent = String(state.files.length);
       document.getElementById('stat-size').textContent = formatBytes(totalBytes);
       updateUnreadBadge();
       updateViewModeUI();
+      updateSortUI();
+      updateBatchBarUI(filtered);
 
       if (!filtered.length) {
         listEl.innerHTML = '';
@@ -983,6 +1139,7 @@
           const cat = getFileCategory(f.mime_type, f.file_name);
           const iconMeta = getFileIconMeta(cat);
           const isUnread = state.unreadIds.has(f.id);
+          const isSel = state.selectedIds.has(f.id);
           const canThumb = cat === 'image' && Boolean(f.file_url);
           const safeName = escapeHtml(f.file_name);
           const safeSender = escapeHtml(f.sender_device || 'Thiết bị');
@@ -990,12 +1147,15 @@
           const safeUrl = escapeHtml(f.file_url || '');
           const safeId = escapeHtml(f.id);
           return `
-            <article class="group rounded-2xl border ${isUnread ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200'} bg-white overflow-hidden flex flex-col hover:shadow-md transition">
+            <article class="group rounded-2xl border ${isSel ? 'border-indigo-500 ring-2 ring-indigo-200' : (isUnread ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200')} bg-white overflow-hidden flex flex-col hover:shadow-md transition">
               <div class="relative h-36 bg-slate-50 border-b border-slate-100 flex items-center justify-center overflow-hidden cursor-pointer" data-action="preview" data-id="${safeId}">
                 ${canThumb
                   ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />`
                   : `<div class="w-14 h-14 rounded-2xl ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center"><i data-lucide="${iconMeta.icon}" class="w-7 h-7"></i></div>`}
-                ${isUnread ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-sm">MỚI</span>` : ''}
+                <label class="absolute top-2.5 left-2.5 flex items-center gap-1.5 cursor-pointer" data-stop="1">
+                  <input type="checkbox" data-action="select" data-id="${safeId}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 bg-white shadow-xs" />
+                  ${isUnread ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-sm">MỚI</span>` : ''}
+                </label>
                 <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[10px] font-medium">${formatBytes(f.file_size)}</span>
               </div>
               <div class="p-3.5 flex-1 flex flex-col gap-2">
@@ -1009,7 +1169,7 @@
                   </div>
                   ${safeNote ? `<p class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-2 line-clamp-1 border border-slate-100" title="${safeNote}">${safeNote}</p>` : ''}
                 </div>
-                <div class="mt-auto pt-2 flex items-center gap-1.5 border-t border-slate-100">
+                <div class="mt-auto pt-2 flex items-center gap-1 border-t border-slate-100">
                   <button data-action="preview" data-id="${safeId}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                     <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
                   </button>
@@ -1017,6 +1177,7 @@
                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
                   </button>
                   <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                  <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
                   <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div>
               </div>
@@ -1028,23 +1189,28 @@
           const cat = getFileCategory(f.mime_type, f.file_name);
           const iconMeta = getFileIconMeta(cat);
           const isUnread = state.unreadIds.has(f.id);
+          const isSel = state.selectedIds.has(f.id);
           const safeName = escapeHtml(f.file_name);
           const safeId = escapeHtml(f.id);
           return `
-            <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition ${isUnread ? 'bg-indigo-50/40' : ''}">
-              <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
-                <div class="w-7 h-7 rounded-lg ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0">
-                  <i data-lucide="${iconMeta.icon}" class="w-3.5 h-3.5"></i>
+            <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition ${isSel ? 'bg-indigo-50/70' : (isUnread ? 'bg-indigo-50/40' : '')}">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <input type="checkbox" data-action="select" data-id="${safeId}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+                <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
+                  <div class="w-7 h-7 rounded-lg ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0">
+                    <i data-lucide="${iconMeta.icon}" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-900 truncate" title="${safeName}">${safeName}</span>
+                  ${isUnread ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-indigo-600 text-white shrink-0">MỚI</span>` : ''}
                 </div>
-                <span class="text-xs font-semibold text-slate-900 truncate" title="${safeName}">${safeName}</span>
-                ${isUnread ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-indigo-600 text-white shrink-0">MỚI</span>` : ''}
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[11px] text-slate-500 hidden sm:inline">${formatBytes(f.file_size)}</span>
                 <span class="text-[11px] text-slate-400 hidden md:inline">${formatRelativeTime(f.created_at)}</span>
                 <button data-action="preview" data-id="${safeId}" title="Xem" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
                 <button data-action="download" data-id="${safeId}" title="Tải về" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
                 <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
                 <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>`;
@@ -1055,6 +1221,7 @@
           const cat = getFileCategory(f.mime_type, f.file_name);
           const iconMeta = getFileIconMeta(cat);
           const isUnread = state.unreadIds.has(f.id);
+          const isSel = state.selectedIds.has(f.id);
           const canThumb = cat === 'image' && Boolean(f.file_url);
           const safeName = escapeHtml(f.file_name);
           const safeSender = escapeHtml(f.sender_device || 'Thiết bị');
@@ -1062,29 +1229,32 @@
           const safeUrl = escapeHtml(f.file_url || '');
           const safeId = escapeHtml(f.id);
           return `
-            <article class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition ${isUnread ? 'bg-indigo-50/40' : ''}">
-              <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
-                <div class="w-11 h-11 rounded-xl overflow-hidden ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0 border border-slate-100">
-                  ${canThumb
-                    ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover" loading="lazy" />`
-                    : `<i data-lucide="${iconMeta.icon}" class="w-5 h-5"></i>`}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate" title="${safeName}">${safeName}</h3>
-                    ${isUnread ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shrink-0">MỚI</span>` : ''}
+            <article class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition ${isSel ? 'bg-indigo-50/70' : (isUnread ? 'bg-indigo-50/40' : '')}">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <input type="checkbox" data-action="select" data-id="${safeId}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+                <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
+                  <div class="w-11 h-11 rounded-xl overflow-hidden ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0 border border-slate-100">
+                    ${canThumb
+                      ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover" loading="lazy" />`
+                      : `<i data-lucide="${iconMeta.icon}" class="w-5 h-5"></i>`}
                   </div>
-                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500 mt-0.5">
-                    <span class="font-medium text-slate-700">${formatBytes(f.file_size)}</span>
-                    <span>•</span>
-                    <span class="inline-flex items-center gap-1"><i data-lucide="smartphone" class="w-3 h-3"></i>${safeSender}</span>
-                    <span>•</span>
-                    <span>${formatRelativeTime(f.created_at)}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate" title="${safeName}">${safeName}</h3>
+                      ${isUnread ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shrink-0">MỚI</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500 mt-0.5">
+                      <span class="font-medium text-slate-700">${formatBytes(f.file_size)}</span>
+                      <span>•</span>
+                      <span class="inline-flex items-center gap-1"><i data-lucide="smartphone" class="w-3 h-3"></i>${safeSender}</span>
+                      <span>•</span>
+                      <span>${formatRelativeTime(f.created_at)}</span>
+                    </div>
+                    ${safeNote ? `<p class="text-[11px] text-slate-600 mt-1 line-clamp-1">${safeNote}</p>` : ''}
                   </div>
-                  ${safeNote ? `<p class="text-[11px] text-slate-600 mt-1 line-clamp-1">${safeNote}</p>` : ''}
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0 pl-14 sm:pl-0">
+              <div class="flex items-center gap-1 shrink-0 pl-14 sm:pl-0">
                 <button data-action="preview" data-id="${safeId}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                   <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
                 </button>
@@ -1092,6 +1262,7 @@
                   <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải
                 </button>
                 <button data-action="copy" data-id="${safeId}" title="Sao chép liên kết tải" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i></button>
+                <button data-action="share" data-id="${safeId}" title="Chia sẻ" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
                 <button data-action="delete" data-id="${safeId}" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </article>`;
@@ -1368,9 +1539,20 @@
       });
 
       document.getElementById('file-list').addEventListener('click', (e) => {
+        if (e.target.closest('[data-stop]')) { e.stopPropagation(); }
         const t = e.target.closest('[data-action]');
         if (!t) return;
         const { action, id } = t.dataset;
+        if (action === 'select') {
+          if (t.checked) state.selectedIds.add(id); else state.selectedIds.delete(id);
+          renderFiles();
+          return;
+        }
+        if (action === 'share') {
+          const f = state.files.find((x) => x.id === id);
+          if (f) openShareModal(f);
+          return;
+        }
         if (action === 'preview') openPreview(id);
         if (action === 'mark-one') { state.unreadIds.delete(id); updateUnreadBadge(); setTimeout(renderFiles, 100); }
         if (action === 'download') { const f = state.files.find((x) => x.id === id); if (f) triggerBlobDownload(f); }
@@ -1403,6 +1585,38 @@
         renderFiles();
       });
       document.getElementById('search-input').addEventListener('input', (e) => { state.search = e.target.value; renderFiles(); });
+      document.getElementById('sort-modes').addEventListener('click', (e) => {
+        const btn = e.target.closest('.sort-btn');
+        if (!btn) return;
+        const field = btn.dataset.sort;
+        if (state.sortBy === field) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortBy = field;
+          state.sortDir = field === 'device' || field === 'type' ? 'asc' : 'desc';
+        }
+        try { localStorage.setItem('filedrop_sort', JSON.stringify({ by: state.sortBy, dir: state.sortDir })); } catch (err) {}
+        renderFiles();
+      });
+      document.getElementById('chk-select-all').addEventListener('change', (e) => {
+        const q = state.search.trim().toLowerCase();
+        const visible = state.files.filter((f) => {
+          if (state.filter !== 'all' && getFileCategory(f.mime_type, f.file_name) !== state.filter) return false;
+          if (q) return `${f.file_name} ${f.sender_device || ''} ${f.note || ''}`.toLowerCase().includes(q);
+          return true;
+        });
+        if (e.target.checked) visible.forEach(f => state.selectedIds.add(f.id));
+        else visible.forEach(f => state.selectedIds.delete(f.id));
+        renderFiles();
+      });
+      document.getElementById('btn-batch-download').addEventListener('click', batchDownloadSelected);
+      document.getElementById('btn-batch-clear').addEventListener('click', () => { state.selectedIds.clear(); renderFiles(); });
+      document.getElementById('btn-share-copy').addEventListener('click', () => copyText(currentShareUrl, `Đã sao chép liên kết ${currentShareName}`));
+      document.getElementById('btn-share-native').addEventListener('click', async () => {
+        if (typeof navigator.share === 'function') {
+          try { await navigator.share({ title: currentShareName, url: currentShareUrl }); } catch (err) {}
+        }
+      });
       document.getElementById('view-modes').addEventListener('click', (e) => {
         const btn = e.target.closest('.view-btn');
         if (!btn) return;
@@ -1458,7 +1672,7 @@
         if (state.files.some((f) => f.id === id)) {
           openPreview(id);
         } else {
-          showToast({ type: 'info', title: 'Tệp không có trong ngăn hiện tại', message: 'Hãy chuyển sang đúng ngăn chứa để xem tệp.' });
+          showToast({ type: 'info', title: 'Tệp không có trong ngăn hiện tại', message: 'Hãy chuyển sang đúng thư mục để xem tệp.' });
         }
       });
       document.addEventListener('click', (e) => {
@@ -1472,6 +1686,8 @@
       document.getElementById('btn-room').addEventListener('click', () => openModal('modal-room'));
       document.getElementById('btn-apply-room').addEventListener('click', async () => {
         state.config.room = sanitizeIdent(document.getElementById('quick-room-input').value, 'phong-chinh');
+        try { localStorage.setItem('filedrop_selected_folder', state.config.room); } catch (e) {}
+        state.selectedIds.clear();
         closeModal('modal-room');
         if (state.config.url && state.config.key) await connectClient(state.config);
       });
@@ -1479,7 +1695,7 @@
       document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
       document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); }));
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { ['modal-room', 'modal-preview', 'modal-delete'].forEach(closeModal); document.getElementById('notify-menu').classList.add('hidden'); }
+        if (e.key === 'Escape') { ['modal-room', 'modal-preview', 'modal-delete', 'modal-share'].forEach(closeModal); document.getElementById('notify-menu').classList.add('hidden'); }
       });
     }
 
