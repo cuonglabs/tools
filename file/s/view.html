@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xem tệp — Truyền Tệp</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 32s6-11 14-11 14 11 14 11-6 11-14 11-14-11-14-11Z' stroke='%23ffffff' stroke-width='4.5' fill='none'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <script src="./libs/tailwindcss.js"></script>
+  <script src="./libs/lucide.min.js"></script>
+  <script src="./libs/supabase.js"></script>
+  <script>
+    (function(){try{var t=localStorage.getItem('filedrop_theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark-theme');}}catch(e){}})();
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    html.dark-theme, html.dark-theme body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    }
+    html.dark-theme .glass-bar {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(51, 65, 85, 0.9);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .paper-card {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+    }
+    html.dark-theme .paper-card {
+      background: #1e293b;
+      color: #f1f5f9;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+    html.dark-theme .text-slate-900 { color: #f8fafc !important; }
+    html.dark-theme .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark-theme .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark-theme .text-slate-600 { color: #94a3b8 !important; }
+    html.dark-theme .text-slate-500 { color: #94a3b8 !important; }
+    html.dark-theme .bg-slate-100 { background-color: #1e293b !important; }
+    html.dark-theme .bg-slate-50 { background-color: #0f172a !important; }
+    html.dark-theme .border-slate-200, html.dark-theme .border-slate-100 { border-color: #334155 !important; }
+    html.dark-theme .hover\:bg-slate-100:hover, html.dark-theme .hover\:bg-slate-200:hover { background-color: #334155 !important; }
+    table.sheet-table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 13px;
+    }
+    table.sheet-table th, table.sheet-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      text-align: left;
+      white-space: pre-wrap;
+      max-width: 420px;
+      vertical-align: top;
+    }
+    table.sheet-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #e2e8f0;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    html.dark-theme table.sheet-table th, html.dark-theme table.sheet-table td {
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html.dark-theme table.sheet-table thead th {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .docx-content {
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .docx-content h1 { font-size: 1.65em; font-weight: 700; margin: 16px 0 8px; }
+    .docx-content h2 { font-size: 1.35em; font-weight: 700; margin: 14px 0 6px; }
+    .docx-content h3 { font-size: 1.15em; font-weight: 600; margin: 12px 0 6px; }
+    .docx-content p { margin: 8px 0; }
+    .docx-content ul, .docx-content ol { padding-left: 24px; margin: 8px 0; }
+    .docx-content ul { list-style: disc; }
+    .docx-content ol { list-style: decimal; }
+    .docx-content table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    .docx-content td, .docx-content th { border: 1px solid #cbd5e1; padding: 6px 10px; }
+    html.dark-theme .docx-content td, html.dark-theme .docx-content th { border-color: #475569; }
+    .docx-content img { max-width: 100%; height: auto; border-radius: 6px; }
+  </style>
+</head>
+<body class="h-dvh w-screen overflow-hidden relative select-text">
+
+  <!-- Vùng hiển thị chính toàn màn hình -->
+  <main id="viewer-stage" class="w-full h-full flex items-center justify-center overflow-hidden relative">
+    <!-- Đang tải -->
+    <div id="state-loading" class="text-center space-y-3 p-6">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 text-indigo-600 flex items-center justify-center mx-auto">
+        <i data-lucide="loader-circle" class="w-7 h-7 animate-spin"></i>
+      </div>
+      <p class="text-sm font-semibold text-slate-800">Đang tải tệp...</p>
+      <p class="text-xs text-slate-500">Đang chuẩn bị trình xem toàn màn hình</p>
+    </div>
+  </main>
+
+  <!-- Popup thông tin tệp -->
+  <div id="info-popup" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-md glass-bar rounded-2xl p-4 space-y-3 text-xs">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <h2 id="info-name" class="text-sm font-bold text-slate-900 break-all"></h2>
+        <p id="info-meta" class="text-[11px] text-slate-500 mt-0.5"></p>
+      </div>
+      <button id="btn-close-info" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 shrink-0" title="Đóng">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="info-note-wrap" class="hidden rounded-xl bg-slate-100 px-3 py-2 text-slate-700"></div>
+    <div class="grid grid-cols-2 gap-2 text-[11px]">
+      <div class="rounded-xl bg-slate-100 px-3 py-2">
+        <span class="text-slate-500 block">Thiết bị gửi</span>
+        <strong id="info-sender" class="text-slate-800"></strong>
+      </div>
+      <div class="rounded-xl bg-slate-100 px-3 py-2">
+        <span class="text-slate-500 block">Thư mục</span>
+        <strong id="info-folder" class="text-slate-800"></strong>
+      </div>
+      <div class="rounded-xl bg-slate-100 px-3 py-2">
+        <span class="text-slate-500 block">Dung lượng</span>
+        <strong id="info-size" class="text-slate-800"></strong>
+      </div>
+      <div class="rounded-xl bg-slate-100 px-3 py-2">
+        <span class="text-slate-500 block">Loại tệp</span>
+        <strong id="info-type" class="text-slate-800 break-all"></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh điều khiển nổi (dạng popup gọn ở cạnh dưới) -->
+  <div id="control-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[96vw] glass-bar rounded-2xl px-2 py-1.5 flex items-center gap-1 overflow-x-auto transition-all duration-200">
+    <a id="btn-back" href="./index.html" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shrink-0" title="Quay về Truyền Tệp">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">Quay về</span>
+    </a>
+
+    <div class="w-px h-5 bg-slate-200 shrink-0 mx-0.5"></div>
+
+    <!-- Khu vực nút điều khiển riêng theo loại tệp -->
+    <div id="context-controls" class="flex items-center gap-1 shrink-0"></div>
+
+    <button id="btn-info" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition shrink-0" title="Thông tin tệp">
+      <i data-lucide="info" class="w-4 h-4"></i>
+      <span class="hidden md:inline">Thông tin</span>
+    </button>
+
+    <button id="btn-fullscreen" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition shrink-0" title="Toàn màn hình (F)">
+      <i data-lucide="maximize" class="w-4 h-4"></i>
+    </button>
+
+    <button id="btn-theme" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition shrink-0" title="Sáng / Tối">
+      <i data-lucide="moon" class="w-4 h-4"></i>
+    </button>
+
+    <button id="btn-download" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shrink-0" title="Tải về máy">
+      <i data-lucide="download" class="w-4 h-4"></i>
+      <span id="btn-download-label">Tải về</span>
+    </button>
+
+    <button id="btn-hide-bar" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition shrink-0" title="Thu gọn thanh điều khiển (H)">
+      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- Nút mở lại thanh điều khiển khi đã thu gọn -->
+  <button id="btn-show-bar" class="hidden fixed bottom-4 right-4 z-30 glass-bar rounded-full px-3.5 py-2 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:opacity-90 transition" title="Hiện điều khiển (H)">
+    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+    Điều khiển
+  </button>
+
+  <!-- Toast nhỏ -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 glass-bar rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800"></div>
+
+  <script>
+    /* VAULT_SECRET_START */
+    function _unmaskSeg(arr, mask, shift) {
+      return arr.map((v, i) => (((v - shift - i * 3) & 0xff) ^ mask));
+    }
+    function _segA() { return _unmaskSeg([35, 40, 132, 120, 125], 0x5a, 7); }
+    function _segB() { return _unmaskSeg([158, 165, 147, 11, 230], 0xa3, 13); }
+    function _segC() { return _unmaskSeg([24, 90, 54, 137, 112], 0x3c, 19); }
+    function _segD() { return _unmaskSeg([96, 39, 95, 102], 0x77, 29); }
+
+    async function _deriveVaultSecret(hashRounds = 256) {
+      const merged = new Uint8Array([..._segA(), ..._segB(), ..._segC(), ..._segD()]);
+      let digest = await crypto.subtle.digest('SHA-256', merged);
+      const rounds = Math.max(16, Math.min(5000, Number(hashRounds) || 256));
+      for (let i = 0; i < rounds; i++) {
+        const prev = new Uint8Array(digest);
+        const buf = new Uint8Array(prev.length + 4);
+        buf.set(prev, 0);
+        buf[prev.length] = (i >>> 24) & 0xff;
+        buf[prev.length + 1] = (i >>> 16) & 0xff;
+        buf[prev.length + 2] = (i >>> 8) & 0xff;
+        buf[prev.length + 3] = i & 0xff;
+        digest = await crypto.subtle.digest('SHA-256', buf);
+      }
+      return new Uint8Array(digest);
+    }
+    /* VAULT_SECRET_END */
+
+    const viewerState = {
+      file: null,
+      blob: null,
+      blobUrl: null,
+      zoom: 1,
+      rotation: 0,
+      fontSize: 13,
+      barHidden: false,
+      htmlMode: 'render',
+      rawText: '',
+      imgEl: null,
+      preEl: null,
+    };
+
+    function _b64ToBytes(b64) {
+      const bin = atob(String(b64 || ''));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function sanitizeIdent(value, fallback) {
+      const cleaned = String(value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      return cleaned || fallback;
+    }
+
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + ' MB';
+      return (n / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleString('vi-VN', {
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) { return ''; }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function applyThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark-theme');
+      const btn = document.getElementById('btn-theme');
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+        refreshIcons();
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark-theme');
+      try { localStorage.setItem('filedrop_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      applyThemeIcon();
+    }
+
+    async function decryptPayload(env) {
+      if (!env || !env.data || !env.iv || !env.salt) throw new Error('Cấu hình không hợp lệ.');
+      const salt = _b64ToBytes(env.salt);
+      const iv = _b64ToBytes(env.iv);
+      const cipher = _b64ToBytes(env.data);
+      const rounds = Number(env.rounds) || 100000;
+      const hashRounds = Number(env.hashRounds) || 256;
+      const secretBytes = await _deriveVaultSecret(hashRounds);
+      const km = await crypto.subtle.importKey('raw', secretBytes, 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+        km,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function loadConfig() {
+      const res = await fetch('./config.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Không tìm thấy tệp cấu hình.');
+      const raw = await res.json();
+      const cfg = raw && raw.encrypted ? await decryptPayload(raw) : raw;
+      if (!cfg || !cfg.url || !cfg.anonKey) throw new Error('Cấu hình kết nối không đầy đủ.');
+      return {
+        url: String(cfg.url).trim().replace(/\/+$/, ''),
+        anonKey: String(cfg.anonKey).trim(),
+        bucket: sanitizeIdent(cfg.bucket, 'transfers'),
+        table: sanitizeIdent(cfg.table, 'file_transfers'),
+        room: sanitizeIdent(cfg.room, 'phong-chinh'),
+      };
+    }
+
+    const _localLibs = {};
+    function loadOptionalLocalScript(src) {
+      if (_localLibs[src]) return _localLibs[src];
+      _localLibs[src] = new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+      return _localLibs[src];
+    }
+
+    function getExt(name) {
+      const parts = String(name || '').toLowerCase().split('.');
+      return parts.length > 1 ? parts.pop() : '';
+    }
+
+    function parseCsv(text, delim) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === delim) { row.push(cell); cell = ''; }
+          else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+          else if (ch !== '\r') cell += ch;
+        }
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    function setContextControls(html) {
+      const box = document.getElementById('context-controls');
+      box.innerHTML = html || '';
+      refreshIcons();
+    }
+
+    function showError(msg) {
+      const stage = document.getElementById('viewer-stage');
+      stage.innerHTML = `
+        <div class="paper-card rounded-2xl p-8 text-center max-w-md mx-4 space-y-4 border border-slate-200">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-600 flex items-center justify-center mx-auto">
+            <i data-lucide="file-x" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <h1 class="text-base font-bold text-slate-900">Không thể hiển thị tệp</h1>
+            <p class="text-xs text-slate-500">${escapeHtml(msg)}</p>
+          </div>
+          <a href="./index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            Quay về Truyền Tệp
+          </a>
+        </div>`;
+      refreshIcons();
+    }
+
+    function renderFallback(f) {
+      const stage = document.getElementById('viewer-stage');
+      stage.innerHTML = `
+        <div class="paper-card rounded-2xl p-8 text-center max-w-md mx-4 space-y-4 border border-slate-200">
+          <div class="w-16 h-16 rounded-2xl bg-indigo-500/15 text-indigo-600 flex items-center justify-center mx-auto">
+            <i data-lucide="file" class="w-8 h-8"></i>
+          </div>
+          <div class="space-y-1">
+            <h1 class="text-base font-bold text-slate-900 break-all">${escapeHtml(f.file_name)}</h1>
+            <p class="text-xs text-slate-500">${formatBytes(f.file_size)} • ${escapeHtml(f.sender_device || 'Không rõ')}</p>
+            ${f.note ? `<p class="text-xs text-slate-600 bg-slate-100 rounded-xl px-3 py-2 mt-2">${escapeHtml(f.note)}</p>` : ''}
+          </div>
+          <p class="text-xs text-slate-500">Định dạng này chưa hỗ trợ xem trực tiếp trên trình duyệt. Hãy bấm <strong>Tải về</strong> ở thanh điều khiển bên dưới để mở bằng ứng dụng trên máy.</p>
+        </div>`;
+      refreshIcons();
+    }
+
+    function applyImageTransform() {
+      if (!viewerState.imgEl) return;
+      viewerState.imgEl.style.transform = `scale(${viewerState.zoom}) rotate(${viewerState.rotation}deg)`;
+      const zLabel = document.getElementById('ctx-zoom-label');
+      if (zLabel) zLabel.textContent = `${Math.round(viewerState.zoom * 100)}%`;
+    }
+
+    function renderImage(blobUrl, f) {
+      const stage = document.getElementById('viewer-stage');
+      stage.innerHTML = `
+        <div class="w-full h-full flex items-center justify-center overflow-auto p-3 pb-20">
+          <img id="stage-img" src="${blobUrl}" alt="${escapeHtml(f.file_name)}"
+               class="max-w-full max-h-full object-contain transition-transform duration-150 select-none rounded-md" />
+        </div>`;
+      viewerState.imgEl = document.getElementById('stage-img');
+      viewerState.zoom = 1;
+      viewerState.rotation = 0;
+
+      setContextControls(`
+        <button id="ctx-zoom-out" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition" title="Thu nhỏ (-)">
+          <i data-lucide="zoom-out" class="w-4 h-4"></i>
+        </button>
+        <button id="ctx-zoom-label" class="px-1.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 hover:bg-slate-100 min-w-[44px]" title="Vừa màn hình (0)">100%</button>
+        <button id="ctx-zoom-in" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition" title="Phóng to (+)">
+          <i data-lucide="zoom-in" class="w-4 h-4"></i>
+        </button>
+        <button id="ctx-rotate" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition" title="Xoay 90° (R)">
+          <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+        </button>
+        <div class="w-px h-5 bg-slate-200 mx-0.5"></div>
+      `);
+
+      document.getElementById('ctx-zoom-out').onclick = () => { viewerState.zoom = Math.max(0.25, +(viewerState.zoom - 0.25).toFixed(2)); applyImageTransform(); };
+      document.getElementById('ctx-zoom-in').onclick = () => { viewerState.zoom = Math.min(5, +(viewerState.zoom + 0.25).toFixed(2)); applyImageTransform(); };
+      document.getElementById('ctx-zoom-label').onclick = () => { viewerState.zoom = 1; viewerState.rotation = 0; applyImageTransform(); };
+      document.getElementById('ctx-rotate').onclick = () => { viewerState.rotation = (viewerState.rotation + 90) % 360; applyImageTransform(); };
+    }
+
+    function renderVideo(blobUrl) {
+      const stage = document.getElementById('viewer-stage');
+      stage.innerHTML = `<video src="${blobUrl}" controls autoplay class="w-full h-full max-h-full max-w-full bg-black pb-16 object-contain"></video>`;
+    }
+
+    function renderAudio(blobUrl, f) {
+      const stage = document.getElementById('viewer-stage');
+      stage.innerHTML = `
+        <div class="paper-card rounded-2xl p-8 w-[92vw] max-w-lg text-center space-y-5 border border-slate-200">
+          <div class="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto">
+            <i data-lucide="music" class="w-8 h-8"></i>
+          </div>
+          <div class="space-y-1">
+            <h1 class="text-base font-bold text-slate-900 break-all">${escapeHtml(f.file_name)}</h1>
+            <p class="text-xs text-slate-500">${formatBytes(f.file_size)} • ${escapeHtml(f.sender_device || '')}</p>
+            ${f.note ? `<p class="text-xs text-slate-600 bg-slate-100 rounded-xl px-3 py-2 mt-2">${escapeHtml(f.note)}</p>` : ''}
+          </div>
+          <audio src="${blobUrl}" controls autoplay class="w-full"></audio>
+        </div>`;
+      refreshIcons();
+    }
+
+    function renderPdf(blobUrl) {
+      const stage = document.getElementById('viewer-stage');
+      stage.innerHTML = `<iframe src="${blobUrl}" class="w-full h-full border-0 bg-slate-200"></iframe>`;
+    }
+
+    function renderHtmlFile(blobUrl, rawText) {
+      viewerState.rawText = rawText;
+      viewerState.htmlMode = 'render';
+      const stage = document.getElementById('viewer-stage');
+
+      const draw = () => {
+        if (viewerState.htmlMode === 'render') {
+          stage.innerHTML = `<iframe sandbox="allow-scripts" src="${blobUrl}" class="w-full h-full border-0 bg-white"></iframe>`;
+        } else {
+          stage.innerHTML = `
+            <div class="w-full h-full overflow-auto p-4 pb-24">
+              <pre id="stage-pre" class="paper-card rounded-xl p-5 font-mono whitespace-pre-wrap break-words border border-slate-200" style="font-size:${viewerState.fontSize}px">${escapeHtml(rawText)}</pre>
+            </div>`;
+          viewerState.preEl = document.getElementById('stage-pre');
+        }
+      };
+
+      setContextControls(`
+        <button id="ctx-html-toggle" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-600 hover:bg-slate-100 transition">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span id="ctx-html-label">Mã nguồn</span>
+        </button>
+        <button id="ctx-copy" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition" title="Sao chép">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+        </button>
+        <div class="w-px h-5 bg-slate-200 mx-0.5"></div>
+      `);
+
+      document.getElementById('ctx-html-toggle').onclick = () => {
+        viewerState.htmlMode = viewerState.htmlMode === 'render' ? 'source' : 'render';
+        document.getElementById('ctx-html-label').textContent = viewerState.htmlMode === 'render' ? 'Mã nguồn' : 'Giao diện';
+        draw();
+      };
+      document.getElementById('ctx-copy').onclick = () => {
+        navigator.clipboard?.writeText(rawText).then(() => showToast('Đã sao chép mã nguồn'));
+      };
+      draw();
+    }
+
+    function renderText(text, isJson) {
+      viewerState.rawText = text;
+      let displayText = text;
+      if (isJson) {
+        try { displayText = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+      }
+      const stage = document.getElementById('viewer-stage');
+      stage.innerHTML = `
+        <div class="w-full h-full overflow-auto p-3 sm:p-6 pb-24">
+          <pre id="stage-pre" class="paper-card rounded-2xl p-4 sm:p-6 max-w-6xl mx-auto font-mono whitespace-pre-wrap break-words leading-relaxed border border-slate-200" style="font-size:${viewerState.fontSize}px">${escapeHtml(displayText)}</pre>
+        </div>`;
+      viewerState.preEl = document.getElementById('stage-pre');
+
+      setContextControls(`
+        <button id="ctx-font-dec" class="px-2 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100" title="Giảm cỡ chữ">A-</button>
+        <button id="ctx-font-inc" class="px-2 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100" title="Tăng cỡ chữ">A+</button>
+        <button id="ctx-copy" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition" title="Sao chép toàn bộ">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+        </button>
+        <div class="w-px h-5 bg-slate-200 mx-0.5"></div>
+      `);
+      document.getElementById('ctx-font-dec').onclick = () => { viewerState.fontSize = Math.max(10, viewerState.fontSize - 1); viewerState.preEl.style.fontSize = viewerState.fontSize + 'px'; };
+      document.getElementById('ctx-font-inc').onclick = () => { viewerState.fontSize = Math.min(28, viewerState.fontSize + 1); viewerState.preEl.style.fontSize = viewerState.fontSize + 'px'; };
+      document.getElementById('ctx-copy').onclick = () => {
+        navigator.clipboard?.writeText(displayText).then(() => showToast('Đã sao chép nội dung'));
+      };
+    }
+
+    function renderTableView(rows, sheetTabsHtml, onSwitchSheet) {
+      const stage = document.getElementById('viewer-stage');
+      const headers = rows[0] || [];
+      const bodyRows = rows.slice(1, 1001);
+
+      const renderRows = (q) => {
+        const ql = (q || '').trim().toLowerCase();
+        const filtered = ql ? bodyRows.filter((r) => r.some((c) => String(c || '').toLowerCase().includes(ql))) : bodyRows;
+        return filtered.map((r) => `<tr>${headers.map((_, idx) => `<td>${escapeHtml(r[idx] ?? '')}</td>`).join('')}</tr>`).join('');
+      };
+
+      stage.innerHTML = `
+        <div class="w-full h-full flex flex-col p-3 pb-20 gap-2 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 flex-wrap shrink-0">
+            <div class="flex items-center gap-1.5 overflow-x-auto">${sheetTabsHtml || ''}</div>
+            <input id="tbl-search" type="search" placeholder="Tìm trong bảng..." class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 bg-white text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/30 w-52" />
+          </div>
+          <div class="flex-1 overflow-auto paper-card rounded-xl border border-slate-200">
+            <table class="sheet-table">
+              <thead><tr>${headers.map((h) => `<th>${escapeHtml(h ?? '')}</th>`).join('')}</tr></thead>
+              <tbody id="tbl-body">${renderRows('')}</tbody>
+            </table>
+          </div>
+          ${rows.length > 1001 ? `<p class="text-[11px] text-slate-500 text-center shrink-0">Đang hiển thị 1.000 dòng đầu (tổng ${rows.length - 1} dòng). Tải về để xem đầy đủ.</p>` : ''}
+        </div>`;
+
+      document.getElementById('tbl-search').addEventListener('input', (e) => {
+        document.getElementById('tbl-body').innerHTML = renderRows(e.target.value);
+      });
+      if (onSwitchSheet) onSwitchSheet(stage);
+    }
+
+    async function renderByType(f, blob, blobUrl) {
+      const ext = getExt(f.file_name);
+      const mime = String(f.mime_type || '').toLowerCase();
+
+      if (mime.startsWith('image/') || ['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) {
+        return renderImage(blobUrl, f);
+      }
+      if (mime.startsWith('video/') || ['mp4','webm','mov','m4v','mkv'].includes(ext)) {
+        return renderVideo(blobUrl);
+      }
+      if (mime.startsWith('audio/') || ['mp3','m4a','wav','ogg','flac','aac','opus'].includes(ext)) {
+        return renderAudio(blobUrl, f);
+      }
+      if (mime === 'application/pdf' || ext === 'pdf') {
+        return renderPdf(blobUrl);
+      }
+      if (mime === 'text/html' || ext === 'html' || ext === 'htm') {
+        const text = await blob.text();
+        return renderHtmlFile(blobUrl, text);
+      }
+      if (ext === 'csv' || ext === 'tsv') {
+        const text = await blob.text();
+        const rows = parseCsv(text, ext === 'tsv' ? '\t' : ',');
+        return renderTableView(rows, `<span class="text-xs font-semibold text-slate-700 px-2">${escapeHtml(f.file_name)}</span>`);
+      }
+      if (ext === 'docx') {
+        const ok = await loadOptionalLocalScript('./libs/mammoth.browser.min.js');
+        if (ok && window.mammoth) {
+          const buf = await blob.arrayBuffer();
+          const result = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+          const stage = document.getElementById('viewer-stage');
+          stage.innerHTML = `
+            <div class="w-full h-full overflow-auto p-3 sm:p-8 pb-24">
+              <article class="paper-card docx-content max-w-4xl mx-auto rounded-2xl p-6 sm:p-10 border border-slate-200">${result.value || '<p>Tệp Word trống.</p>'}</article>
+            </div>`;
+          return;
+        }
+        return renderFallback(f);
+      }
+      if (ext === 'xlsx' || ext === 'xls') {
+        const ok = await loadOptionalLocalScript('./libs/xlsx.full.min.js');
+        if (ok && window.XLSX) {
+          const buf = await blob.arrayBuffer();
+          const wb = window.XLSX.read(buf, { type: 'array' });
+          const renderSheet = (sheetName) => {
+            const ws = wb.Sheets[sheetName];
+            const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const tabs = wb.SheetNames.map((sn) => {
+              const active = sn === sheetName;
+              return `<button data-sheet="${escapeHtml(sn)}" class="sheet-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${active ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${escapeHtml(sn)}</button>`;
+            }).join('');
+            renderTableView(rows.length ? rows : [['(Trang tính trống)']], tabs, (stage) => {
+              stage.querySelectorAll('.sheet-tab').forEach((btn) => {
+                btn.onclick = () => renderSheet(btn.getAttribute('data-sheet'));
+              });
+            });
+          };
+          return renderSheet(wb.SheetNames[0]);
+        }
+        return renderFallback(f);
+      }
+      if (ext === 'pptx') {
+        const ok = await loadOptionalLocalScript('./libs/jszip.min.js');
+        if (ok && window.JSZip) {
+          const zip = await window.JSZip.loadAsync(blob);
+          const slideFiles = Object.keys(zip.files)
+            .filter((k) => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+            .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+          const slides = [];
+          for (const sf of slideFiles) {
+            const xml = await zip.files[sf].async('text');
+            const matches = [...xml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)].map((m) => m[1]);
+            slides.push(matches.join(' ').trim());
+          }
+          const stage = document.getElementById('viewer-stage');
+          stage.innerHTML = `
+            <div class="w-full h-full overflow-auto p-4 sm:p-8 pb-24 space-y-5">
+              ${slides.map((txt, i) => `
+                <section class="paper-card max-w-4xl mx-auto rounded-2xl p-6 sm:p-10 border border-slate-200 space-y-3">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 text-[11px] font-semibold">Trang ${i + 1} / ${slides.length}</span>
+                  <p class="text-sm sm:text-base leading-relaxed text-slate-800 whitespace-pre-wrap">${escapeHtml(txt || '(Không có văn bản)')}</p>
+                </section>`).join('') || '<p class="text-center text-sm text-slate-500">Không tìm thấy trang chiếu nào.</p>'}
+            </div>`;
+          return;
+        }
+        return renderFallback(f);
+      }
+      if (ext === 'zip') {
+        const ok = await loadOptionalLocalScript('./libs/jszip.min.js');
+        if (ok && window.JSZip) {
+          const zip = await window.JSZip.loadAsync(blob);
+          const entries = Object.values(zip.files).sort((a, b) => a.name.localeCompare(b.name));
+          const rows = [['Tên tệp / thư mục', 'Loại', 'Dung lượng gốc']];
+          entries.forEach((en) => {
+            rows.push([en.name, en.dir ? 'Thư mục' : 'Tệp', en.dir ? '—' : formatBytes(en._data?.uncompressedSize || 0)]);
+          });
+          return renderTableView(rows, `<span class="text-xs font-semibold text-slate-700 px-2">Nội dung nén (${entries.length} mục)</span>`);
+        }
+        return renderFallback(f);
+      }
+      const textExts = ['txt','log','json','md','js','ts','jsx','tsx','css','scss','xml','yaml','yml','sql','py','cmd','bat','sh','ini','conf','env','java','c','cpp','cs','php','go','rs','vue','svelte'];
+      if (mime.startsWith('text/') || mime === 'application/json' || mime === 'application/xml' || textExts.includes(ext)) {
+        const text = await blob.text();
+        return renderText(text, ext === 'json' || mime === 'application/json');
+      }
+      return renderFallback(f);
+    }
+
+    function fillInfoPopup(f) {
+      document.getElementById('info-name').textContent = f.file_name;
+      document.getElementById('info-meta').textContent = formatTime(f.created_at);
+      document.getElementById('info-sender').textContent = f.sender_device || 'Không rõ';
+      document.getElementById('info-folder').textContent = '#' + (f.room_code || 'phong-chinh');
+      document.getElementById('info-size').textContent = formatBytes(f.file_size);
+      document.getElementById('info-type').textContent = f.mime_type || getExt(f.file_name).toUpperCase() || '—';
+      const nw = document.getElementById('info-note-wrap');
+      if (f.note) {
+        nw.textContent = 'Ghi chú: ' + f.note;
+        nw.classList.remove('hidden');
+      } else {
+        nw.classList.add('hidden');
+      }
+      document.getElementById('btn-back').href = f.room_code
+        ? `./index.html?folder=${encodeURIComponent(f.room_code)}`
+        : './index.html';
+    }
+
+    function toggleBar(hidden) {
+      viewerState.barHidden = hidden;
+      document.getElementById('control-bar').classList.toggle('hidden', hidden);
+      document.getElementById('btn-show-bar').classList.toggle('hidden', !hidden);
+      if (hidden) document.getElementById('info-popup').classList.add('hidden');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function triggerDownload() {
+      if (!viewerState.blobUrl || !viewerState.file) return;
+      const a = document.createElement('a');
+      a.href = viewerState.blobUrl;
+      a.download = viewerState.file.file_name || 'download';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Đang tải tệp về máy...');
+    }
+
+    function bindControls() {
+      document.getElementById('btn-theme').onclick = toggleTheme;
+      document.getElementById('btn-info').onclick = () => {
+        document.getElementById('info-popup').classList.toggle('hidden');
+      };
+      document.getElementById('btn-close-info').onclick = () => {
+        document.getElementById('info-popup').classList.add('hidden');
+      };
+      document.getElementById('btn-fullscreen').onclick = toggleFullscreen;
+      document.getElementById('btn-download').onclick = triggerDownload;
+      document.getElementById('btn-hide-bar').onclick = () => toggleBar(true);
+      document.getElementById('btn-show-bar').onclick = () => toggleBar(false);
+
+      document.addEventListener('fullscreenchange', () => {
+        const icon = document.fullscreenElement ? 'minimize' : 'maximize';
+        document.getElementById('btn-fullscreen').innerHTML = `<i data-lucide="${icon}" class="w-4 h-4"></i>`;
+        refreshIcons();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (k === 'escape') document.getElementById('info-popup').classList.add('hidden');
+        else if (k === 'h') toggleBar(!viewerState.barHidden);
+        else if (k === 'f') toggleFullscreen();
+        else if (viewerState.imgEl) {
+          if (k === '+' || k === '=') { viewerState.zoom = Math.min(5, +(viewerState.zoom + 0.25).toFixed(2)); applyImageTransform(); }
+          else if (k === '-') { viewerState.zoom = Math.max(0.25, +(viewerState.zoom - 0.25).toFixed(2)); applyImageTransform(); }
+          else if (k === '0') { viewerState.zoom = 1; viewerState.rotation = 0; applyImageTransform(); }
+          else if (k === 'r') { viewerState.rotation = (viewerState.rotation + 90) % 360; applyImageTransform(); }
+        }
+      });
+    }
+
+    async function init() {
+      applyThemeIcon();
+      refreshIcons();
+      bindControls();
+
+      const params = new URLSearchParams(window.location.search);
+      const fileId = (params.get('file') || params.get('id') || '').trim();
+      if (!fileId) {
+        return showError('Thiếu tham số mã tệp (?file=...).');
+      }
+
+      try {
+        const cfg = await loadConfig();
+        const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+        const { data: f, error } = await client.from(cfg.table).select('*').eq('id', fileId).single();
+        if (error || !f) throw new Error('Tệp không tồn tại hoặc đã bị xóa.');
+
+        viewerState.file = f;
+        document.title = `${f.file_name} — Truyền Tệp`;
+        fillInfoPopup(f);
+
+        const res = await fetch(f.file_url);
+        if (!res.ok) throw new Error('Không thể tải dữ liệu tệp từ máy chủ.');
+        const blob = await res.blob();
+        viewerState.blob = blob;
+        viewerState.blobUrl = URL.createObjectURL(blob);
+
+        await renderByType(f, blob, viewerState.blobUrl);
+      } catch (err) {
+        showError(err.message || 'Đã xảy ra lỗi khi tải tệp.');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

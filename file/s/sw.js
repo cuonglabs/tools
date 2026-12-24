@@ -1,4 +1,4 @@
-// Service Worker v2 cho Truyền Tệp (icon theo loại tệp, ảnh xem trước, chống trùng lặp)
+// Service Worker v3 cho Truyền Tệp (mở thẳng view.html toàn màn hình, icon loại tệp, thumbnail)
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -38,7 +38,7 @@ self.addEventListener('push', (event) => {
       fileId: payload.fileId || '',
     },
     actions: [
-      { action: 'open_file', title: 'Xem / Tải tệp' },
+      { action: 'open_file', title: 'Xem tệp' },
       { action: 'open_folder', title: 'Mở thư mục' },
     ],
   };
