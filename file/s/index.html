@@ -701,9 +701,23 @@
       }
     }
 
-    function sendBrowserNotification(title, body) {
+    async function sendBrowserNotification(title, body, fileObj) {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      try { new Notification(title, { body }); } catch (e) {}
+      // Nếu Web Push đã đăng ký cho trình duyệt này thì bỏ qua Notification trực tiếp để tránh trùng 2 thông báo
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.pushManager) {
+            const sub = await reg.pushManager.getSubscription();
+            if (sub) return;
+          }
+        }
+      } catch (e) {}
+      try {
+        const opts = { body, icon: './icon-192.png' };
+        if (fileObj && fileObj.id) opts.tag = `file-${fileObj.id}`;
+        new Notification(title, opts);
+      } catch (e) {}
     }
 
     function refreshIcons() {
@@ -957,7 +971,7 @@
       pushNotiHistory(fileObj);
       playNotificationChime();
       const sender = fileObj.sender_device || 'Thiết bị khác';
-      sendBrowserNotification('Truyền Tệp — Có tệp mới', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`);
+      sendBrowserNotification('Truyền Tệp — Có tệp mới', `${fileObj.file_name} (${formatBytes(fileObj.file_size)}) từ ${sender}`, fileObj);
       showToast({
         type: 'newfile',
         title: `Tệp mới từ ${sender}`,

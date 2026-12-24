@@ -1,4 +1,4 @@
-// Service Worker cho Truyền Tệp (nhận thông báo đẩy kể cả khi đã đóng trình duyệt)
+// Service Worker v2 cho Truyền Tệp (icon theo loại tệp, ảnh xem trước, chống trùng lặp)
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
