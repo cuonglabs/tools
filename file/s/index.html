@@ -1334,6 +1334,45 @@
       bar.className = `up-bar h-full rounded-full transition-all duration-300 ${isError ? 'bg-rose-500' : (percent >= 100 ? 'bg-emerald-500' : 'bg-indigo-600')}`;
     }
 
+    async function createImageThumbnail(file, maxWidth = 600, quality = 0.7) {
+      try {
+        const mime = String(file.type || '').toLowerCase();
+        const name = String(file.name || '').toLowerCase();
+        const isRaster = /^image\/(jpeg|jpg|png|webp|gif|bmp)$/.test(mime) || /\.(jpe?g|png|webp|gif|bmp)$/.test(name);
+        if (!isRaster) return null;
+        if (file.size <= 150 * 1024) return null; // Ảnh đã nhẹ sẵn, không cần tạo bản thu nhỏ
+        const objUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('load failed'));
+            el.src = objUrl;
+          });
+          const srcW = img.naturalWidth || img.width;
+          const srcH = img.naturalHeight || img.height;
+          if (!srcW || !srcH) return null;
+          const scale = srcW > maxWidth ? maxWidth / srcW : 1;
+          const w = Math.max(1, Math.round(srcW * scale));
+          const h = Math.max(1, Math.round(srcH * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return null;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+          return blob && blob.size < file.size ? blob : null;
+        } finally {
+          URL.revokeObjectURL(objUrl);
+        }
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function handleFilesUpload(fileList) {
       const files = Array.from(fileList || []);
       if (!files.length) return;
@@ -1358,6 +1397,14 @@
         try {
           const { error: uploadError } = await state.client.storage.from(state.config.bucket).upload(storagePath, file, { cacheControl: '3600', upsert: false });
           if (uploadError) throw uploadError;
+          // Tạo & tải lên ảnh thu nhỏ (~600px JPEG) trước khi ghi DB để Web Push load popup nhanh
+          const thumbBlob = await createImageThumbnail(file, 600, 0.7);
+          if (thumbBlob) {
+            showUploadRow(tempId, file.name, 'Đang tạo ảnh xem trước...', 62);
+            try {
+              await state.client.storage.from(state.config.bucket).upload(`thumbs/${storagePath}.jpg`, thumbBlob, { contentType: 'image/jpeg', cacheControl: '86400', upsert: true });
+            } catch (e) {}
+          }
           showUploadRow(tempId, file.name, 'Đang lưu...', 75);
           const { data: pubData } = state.client.storage.from(state.config.bucket).getPublicUrl(storagePath);
           const record = {
@@ -1816,7 +1863,7 @@
       closeModal('modal-delete'); state.pendingDeleteId = null;
       if (!target || !state.client) return;
       try {
-        if (target.storage_path) await state.client.storage.from(state.config.bucket).remove([target.storage_path]);
+        if (target.storage_path) await state.client.storage.from(state.config.bucket).remove([target.storage_path, `thumbs/${target.storage_path}.jpg`]);
         const { error } = await state.client.from(state.config.table).delete().eq('id', target.id);
         if (error) throw error;
         state.files = state.files.filter((x) => x.id !== target.id);
