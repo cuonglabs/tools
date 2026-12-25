@@ -324,11 +324,12 @@
       const res = await fetch('./config.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('Không tìm thấy tệp cấu hình.');
       const raw = await res.json();
-      const cfg = raw && raw.encrypted ? await decryptPayload(raw) : raw;
-      if (!cfg || !cfg.url || !cfg.anonKey) throw new Error('Cấu hình kết nối không đầy đủ.');
+      const cfg = (raw && raw.data && raw.iv && raw.salt) ? await decryptPayload(raw) : raw;
+      const apiKey = cfg && (cfg.key || cfg.anonKey);
+      if (!cfg || !cfg.url || !apiKey) throw new Error('Cấu hình kết nối không đầy đủ.');
       return {
         url: String(cfg.url).trim().replace(/\/+$/, ''),
-        anonKey: String(cfg.anonKey).trim(),
+        anonKey: String(apiKey).trim(),
         bucket: sanitizeIdent(cfg.bucket, 'transfers'),
         table: sanitizeIdent(cfg.table, 'file_transfers'),
         room: sanitizeIdent(cfg.room, 'phong-chinh'),
@@ -736,6 +737,10 @@
     function bindControls() {
       document.getElementById('btn-theme').onclick = toggleTheme;
       document.getElementById('btn-info').onclick = () => {
+        if (!viewerState.file) {
+          showToast('Chưa có thông tin tệp');
+          return;
+        }
         document.getElementById('info-popup').classList.toggle('hidden');
       };
       document.getElementById('btn-close-info').onclick = () => {
