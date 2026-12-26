@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trợ lý AI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 800px;
+      height: 92vh;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header & Menu 3 chấm */
+    .chat-header {
+      padding: 14px 20px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-header h3 {
+      font-size: 16px;
+      color: #111827;
+    }
+
+    .menu-wrapper {
+      position: relative;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: #4b5563;
+      transition: background 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    /* Menu Popup Cài đặt */
+    .popup-menu {
+      position: absolute;
+      right: 0;
+      top: 42px;
+      width: 280px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .popup-menu.hidden {
+      display: none;
+    }
+
+    .popup-item {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .popup-item input,
+    .popup-item select {
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .popup-item input:focus,
+    .popup-item select:focus {
+      border-color: #2563eb;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 8px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    /* Khu vực hiển thị tin nhắn */
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f9fafb;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.ai {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #e5e7eb;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Khu vực hiển thị file đính kèm */
+    .attached-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 16px 0;
+      background: #ffffff;
+    }
+
+    .file-chip {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-chip button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      color: #ef4444;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* Khu vực nhập liệu */
+    .chat-input-area {
+      padding: 12px 16px;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      max-height: 150px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #2563eb;
+    }
+
+    .btn-send {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-send:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container">
+    <!-- Header -->
+    <div class="chat-header">
+      <h3>Trợ lý AI</h3>
+      <div class="menu-wrapper">
+        <button id="menuBtn" class="icon-btn" title="Cài đặt">⋮</button>
+        
+        <!-- Menu Popup Cài đặt (Mặc định ẩn) -->
+        <div id="settingsPopup" class="popup-menu hidden">
+          <div class="popup-item">
+            <label for="apiKeyInput">Gemini API Key:</label>
+            <input type="password" id="apiKeyInput" placeholder="Nhập API Key..." />
+          </div>
+          <div class="popup-item">
+            <label for="modelSelect">Mô hình:</label>
+            <select id="modelSelect">
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+            </select>
+          </div>
+          <button id="saveSettingsBtn" class="btn-primary">Lưu cài đặt</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Khung nội dung chat -->
+    <div id="chatMessages" class="chat-messages">
+      <div class="message ai">Xin chào! Hãy bấm vào biểu tượng ⋮ ở góc trên để cấu hình API Key, hoặc bấm 📎 để đính kèm tệp code/văn bản.</div>
+    </div>
+
+    <!-- Danh sách tệp đang đính kèm -->
+    <div id="attachedFilesPreview" class="attached-preview"></div>
+
+    <!-- Khung nhập tin nhắn -->
+    <div class="chat-input-area">
+      <input type="file" id="fileInput" multiple hidden />
+      <button id="attachBtn" class="icon-btn" title="Đính kèm tệp">📎</button>
+      <textarea id="promptInput" rows="1" placeholder="Nhập câu hỏi hoặc yêu cầu..."></textarea>
+      <button id="sendBtn" class="btn-send">Gửi</button>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. QUẢN LÝ CÀI ĐẶT & POPUP 3 CHẤM ---
+    const menuBtn = document.getElementById('menuBtn');
+    const settingsPopup = document.getElementById('settingsPopup');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelSelect = document.getElementById('modelSelect');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+
+    // Tải cài đặt đã lưu từ localStorage
+    apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+    modelSelect.value = localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
+
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      settingsPopup.classList.toggle('hidden');
+    });
+
+    // Đóng popup khi click ra bên ngoài
+    document.addEventListener('click', (e) => {
+      if (!settingsPopup.contains(e.target) && e.target !== menuBtn) {
+        settingsPopup.classList.add('hidden');
+      }
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
+      localStorage.setItem('gemini_model', modelSelect.value);
+      settingsPopup.classList.add('hidden');
+      alert('Đã lưu cài đặt!');
+    });
+
+    // --- 2. QUẢN LÝ ĐÍNH KÈM TỆP ---
+    const attachBtn = document.getElementById('attachBtn');
+    const fileInput = document.getElementById('fileInput');
+    const attachedFilesPreview = document.getElementById('attachedFilesPreview');
+    let attachedFiles = [];
+
+    attachBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      for (const file of files) {
+        const text = await file.text();
+        attachedFiles.push({
+          name: file.name,
+          content: text,
+          length: text.length
+        });
+      }
+      fileInput.value = '';
+      renderAttachedFiles();
+    });
+
+    function renderAttachedFiles() {
+      attachedFilesPreview.innerHTML = '';
+      attachedFiles.forEach((file, index) => {
+        const chip = document.createElement('div');
+        chip.className = 'file-chip';
+        chip.innerHTML = `
+          <span>📄 ${file.name} (${file.length} chars)</span>
+          <button type="button" onclick="removeFile(${index})" title="Xóa tệp">×</button>
+        `;
+        attachedFilesPreview.appendChild(chip);
+      });
+    }
+
+    window.removeFile = (index) => {
+      attachedFiles.splice(index, 1);
+      renderAttachedFiles();
+    };
+
+    // --- 3. ĐỊNH DẠNG NỘI DUNG ĐÍNH KÈM & GỬI TIN NHẮN ---
+    const chatMessages = document.getElementById('chatMessages');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function appendMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `message ${sender}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return div;
+    }
+
+    function buildFinalPrompt(userText) {
+      if (attachedFiles.length === 0) return userText;
+
+      // Format chuẩn: #tên_file (số ký tự characters):\n<nội dung>
+      // Cách nhau 4 dòng trống để phân biệt rõ giữa các file
+      const formattedFiles = attachedFiles.map(file => {
+        return `#${file.name} (${file.length} characters):\n${file.content}`;
+      }).join('\n\n\n\n');
+
+      const result = userText
+        ? `${formattedFiles}\n\n\n\n${userText}`
+        : formattedFiles;
+
+      // Xóa tệp đính kèm sau khi đóng gói
+      attachedFiles = [];
