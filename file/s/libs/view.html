@@ -854,6 +854,16 @@
     }
 
     function bindControls() {
+      const isEmbedded = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })() || new URLSearchParams(window.location.search).get('embed') === '1';
+      if (isEmbedded) {
+        const backBtn = document.getElementById('btn-back');
+        if (backBtn) {
+          backBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.parent.postMessage({ type: 'truyentep-close-viewer' }, '*');
+          });
+        }
+      }
       document.getElementById('btn-theme').onclick = toggleTheme;
       document.getElementById('btn-info').onclick = () => {
         if (!viewerState.file) {
@@ -879,7 +889,13 @@
       document.addEventListener('keydown', (e) => {
         if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
         const k = e.key.toLowerCase();
-        if (k === 'escape') document.getElementById('info-popup').classList.add('hidden');
+        if (k === 'escape') {
+          const pop = document.getElementById('info-popup');
+          if (!pop.classList.contains('hidden')) pop.classList.add('hidden');
+          else if (new URLSearchParams(window.location.search).get('embed') === '1') {
+            window.parent.postMessage({ type: 'truyentep-close-viewer' }, '*');
+          }
+        }
         else if (k === 'h') toggleBar(!viewerState.barHidden);
         else if (k === 'f') toggleFullscreen();
         else if (e.key === 'ArrowLeft') navigateSibling(-1);
