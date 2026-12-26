@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tách CSS và JS khỏi HTML</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>.thumb{width:96px;height:96px;object-fit:contain;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0/16px 16px}body{max-width:960px;margin:auto}</style>
+</head><body class="p-3">
+<h1 class="h5">Tách CSS và JS khỏi HTML</h1>
+<p class="text-body-secondary">Mỗi khối style hoặc script được tách thành một tệp riêng để giữ đúng thứ tự chạy. Khối có cú pháp Jinja2 được giữ lại trong HTML.</p>
+<input id="pick" type="file" accept=".html,.htm,.j2,.jinja,.jinja2,.txt" class="form-control mb-3" aria-label="Chọn file HTML">
+
+<div id="msg" class="my-2" role="status"></div><div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.bsTheme='dark';
+let src=null,name='',base='';
+const el=(t,c,x)=>Object.assign(document.createElement(t),{className:c||'',textContent:x??''});
+const btn=(x,fn)=>{const b=el('button','btn btn-sm btn-primary me-2 mb-2',x);b.onclick=fn;return b};
+const kb=n=>(n/1024).toFixed(1)+' KB';
+function dl(n,d,type='text/plain'){const a=el('a');a.href=URL.createObjectURL(new Blob([d],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+async function open_(f){if(!f)return;name=f.name;base=name.replace(/\.[^.]+$/,'');src=await f.text();$('out').replaceChildren();run()}
+$('pick').onchange=e=>open_(e.target.files[0]);
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();open_(e.dataTransfer.files[0])});
+
+function run(){
+  const files=[];let css=0,js=0,kept=0;
+  const html=src.replace(/<!--[\s\S]*?-->|<(script|style)\b((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/\1\s*>/gi,(all,tag,attr,body)=>{
+    if(!tag||!body.trim())return all;
+    const isJs=tag.toLowerCase()==='script';
+    const type=(attr.match(/\stype\s*=\s*["']?([^"'\s>]+)/i)||[])[1];
+    if(isJs&&(/\ssrc\s*=/i.test(attr)||(type&&!/^(module|(text|application)\/javascript)$/i.test(type))))return all;
+    if(/\{\{|\{%|\{#/.test(body)){kept++;return all}
+    const f=isJs?`${base}-${++js}.js`:`${base}-${++css}.css`;
+    files.push([f,body.replace(/^\r?\n/,'')]);
+    return isJs?`<script${attr.replace(/\s(defer|async)\b(="[^"]*")?/gi,'')} src="./${f}"><\/script>`:`<link rel="stylesheet" href="./${f}"${attr}>`;
+  });
+  $('msg').textContent=`Đã tách ${css} tệp CSS, ${js} tệp JS. Giữ lại ${kept} khối có Jinja2.`;
+  const list=[[name,html,'HTML mới'],...files,[base+'.goc.html',src,'File cũ']];
+  for(const[f,d,label]of list){const row=el('div');row.append(btn('Tải '+f,()=>dl(f,d)),el('span','small',(label?label+', ':'')+kb(new Blob([d]).size)));$('out').append(row)}
+}
+</script></body></html>

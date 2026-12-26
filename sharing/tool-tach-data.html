@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tách dữ liệu base64 thành tệp</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>.thumb{width:96px;height:96px;object-fit:contain;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0/16px 16px}body{max-width:960px;margin:auto}</style>
+</head><body class="p-3">
+<h1 class="h5">Tách dữ liệu base64 thành tệp</h1>
+<p class="text-body-secondary">Chọn hoặc kéo thả file HTML. Nhập đường dẫn thay thế cho từng dữ liệu; để trống ô nếu muốn giữ nguyên base64.</p>
+<input id="pick" type="file" accept=".html,.htm,.j2,.jinja,.jinja2,.txt" class="form-control mb-3" aria-label="Chọn file HTML">
+
+<div id="msg" class="my-2" role="status"></div><div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.bsTheme='dark';
+let src=null,name='',base='';
+const el=(t,c,x)=>Object.assign(document.createElement(t),{className:c||'',textContent:x??''});
+const btn=(x,fn)=>{const b=el('button','btn btn-sm btn-primary me-2 mb-2',x);b.onclick=fn;return b};
+const kb=n=>(n/1024).toFixed(1)+' KB';
+function dl(n,d,type='text/plain'){const a=el('a');a.href=URL.createObjectURL(new Blob([d],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+async function open_(f){if(!f)return;name=f.name;base=name.replace(/\.[^.]+$/,'');src=await f.text();$('out').replaceChildren();run()}
+$('pick').onchange=e=>open_(e.target.files[0]);
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();open_(e.dataTransfer.files[0])});
+
+const RE=/data:([\w.+-]+\/[\w.+-]+)?(?:;[\w.-]+=[\w.-]+)*;base64,([A-Za-z0-9+\/]+={0,2})/g;
+const EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','image/vnd.microsoft.icon':'ico','font/woff2':'woff2','font/woff':'woff','font/ttf':'ttf','audio/mpeg':'mp3','video/mp4':'mp4','application/pdf':'pdf','image/png':'png','image/gif':'gif','image/webp':'webp'};
+let items=new Map(),failed=0;
+function run(){
+  items.forEach(i=>URL.revokeObjectURL(i.url));items=new Map();failed=0;
+  for(const m of src.matchAll(RE)){
+    if(items.has(m[0]))continue;
+    try{
+      const bytes=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0)),type=m[1]||'application/octet-stream';
+      const file=`${base}-${items.size+1}.${EXT[type]||'bin'}`,blob=new Blob([bytes],{type});
+      items.set(m[0],{file,blob,type,link:'./'+file,url:URL.createObjectURL(blob)});
+    }catch{failed++}
+  }
+  $('msg').textContent=`Tìm thấy ${items.size} dữ liệu khác nhau.`+(failed?` ${failed} mục bị lỗi, được giữ nguyên.`:'');
+  if(!items.size)return;
+  $('out').append(btn('Tải file HTML mới',()=>{
+    const r=src.replace(RE,m=>{const l=items.get(m)?.link.trim();return l?l.replace(/[\s"'<>()]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')):m});
+    dl(name,r,'text/html');$('msg').textContent=`HTML: ${kb(new Blob([src]).size)} còn ${kb(new Blob([r]).size)}.`;
+  }),btn('Tải tất cả tệp',async()=>{for(const i of items.values()){dl(i.file,i.blob);await new Promise(r=>setTimeout(r,300))}}));
+  for(const i of items.values()){
+    const row=el('div','d-flex gap-3 border-top py-2'),box=el('div','flex-grow-1');
+    const th=i.type.startsWith('image/')?Object.assign(el('img','thumb'),{src:i.url,alt:i.file}):el('div','thumb d-flex align-items-center justify-content-center text-dark small',i.file.split('.').pop());
+    const inp=el('input','form-control form-control-sm mb-2');inp.value=i.link;inp.setAttribute('aria-label','Đường dẫn thay thế cho '+i.file);inp.oninput=()=>i.link=inp.value;
+    box.append(el('div','small text-break',`${i.file} (${i.type}, ${kb(i.blob.size)})`),inp,btn('Tải tệp',()=>dl(i.file,i.blob)));
+    row.append(th,box);$('out').append(row);
+  }
+}
+</script></body></html>
