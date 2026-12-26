@@ -128,6 +128,7 @@ details.gp[open]>summary{margin-bottom:6px}.mg>div{min-width:0}.mg .full,.mg .se
  <div class="dropdown"><button class="btn btn-dark fs-4 py-0" data-bs-toggle="dropdown" aria-label="Menu">&#8942;</button>
   <ul class="dropdown-menu dropdown-menu-end">
    <li><button class="dropdown-item" id="mNew">🆕 Tạo hướng dẫn mới</button></li>
+   <li><button class="dropdown-item" id="mManage">☑️ Chọn / xóa bước</button></li>
    <li><button class="dropdown-item" id="mSave">💾 Lưu vào trình duyệt</button></li>
    <li><button class="dropdown-item" id="mSaveAs">📝 Lưu thành tệp mới…</button></li>
    <li><button class="dropdown-item" id="mOpen">📁 Tệp đã lưu</button></li>
@@ -227,6 +228,7 @@ details.gp[open]>summary{margin-bottom:6px}.mg>div{min-width:0}.mg .full,.mg .se
    <div class="d-flex gap-2 my-2 flex-wrap">
     <button class="btn btn-outline-primary" id="add">➕ Thêm bước</button>
     <label class="btn btn-outline-primary mb-0">🖼️ Thêm ảnh<input id="multi" type="file" accept="image/*" multiple hidden></label>
+    <button class="btn btn-outline-secondary" id="manage">☑️ Chọn / xóa bước</button>
    </div>
    
    <div style="height:12px"></div>
@@ -244,21 +246,23 @@ details.gp[open]>summary{margin-bottom:6px}.mg>div{min-width:0}.mg .full,.mg .se
  <button class="nav-link" id="tView" data-bs-toggle="tab" data-bs-target="#pView">👁️ Trình bày</button></div></nav>
 <div class="modal fade no-print" id="mChars" tabindex="-1"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header py-2"><h5 class="modal-title">Ký tự đặc biệt (chạm để copy)</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div id="chTabs" class="d-flex gap-1 overflow-auto mb-2 pb-1"></div><div id="chGrid" class="d-flex flex-wrap gap-1"></div></div></div></div></div>
 <div class="modal fade no-print" id="mCheck" tabindex="-1"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header py-2"><h5 class="modal-title">Kiểm tra tài liệu</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="chkList"></div><div class="modal-footer"><label class="me-auto small"><input type="checkbox" id="chkSkip"> Chỉ nhắc khi có lỗi</label><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Quay lại sửa</button><button class="btn btn-primary d-none" id="chkGo">Vẫn tiếp tục</button></div></div></div></div>
+<div class="modal fade no-print" id="mSteps" tabindex="-1"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header py-2"><h5 class="modal-title">Chọn / xóa bước</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="d-flex flex-wrap gap-1 mb-2"><button class="btn btn-sm btn-outline-secondary" id="stAll">Chọn tất cả</button><button class="btn btn-sm btn-outline-secondary" id="stNone">Bỏ chọn</button></div><div id="stList" class="list-group"></div></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button><button class="btn btn-danger" id="stDel" disabled>🗑️ Xóa các bước đã chọn</button></div></div></div></div>
 <div class="modal fade no-print" id="mSaved" tabindex="-1"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Tệp đã lưu</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="list-group" id="savedList"></div></div></div></div></div>
 <div class="modal fade no-print" id="mImg" tabindex="-1"><div class="modal-dialog modal-lg modal-fullscreen-sm-down"><div class="modal-content">
  <div class="modal-header"><h5 class="modal-title">Chỉnh ảnh</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
  <div class="modal-body">
   <div class="pv" id="pv"><img id="pvImg"></div>
   <div class="btn-group btn-group-sm flex-wrap my-1" id="tools">
-   <button class="btn btn-outline-dark active" data-t="pan" title="Dời ảnh">✋</button><button class="btn btn-outline-dark" data-t="rect" title="Hình vuông">▭</button><button class="btn btn-outline-dark" data-t="ell" title="Hình tròn">◯</button><button class="btn btn-outline-dark" data-t="arr" title="Mũi tên">➜</button><button class="btn btn-outline-dark" data-t="line" title="Đường thẳng">╱</button><button class="btn btn-outline-dark" data-t="pen" title="Vẽ tay">✏️</button><button class="btn btn-outline-dark" data-t="txt" title="Nhãn chữ">🅣</button><button class="btn btn-outline-dark" data-t="stk" title="Sticker / icon">😀</button>
+   <button class="btn btn-outline-dark active" data-t="pan" title="Dời ảnh">✋</button><button class="btn btn-outline-dark" data-t="sel" title="Chọn / di chuyển nhãn và hình">👆</button><button class="btn btn-outline-dark" data-t="rect" title="Hình vuông">▭</button><button class="btn btn-outline-dark" data-t="ell" title="Hình tròn">◯</button><button class="btn btn-outline-dark" data-t="arr" title="Mũi tên">➜</button><button class="btn btn-outline-dark" data-t="line" title="Đường thẳng">╱</button><button class="btn btn-outline-dark" data-t="pen" title="Vẽ tay">✏️</button><button class="btn btn-outline-dark" data-t="txt" title="Nhãn chữ">🅣</button><button class="btn btn-outline-dark" data-t="stk" title="Sticker / icon">😀</button>
   </div>
   <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
    <input type="color" id="oCol" value="#e53935" class="form-control form-control-color" title="Màu nét">
    <label class="small mb-0">Nét</label><input type="range" id="oW" min="1" max="12" value="3" class="form-range" style="width:110px">
    <select id="oStk" class="form-select form-select-sm w-auto"><option>✅</option><option>❌</option><option>⚠️</option><option>❗</option><option>🛑</option><option>👉</option><option>🔧</option><option>🔩</option><option>⚙️</option><option>🔌</option><option>💡</option><option>🧤</option><option>👷</option><option>🔍</option><option>📌</option><option>1️⃣</option><option>2️⃣</option><option>3️⃣</option><option>4️⃣</option><option>5️⃣</option></select>
    <button class="btn btn-sm btn-outline-secondary" id="oUndo">↶ Hoàn tác</button>
+   <button class="btn btn-sm btn-outline-secondary" id="oEdit">✎ Sửa chữ</button><button class="btn btn-sm btn-outline-danger" id="oDel">🗑️ Xóa mục chọn</button>
   </div>
-  <div class="small text-muted">✋ kéo để dời ảnh; chọn công cụ rồi kéo/chạm trên ảnh để vẽ.</div>
+  <div class="small text-muted">✋ kéo để dời ảnh · 👆 chạm vào nhãn hoặc hình rồi kéo để dời vị trí (có thể sửa chữ, đổi màu, xóa) · chọn công cụ khác rồi kéo/chạm để vẽ.</div>
   <label class="form-label small mb-0">Phóng to</label><input type="range" class="form-range" id="oz" min="1" max="4" step="0.05">
   <label class="form-label small mb-0">Độ sáng</label><input type="range" class="form-range" id="ob" min="50" max="150">
   <label class="form-label small mb-0">Tương phản</label><input type="range" class="form-range" id="oc" min="50" max="150">
@@ -311,7 +315,7 @@ const readURL=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.resul
 const getImg=st=>IM[st.id]||(IM[st.id]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=st.src}));
 
 const dim=mx=>{let w=Math.round(Math.min(330,Math.max(96,+S.meta.imgDpi||220))*95/25.4);if(mx&&w>mx)w=mx;return[w,Math.round(w*2/3)]};
-async function render(st,maxW){
+async function render(st,maxW,hi){
  const dm=dim(maxW),W=dm[0],H=dm[1]; // ảnh gốc + thao tác -> JPEG nén 780x520
  if(!st.src)return'';
  const im=await getImg(st),o=st.ops,rot=((o.rot%360)+360)%360,odd=rot%180;
@@ -325,7 +329,24 @@ async function render(st,maxW){
  x.drawImage(c0,W/2-sw*b/2+o.px*W,H/2-sh*b/2+o.py*H,sw*b,sh*b);
  if(o.br!=100||o.ct!=100){const d=x.getImageData(0,0,W,H),p=d.data,bf=o.br/100,cf=o.ct/100;for(let i=0;i<p.length;i+=4)for(let j=0;j<3;j++)p[i+j]=(p[i+j]*bf-128)*cf+128;x.putImageData(d,0,0)}
  (o.ann||[]).forEach(a=>drawAnn(x,a));
+ if(hi!=null&&hi>=0&&o.ann&&o.ann[hi]){const b=annBox(o.ann[hi]);x.save();x.setLineDash([8,5]);x.strokeStyle='#00bcd4';x.lineWidth=Math.max(2,W/300);x.strokeRect(b[0]*W-5,b[1]*H-5,(b[2]-b[0])*W+10,(b[3]-b[1])*H+10);x.restore()}
  return c.toDataURL('image/jpeg',(+S.meta.imgQ||80)/100);
+}
+function annBox(a){
+ if(a.t=='txt'){const w=Math.max(.05,String(a.s).length*a.z*.62/780),h=a.z*1.25/520;return[a.x-w/2,a.y-h/2,a.x+w/2,a.y+h/2]}
+ if(a.t=='pen'){const xs=a.p.map(q=>q[0]),ys=a.p.map(q=>q[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+ return[Math.min(a.x1,a.x2),Math.min(a.y1,a.y2),Math.max(a.x1,a.x2),Math.max(a.y1,a.y2)];
+}
+function hitAnn(a,x,y){
+ const T=.03;
+ if(a.t=='line'||a.t=='arr'){const dx=a.x2-a.x1,dy=a.y2-a.y1,l=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((x-a.x1)*dx+(y-a.y1)*dy)/l));return Math.hypot(a.x1+t*dx-x,a.y1+t*dy-y)<T}
+ if(a.t=='pen')return a.p.some(q=>Math.hypot(q[0]-x,q[1]-y)<T);
+ const b=annBox(a);return x>=b[0]-T&&x<=b[2]+T&&y>=b[1]-T&&y<=b[3]+T;
+}
+function moveAnn(a,dx,dy){
+ if(a.t=='txt'){a.x+=dx;a.y+=dy}
+ else if(a.t=='pen')a.p=a.p.map(q=>[q[0]+dx,q[1]+dy]);
+ else{a.x1+=dx;a.x2+=dx;a.y1+=dy;a.y2+=dy}
 }
 function drawAnn(x,a){
  const W=x.canvas.width,H=x.canvas.height,k=W/780,X=v=>v*W,Y=v=>v*H;
@@ -428,35 +449,45 @@ $('#clear').onclick=()=>{if(confirm('Xóa toàn bộ các bước?')){S.steps=[]
 
 /* ---------- Sửa ảnh ---------- */
 let cur=null,mImg=new bootstrap.Modal('#mImg');
-const pv=async()=>{$('#pvImg').src=await render(cur,780);$('#oz').value=cur.ops.zoom};
-function openEdit(s){cur=s;const o=s.ops;$('#oz').value=o.zoom;$('#ob').value=o.br;$('#oc').value=o.ct;mImg.show();pv()}
+const pv=async()=>{$('#pvImg').src=await render(cur,780,tool=='sel'?selAnn:-1);$('#oz').value=cur.ops.zoom};
+function openEdit(s){cur=s;selAnn=-1;const o=s.ops;$('#oz').value=o.zoom;$('#ob').value=o.br;$('#oc').value=o.ct;mImg.show();pv()}
 $('#oz').oninput=e=>{cur.ops.zoom=+e.target.value;pv()};
 $('#ob').oninput=e=>{cur.ops.br=+e.target.value;pv()};
 $('#oc').oninput=e=>{cur.ops.ct=+e.target.value;pv()};
 $('#orot').onclick=()=>{cur.ops.rot+=90;cur.ops.px=cur.ops.py=0;pv()};
 $('#ores').onclick=()=>{cur.ops=D0();openEdit(cur)};
 $('#mImg').addEventListener('hidden.bs.modal',async()=>{if(cur)await ensure(cur);draw()});
-let lp=null,busy=false,tool='pan',tmp=null;const P=$('#pv');
-document.querySelectorAll('#tools [data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll('#tools [data-t]').forEach(x=>x.classList.toggle('active',x==b))});
+let lp=null,busy=false,tool='pan',tmp=null,selAnn=-1,mv=null;const P=$('#pv');
+function setTool(t){tool=t;document.querySelectorAll('#tools [data-t]').forEach(x=>x.classList.toggle('active',x.dataset.t==t));if(t!='sel')selAnn=-1;if(cur)pv()}
+document.querySelectorAll('#tools [data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 const fp=e=>{const r=P.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
 const col=()=>$('#oCol').value,lw=()=>+$('#oW').value;
 P.onpointerdown=e=>{
  P.setPointerCapture(e.pointerId);const[x,y]=fp(e);
  if(tool=='pan'){lp=[e.clientX,e.clientY];return}
+ if(tool=='sel'){
+  selAnn=-1;const A=cur.ops.ann;for(let i=A.length-1;i>=0;i--)if(hitAnn(A[i],x,y)){selAnn=i;break}
+  if(selAnn>=0){mv=[x,y];if(A[selAnn].c)$('#oCol').value=A[selAnn].c}
+  pv();return}
  if(tool=='txt'||tool=='stk'){
   const t=tool=='stk'?$('#oStk').value:prompt('Nhãn:');if(!t)return;
-  cur.ops.ann.push({t:'txt',k:tool=='stk'?'e':'t',s:t,x,y,c:col(),z:lw()*6+18});pv();return}
+  cur.ops.ann.push({t:'txt',k:tool=='stk'?'e':'t',s:t,x,y,c:col(),z:lw()*6+18});selAnn=cur.ops.ann.length-1;setTool('sel');return}
  tmp={t:tool,c:col(),w:lw(),x1:x,y1:y,x2:x,y2:y,p:[[x,y]]};cur.ops.ann.push(tmp);
 };
-P.onpointerup=P.onpointercancel=()=>{lp=null;tmp=null;pv()};
+P.onpointerup=P.onpointercancel=()=>{lp=null;tmp=null;mv=null;pv()};
 P.onpointermove=e=>{
  if(busy)return;
  if(lp){const r=P.getBoundingClientRect();cur.ops.px+=(e.clientX-lp[0])/r.width;cur.ops.py+=(e.clientY-lp[1])/r.height;lp=[e.clientX,e.clientY]}
+ else if(mv&&selAnn>=0){const[x,y]=fp(e);moveAnn(cur.ops.ann[selAnn],x-mv[0],y-mv[1]);mv=[x,y]}
  else if(tmp){const[x,y]=fp(e);tmp.x2=x;tmp.y2=y;if(tool=='pen')tmp.p.push([x,y])}
  else return;
  busy=true;pv().then(()=>busy=false);
 };
-$('#oUndo').onclick=()=>{cur.ops.ann.pop();pv()};
+$('#oUndo').onclick=()=>{cur.ops.ann.pop();selAnn=-1;pv()};
+$('#oDel').onclick=()=>{if(selAnn>=0){cur.ops.ann.splice(selAnn,1);selAnn=-1;pv()}else toast('Chọn nhãn/hình trước bằng công cụ 👆')};
+$('#oEdit').onclick=()=>{const a=cur.ops.ann[selAnn];if(!a||a.t!='txt'){toast('Chọn một nhãn chữ trước bằng công cụ 👆');return}const t=prompt('Sửa nhãn:',a.s);if(t!=null&&t!==''){a.s=t;pv()}};
+$('#oCol').addEventListener('input',()=>{const a=tool=='sel'&&cur.ops.ann[selAnn];if(a){a.c=col();pv()}});
+$('#oW').addEventListener('input',()=>{const a=tool=='sel'&&cur.ops.ann[selAnn];if(a){if(a.t=='txt')a.z=lw()*6+18;else a.w=lw();pv()}});
 /* ---------- Tab Xem + xuất file ---------- */
 async function viewHTML(){
  await Promise.all(S.steps.map(s=>s.src&&!s.out?ensure(s):0));
@@ -518,7 +549,7 @@ async function load(t){
  Object.keys(IM).forEach(k=>delete IM[k]);
  S.meta.ppe=migratePpe(S.meta.ppe||[]);
  if(j.meta&&j.meta.fc&&!j.meta.fcT){S.meta.fcT=S.meta.fcD=j.meta.fc}
- await Promise.all(S.steps.map(ensure));fillMeta();draw();bootstrap.Tab.getOrCreateInstance('#tEdit').show();embedAllPpe();return true;
+ await Promise.all(S.steps.map(ensure));fillMeta();draw();bootstrap.Tab.getOrCreateInstance('#tEdit').show();embedAllPpe();resetHist();return true;
 }
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){const t=await f.text();t.slice(0,120).includes('sop-backup')?restoreBackup(t):load(t)}};
 $('#mImp').onclick=()=>$('#imp').click();
@@ -693,7 +724,7 @@ async function applySn(sn){
  Object.keys(IM).forEach(k=>delete IM[k]);
  await Promise.all(S.steps.map(ensure));fillMeta();draw();
 }
-async function undo(){clearTimeout(hT);pushHist();if(!H0.length)return;R0.push(curSn);curSn=H0.pop();curKey=skey(curSn);await applySn(curSn);updHist()}
+async function undo(){clearTimeout(hT);pushHist();if(!H0.length)return;R0.push(curSn);curSn=H0.pop();curKey=skey(curSn);await applySn(curSn);updHist();toast('Đã hoàn tác – hiện có '+S.steps.length+' bước')}
 async function redo(){clearTimeout(hT);if(!R0.length)return;H0.push(curSn);curSn=R0.pop();curKey=skey(curSn);await applySn(curSn);updHist()}
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 addEventListener('keydown',e=>{
@@ -989,7 +1020,7 @@ async function exportDocx(){
   const D=window.docx,M=await expModel(),m=M.m;
   const FONT=(m.ff||'Arial').split(',')[0].replace(/['"]/g,'').trim(),FC=(m.fc||'#1b1f23').replace('#',''),FCT=(m.fcT||m.fc||'#1b1f23').replace('#',''),FCD=(m.fcD||m.fc||'#1b1f23').replace('#',''),TEAL='0B5C6B';
   const fs=Math.round((+m.fs||14)*1.5),fd=Math.round((+m.fd||13.6)*1.5),sm=Math.round(fd*.85);
-  const CW=10772,rowH=Math.floor((14488-700)/M.R),IW=M.R>=3?290:330,IH=Math.round(IW*2/3);
+  const CW=10772,rowH=Math.floor((14488-1300)/M.R),IW=M.R>=3?290:330,IH=Math.round(IW*2/3);
   const tr=(t,o={})=>new D.TextRun({text:xmlClean(t),font:FONT,size:o.sz||fd,bold:o.b,italics:o.i,color:o.c||FC});
   const para=(runs,o={})=>new D.Paragraph({children:Array.isArray(runs)?runs:[runs],spacing:{before:o.bf||0,after:o.af==null?30:o.af},alignment:o.al,tabStops:o.tabs,pageBreakBefore:o.pb,border:o.border});
   const multi=(txt,o)=>String(txt||'').split('\n').map((l,i)=>new D.TextRun({text:xmlClean(l),break:i?1:0,font:FONT,size:o.sz||fd,italics:o.i,color:o.c||FC,bold:o.b}));
@@ -1087,20 +1118,27 @@ async function exportXlsx(){
   const bd=(r1,c1,r2,c2)=>boxes.push([r1,c1,r2,c2]);
   const hgt=(y,pt)=>{rowH[y]=Math.min(400,Math.max(rowH[y]||0,pt||0))};
   const sumH=(a,b)=>{let t=0;for(let q=a;q<=b;q++)t+=rowH[q]||15;return t};
-  const SLOT=Math.floor(741/M.R)-8;
+  const SLOT=Math.floor((756-58)/M.R)-8;
   const addImg=(d,col,cox,row,rox,w,h)=>{if(/^data:image\/(png|jpe?g)/i.test(d||''))imgs.push({d,col,cox,row,rox,w:Math.round(w),h:Math.round(h)})};
   const nl=(t,ch)=>String(t||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/ch)),0);
   let r=1;
   const introBlock=()=>{
    const r0=r;let y=r;
-   const sec=(t,txt)=>{put(y,1,y,7,t,{b:true,c:TEAL,sz:11});y++;const x=txt.join('\n');put(y,1,y,7,x,{sz:9});hgt(y,nl(x,72)*12.5+6);y++};
-   if(m.purpose)sec(M.H('Mục đích','Purpose'),M.L(m.purpose,m.purpose_en));
-   if(m.intro)sec(M.H('Mô tả','Description'),M.L(m.intro,m.intro_en));
-   put(y,1,y,7,M.H('Phạm vi áp dụng','Scope'),{b:true,c:TEAL,sz:11});y++;
-   M.scope.forEach(t=>{put(y,1,y,7,t,{sz:9});hgt(y,nl(t,70)*12.5+4);y++});
-   const yEnd=y-1;
-   [m.sg1,m.sg2,m.sg3].forEach((t,k)=>{put(r0,8+k,r0,8+k,t||'',{b:true,sz:8,fill:'EEF3F5',h:'center',v:'center',box:true});if(yEnd>r0)put(r0+1,8+k,yEnd,8+k,'',{box:true})});
-   hgt(r0,26);
+   const secs=[];
+   if(m.purpose)secs.push([M.H('Mục đích','Purpose'),M.L(m.purpose,m.purpose_en).join('\n')]);
+   if(m.intro)secs.push([M.H('Mô tả','Description'),M.L(m.intro,m.intro_en).join('\n')]);
+   secs.push([M.H('Phạm vi áp dụng','Scope'),M.scope.join('\n')]);
+   secs.forEach(([t,x],k)=>{
+    put(y,1,y,7,t,{b:true,c:TEAL,sz:11});y++;
+    const H0=nl(x,76)*13+6;
+    if(k==0){
+     const bh=54,two=H0>bh;
+     put(y,1,two?y+1:y,7,x,{sz:10});hgt(y,bh);if(two)hgt(y+1,H0-bh);
+     [m.sg1,m.sg2,m.sg3].forEach((t2,q)=>{put(r0,8+q,r0,8+q,t2||'',{b:true,sz:8,fill:'EEF3F5',h:'center',v:'center',box:true});put(y,8+q,y,8+q,'',{box:true})});
+     y+=two?2:1;
+    }else{put(y,1,y,7,x,{sz:10});hgt(y,H0);y++}
+   });
+   hgt(r0,20);
    put(y,1,y,10,M.H('Mục lục','Contents'),{b:true,c:TEAL,sz:11});y++;
    const n=M.toc.length,half=n>8?Math.ceil(n/2):n;
    for(let k=0;k<half;k++){const a=M.toc[k],b=M.toc[half+k];put(y,1,y,4,a.t,{sz:9,b:a.t[0]=='▸',c:a.t[0]=='▸'?TEAL:''});put(y,5,y,5,String(a.p),{sz:9,b:true,h:'right'});if(b){put(y,6,y,9,b.t,{sz:9});put(y,10,y,10,String(b.p),{sz:9,b:true,h:'right'})}hgt(y,nl(a.t,48)*12+3);y++}
@@ -1125,10 +1163,10 @@ async function exportXlsx(){
     put(r,c0,r,c0+4,(i+1)+'. '+tl.join('\n'),{b:true,sz:11,box:true,link:lk||undefined,c:FCT});
     put(r+1,c0,r+1,c0+4,dl,{sz:9,box:true,c:FCD});
     put(r+2,c0,r+2,c0+4,'',{box:true});
-    addImg(s.out,c0-1,(5*CWPX-330)/2,r+1,2,330,220);
-    hgt(r,nl(tl.join('\n'),38)*15+4);hgt(r+1,Math.max(28,nl(dl,62)*11.5+6));hgt(r+2,168);
+    addImg(s.out,c0-1,(5*CWPX-300)/2,r+1,2,300,200);
+    hgt(r,nl(tl.join('\n'),38)*15+4);hgt(r+1,Math.max(28,nl(dl,62)*11.5+6));hgt(r+2,154);
    });
-   hgt(r+2,Math.max(168,Math.min(380,SLOT-(rowH[r]||15)-(rowH[r+1]||15)-6)));
+   hgt(r+2,Math.max(154,Math.min(380,SLOT-(rowH[r]||15)-(rowH[r+1]||15)-6)));
    r+=3;
   };
   const revBlock=()=>{
@@ -1136,8 +1174,18 @@ async function exportXlsx(){
    [[1,1,'Rev'],[2,3,M.H('Ngày','Date')],[4,8,M.H('Nội dung thay đổi','Description of change')],[9,10,M.H('Người sửa','By')]].forEach(([a,b,t])=>put(r,a,r,b,t,{b:true,sz:9,fill:'EEF3F5',box:true}));r++;
    M.revs.forEach(x=>{put(r,1,r,1,x.rev||'',{sz:9,box:true});put(r,2,r,3,M.dmy(x.date),{sz:9,box:true});put(r,4,r,8,x.note||'',{sz:9,box:true});put(r,9,r,10,x.by||'',{sz:9,box:true});hgt(r,nl(x.note,60)*12+4);r++});
   };
+  const band=()=>{
+   const tl=M.L(m.title||'Hướng dẫn công việc',m.title_en);
+   put(r,1,r,7,tl[0],{b:true,sz:15,c:TEAL,v:'center'});hgt(r,26);
+   put(r+1,1,r+1,7,tl[1]||'',{i:true,sz:10,c:'4A8A96',v:'top'});hgt(r+1,16);
+   put(r,9,r+1,10,m.code||'',{b:true,sz:11,c:TEAL,h:'right',v:'center'});
+   if(M.qr)addImg(M.qr,7,(CWPX-44)/2,r-1,3,44,44);
+   put(r+2,1,r+2,10,'',{fill:TEAL});hgt(r+2,3);
+   r+=3;hgt(r,6);r++;
+  };
   M.pages.forEach((items,p)=>{
    if(p&&r>1)breaks.push(r-1);
+   band();
    let pend=[];
    const flush=()=>{for(let k=0;k<pend.length;k+=2){stepRow(pend[k],pend[k+1]);hgt(r,5);r++}pend=[]};
    items.forEach(it=>{
@@ -1180,7 +1228,7 @@ async function exportXlsx(){
   const sheet=`${HD}<worksheet ${NS}><dimension ref="A1:J${maxR}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="10" width="9.43" customWidth="1"/></cols><sheetData>${rows}</sheetData>`
    +(merges.length?`<mergeCells count="${merges.length}">${merges.map(([a,b,c,d])=>`<mergeCell ref="${colL(b)}${a}:${colL(d)}${c}"/>`).join('')}</mergeCells>`:'')
    +(hl?`<hyperlinks>${hl}</hyperlinks>`:'')
-   +`<printOptions horizontalCentered="1"/><pageMargins left="0.35" right="0.35" top="0.8" bottom="0.8" header="0.3" footer="0.3"/><pageSetup paperSize="9" scale="98" orientation="portrait"/><headerFooter><oddHeader>${X(hf)}</oddHeader><oddFooter>${X(ff)}</oddFooter></headerFooter>`
+   +`<printOptions horizontalCentered="1"/><pageMargins left="0.35" right="0.35" top="0.6" bottom="0.8" header="0.2" footer="0.3"/><pageSetup paperSize="9" scale="98" orientation="portrait"/><headerFooter><oddFooter>${X(ff)}</oddFooter></headerFooter>`
    +(breaks.length?`<rowBreaks count="${breaks.length}" manualBreakCount="${breaks.length}">${breaks.map(b=>`<brk id="${b}" max="16383" man="1"/>`).join('')}</rowBreaks>`:'')
    +(imgs.length?`<drawing r:id="${drawRid}"/>`:'')+'</worksheet>';
   const styles=`${HD}<styleSheet ${NS}><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
@@ -1209,6 +1257,23 @@ $('#ppeList').addEventListener('change',async e=>{
  const x=S.meta.ppe[+row.dataset.i];x.img=await iconData(await readURL(f));x.url='';drawPpe();markDirty();toast('Đã nhúng ảnh từ máy');
 });
 addEventListener('online',()=>embedAllPpe());
+function resetHist(){H0=[];R0=[];curSn=snap();curKey=skey(curSn);updHist()}
+const mSt=new bootstrap.Modal('#mSteps');
+const stSel=()=>[...document.querySelectorAll('#stList input:checked')].map(x=>x.dataset.sid);
+function updSt(){const n=stSel().length;$('#stDel').disabled=!n;$('#stDel').textContent=n?`🗑️ Xóa ${n} bước đã chọn`:'🗑️ Xóa các bước đã chọn'}
+function drawSt(){
+ $('#stList').innerHTML=S.steps.map((s,i)=>`<label class="list-group-item d-flex align-items-center gap-2 mb-0"><input type="checkbox" class="form-check-input mt-0" data-sid="${s.id}"><span class="badge text-bg-dark">${i+1}</span><span class="thumb" style="width:64px;flex:none">${s.out?`<img src="${s.out}">`:'📷'}</span><span class="text-truncate">${esc(s.title||'(chưa có tiêu đề)')}</span></label>`).join('')||'<div class="text-muted">Chưa có bước nào.</div>';
+ updSt();
+}
+$('#stList').addEventListener('change',updSt);
+$('#stAll').onclick=()=>{document.querySelectorAll('#stList input').forEach(x=>x.checked=true);updSt()};
+$('#stNone').onclick=()=>{document.querySelectorAll('#stList input').forEach(x=>x.checked=false);updSt()};
+$('#stDel').onclick=()=>{
+ const ids=new Set(stSel());if(!ids.size)return;
+ if(!confirm(`Xóa ${ids.size} bước đã chọn?\n(Có thể hoàn tác bằng nút ↶ ở thanh trên cùng.)`))return;
+ S.steps=S.steps.filter(s=>!ids.has(s.id));draw();drawSt();markDirty();toast('Đã xóa '+ids.size+' bước');
+};
+$('#manage').onclick=$('#mManage').onclick=()=>{drawSt();mSt.show()};
 fillMeta();draw();
 </script>
 </body>
