@@ -854,6 +854,16 @@
     }
 
     function bindControls() {
+      const isEmbedded = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })() || new URLSearchParams(window.location.search).get('embed') === '1';
+      if (isEmbedded) {
+        const backBtn = document.getElementById('btn-back');
+        if (backBtn) {
+          backBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.parent.postMessage({ type: 'truyentep-close-viewer' }, '*');
+          });
+        }
+      }
       document.getElementById('btn-theme').onclick = toggleTheme;
       document.getElementById('btn-info').onclick = () => {
         if (!viewerState.file) {
@@ -879,7 +889,13 @@
       document.addEventListener('keydown', (e) => {
         if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
         const k = e.key.toLowerCase();
-        if (k === 'escape') document.getElementById('info-popup').classList.add('hidden');
+        if (k === 'escape') {
+          const pop = document.getElementById('info-popup');
+          if (!pop.classList.contains('hidden')) pop.classList.add('hidden');
+          else if (new URLSearchParams(window.location.search).get('embed') === '1') {
+            window.parent.postMessage({ type: 'truyentep-close-viewer' }, '*');
+          }
+        }
         else if (k === 'h') toggleBar(!viewerState.barHidden);
         else if (k === 'f') toggleFullscreen();
         else if (e.key === 'ArrowLeft') navigateSibling(-1);
@@ -932,9 +948,37 @@
       fillInfoPopup(f);
       updateNavButtons();
 
-      const res = await fetch(f.file_url);
-      if (!res.ok) throw new Error('Không thể tải dữ liệu tệp từ máy chủ.');
-      const blob = await res.blob();
+      const FILE_CACHE = 'truyentep-files-v1';
+      const MAX_CACHE_BYTES = 15 * 1024 * 1024;
+      const MAX_CACHE_ITEMS = 30;
+      let blob = null;
+      let fromCache = false;
+      if ('caches' in window && f.file_url) {
+        try {
+          const cache = await caches.open(FILE_CACHE);
+          const cachedRes = await cache.match(f.file_url);
+          if (cachedRes) {
+            blob = await cachedRes.blob();
+            fromCache = true;
+          }
+        } catch (e) {}
+      }
+      if (!blob) {
+        const res = await fetch(f.file_url);
+        if (!res.ok) throw new Error('Không thể tải dữ liệu tệp từ máy chủ.');
+        const cloneForCache = res.clone();
+        blob = await res.blob();
+        if ('caches' in window && f.file_url && blob.size <= MAX_CACHE_BYTES) {
+          caches.open(FILE_CACHE).then(async (cache) => {
+            try {
+              await cache.put(f.file_url, cloneForCache);
+              const keys = await cache.keys();
+              if (keys.length > MAX_CACHE_ITEMS) await cache.delete(keys[0]);
+            } catch (e) {}
+          }).catch(() => {});
+        }
+      }
+      if (fromCache) showToast('Đã mở nhanh từ bộ nhớ đệm');
       viewerState.blob = blob;
       viewerState.blobUrl = URL.createObjectURL(blob);
       await renderByType(f, blob, viewerState.blobUrl);

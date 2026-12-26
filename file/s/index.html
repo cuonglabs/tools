@@ -928,8 +928,41 @@
       state.channel = null;
     }
 
+    function _listCacheKey() {
+      return `filedrop_list_cache_${state.config?.room || 'phong-chinh'}`;
+    }
+
+    function saveListCache() {
+      try {
+        localStorage.setItem(_listCacheKey(), JSON.stringify(state.files.slice(0, 100)));
+      } catch (e) {}
+    }
+
+    async function evictFileFromLocalCaches(fileObj) {
+      if (!fileObj || !('caches' in window)) return;
+      try {
+        const fCache = await caches.open('truyentep-files-v1');
+        if (fileObj.file_url) await fCache.delete(fileObj.file_url);
+        const tCache = await caches.open('truyentep-thumbs-v1');
+        const tUrl = getThumbUrl(fileObj);
+        if (tUrl) await tCache.delete(tUrl);
+      } catch (e) {}
+    }
+
     async function fetchFiles() {
       if (!state.client) return;
+      // Hiển thị tức thì danh sách lưu local trước khi đồng bộ ngầm với Supabase
+      if (state.files.length === 0) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(_listCacheKey()) || 'null');
+          if (Array.isArray(cached) && cached.length > 0) {
+            state.files = cached;
+            state.listStatus = 'ready';
+            syncUnreadFromStorage(state.files);
+            renderFiles();
+          }
+        } catch (e) {}
+      }
       const { data, error } = await state.client
         .from(state.config.table)
         .select('*')
@@ -939,6 +972,7 @@
       if (error) throw error;
       state.files = Array.isArray(data) ? data : [];
       state.listStatus = 'ready';
+      saveListCache();
       syncUnreadFromStorage(state.files);
       renderFiles();
     }
@@ -952,14 +986,18 @@
           if (!item || item.room_code !== state.config.room) return;
           if (state.files.some((f) => f.id === item.id)) return;
           state.files.unshift(item);
+          saveListCache();
           notifyNewFile(item);
           renderFiles();
         })
         .on('postgres_changes', { event: 'DELETE', schema: 'public', table: state.config.table }, (payload) => {
           const deletedId = payload.old && payload.old.id;
           if (!deletedId) return;
+          const _rm = state.files.find((f) => f.id === deletedId);
           state.files = state.files.filter((f) => f.id !== deletedId);
           state.unreadIds.delete(deletedId);
+          saveListCache();
+          if (_rm) evictFileFromLocalCaches(_rm);
           renderFiles();
         })
         .subscribe();
@@ -1922,6 +1960,16 @@
       renderFiles();
       document.getElementById('preview-title').textContent = f.file_name;
       document.getElementById('preview-meta').textContent = `${formatBytes(f.file_size)} • ${f.sender_device || 'Thiết bị'} • ${formatRelativeTime(f.created_at)}`;
+      if (f.mime_type !== 'text/x-truyentep-clip') {
+        const overlay = document.getElementById('viewer-overlay');
+        const iframe = document.getElementById('viewer-iframe');
+        if (overlay && iframe) {
+          iframe.src = `./view.html?file=${encodeURIComponent(f.id)}&embed=1`;
+          overlay.classList.remove('hidden');
+          document.body.classList.add('overflow-hidden');
+          return;
+        }
+      }
       const dl = document.getElementById('preview-download');
       dl.onclick = () => triggerBlobDownload(f);
       const body = document.getElementById('preview-body');
@@ -1964,6 +2012,8 @@
         if (error) throw error;
         state.files = state.files.filter((x) => x.id !== target.id);
         state.unreadIds.delete(target.id);
+        saveListCache();
+        evictFileFromLocalCaches(target);
         renderFiles();
         showToast({ type: 'success', title: 'Đã xóa tệp', message: target.file_name });
       } catch (err) {
@@ -2503,6 +2553,29 @@
       }, 400);
     })();
 
+  
+    function closeEmbeddedViewer() {
+      const overlay = document.getElementById('viewer-overlay');
+      const iframe = document.getElementById('viewer-iframe');
+      if (overlay) overlay.classList.add('hidden');
+      if (iframe) iframe.src = 'about:blank';
+      document.body.classList.remove('overflow-hidden');
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'truyentep-close-viewer') closeEmbeddedViewer();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const overlay = document.getElementById('viewer-overlay');
+        if (overlay && !overlay.classList.contains('hidden')) closeEmbeddedViewer();
+      }
+    });
+
   </script>
+  <!-- Trình xem toàn màn hình dùng chung view.html -->
+  <div id="viewer-overlay" class="fixed inset-0 z-[70] hidden bg-slate-900/40">
+    <iframe id="viewer-iframe" title="Xem tệp" class="w-full h-full border-0 bg-transparent" allow="fullscreen; clipboard-write"></iframe>
+  </div>
+
 </body>
 </html>
