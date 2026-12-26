@@ -157,6 +157,16 @@
       <span class="hidden sm:inline">Quay về</span>
     </a>
 
+    <div id="nav-wrap" class="hidden items-center gap-0.5 shrink-0">
+      <button id="btn-prev-file" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition disabled:opacity-35" title="Tệp trước (←)" aria-label="Tệp trước">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+      <span id="nav-counter" class="text-[11px] font-semibold text-slate-500 min-w-[36px] text-center select-none"></span>
+      <button id="btn-next-file" class="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition disabled:opacity-35" title="Tệp sau (→)" aria-label="Tệp sau">
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+
     <div class="w-px h-5 bg-slate-200 shrink-0 mx-0.5"></div>
 
     <!-- Khu vực nút điều khiển riêng theo loại tệp -->
@@ -221,6 +231,10 @@
     /* VAULT_SECRET_END */
 
     const viewerState = {
+      cfg: null,
+      client: null,
+      siblings: [],
+      siblingIndex: -1,
       file: null,
       blob: null,
       blobUrl: null,
@@ -844,6 +858,8 @@
         if (k === 'escape') document.getElementById('info-popup').classList.add('hidden');
         else if (k === 'h') toggleBar(!viewerState.barHidden);
         else if (k === 'f') toggleFullscreen();
+        else if (e.key === 'ArrowLeft') navigateSibling(-1);
+        else if (e.key === 'ArrowRight') navigateSibling(1);
         else if (viewerState.imgEl) {
           if (k === '+' || k === '=') { viewerState.zoom = Math.min(5, +(viewerState.zoom + 0.25).toFixed(2)); applyImageTransform(); }
           else if (k === '-') { viewerState.zoom = Math.max(0.25, +(viewerState.zoom - 0.25).toFixed(2)); applyImageTransform(); }
@@ -853,10 +869,74 @@
       });
     }
 
+    function updateNavButtons() {
+      const wrap = document.getElementById('nav-wrap');
+      const prevBtn = document.getElementById('btn-prev-file');
+      const nextBtn = document.getElementById('btn-next-file');
+      const counter = document.getElementById('nav-counter');
+      if (!viewerState.siblings.length || viewerState.siblingIndex < 0) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.classList.add('flex');
+      counter.textContent = `${viewerState.siblingIndex + 1}/${viewerState.siblings.length}`;
+      prevBtn.disabled = viewerState.siblingIndex <= 0;
+      nextBtn.disabled = viewerState.siblingIndex >= viewerState.siblings.length - 1;
+    }
+
+    async function loadFileIntoStage(f) {
+      if (viewerState.blobUrl) {
+        try { URL.revokeObjectURL(viewerState.blobUrl); } catch (e) {}
+        viewerState.blobUrl = null;
+      }
+      viewerState.imgEl = null;
+      viewerState.preEl = null;
+      setContextControls('');
+      document.getElementById('viewer-stage').innerHTML = `
+        <div class="text-center space-y-3 p-6">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-600 flex items-center justify-center mx-auto">
+            <i data-lucide="loader-circle" class="w-6 h-6 animate-spin"></i>
+          </div>
+          <p class="text-xs font-medium text-slate-500">Đang tải ${escapeHtml(f.file_name)}...</p>
+        </div>`;
+      refreshIcons();
+
+      viewerState.file = f;
+      document.title = `${f.file_name} — Truyền Tệp`;
+      fillInfoPopup(f);
+      updateNavButtons();
+
+      const res = await fetch(f.file_url);
+      if (!res.ok) throw new Error('Không thể tải dữ liệu tệp từ máy chủ.');
+      const blob = await res.blob();
+      viewerState.blob = blob;
+      viewerState.blobUrl = URL.createObjectURL(blob);
+      await renderByType(f, blob, viewerState.blobUrl);
+    }
+
+    async function navigateSibling(delta) {
+      const nextIdx = viewerState.siblingIndex + delta;
+      if (nextIdx < 0 || nextIdx >= viewerState.siblings.length) return;
+      viewerState.siblingIndex = nextIdx;
+      const target = viewerState.siblings[nextIdx];
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('file', target.id);
+        history.replaceState(null, '', u.toString());
+        await loadFileIntoStage(target);
+      } catch (err) {
+        showError(err.message || 'Không thể mở tệp tiếp theo.');
+      }
+    }
+
     async function init() {
       applyThemeIcon();
       refreshIcons();
       bindControls();
+      document.getElementById('btn-prev-file').onclick = () => navigateSibling(-1);
+      document.getElementById('btn-next-file').onclick = () => navigateSibling(1);
 
       const params = new URLSearchParams(window.location.search);
       const fileId = (params.get('file') || params.get('id') || '').trim();
@@ -867,20 +947,29 @@
       try {
         const cfg = await loadConfig();
         const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+        viewerState.cfg = cfg;
+        viewerState.client = client;
+
         const { data: f, error } = await client.from(cfg.table).select('*').eq('id', fileId).single();
         if (error || !f) throw new Error('Tệp không tồn tại hoặc đã bị xóa.');
 
-        viewerState.file = f;
-        document.title = `${f.file_name} — Truyền Tệp`;
-        fillInfoPopup(f);
+        await loadFileIntoStage(f);
 
-        const res = await fetch(f.file_url);
-        if (!res.ok) throw new Error('Không thể tải dữ liệu tệp từ máy chủ.');
-        const blob = await res.blob();
-        viewerState.blob = blob;
-        viewerState.blobUrl = URL.createObjectURL(blob);
-
-        await renderByType(f, blob, viewerState.blobUrl);
+        // Nạp danh sách tệp cùng thư mục để chuyển nhanh ← / →
+        try {
+          const { data: list } = await client
+            .from(cfg.table)
+            .select('*')
+            .eq('room_code', f.room_code || cfg.room)
+            .neq('mime_type', 'text/x-truyentep-clip')
+            .order('created_at', { ascending: false })
+            .limit(200);
+          if (Array.isArray(list) && list.length > 0) {
+            viewerState.siblings = list;
+            viewerState.siblingIndex = list.findIndex((item) => String(item.id) === String(f.id));
+            updateNavButtons();
+          }
+        } catch (e) {}
       } catch (err) {
         showError(err.message || 'Đã xảy ra lỗi khi tải tệp.');
       }

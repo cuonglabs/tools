@@ -103,6 +103,9 @@
           <i data-lucide="hash" class="w-3.5 h-3.5 text-slate-500"></i>
           <span id="header-room-label">phong-chinh</span>
         </button>
+        <button id="btn-qr-folder" title="Mã QR mở thư mục này" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="qr-code" class="w-4.5 h-4.5"></i>
+        </button>
 
         <button id="btn-theme" title="Chuyển giao diện sáng/tối" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="moon" class="w-4.5 h-4.5"></i>
@@ -152,8 +155,12 @@
           </span>
         </div>
 
-        <div class="mb-3">
+        <div class="mb-3 space-y-2">
           <input id="note-input" type="text" placeholder="Nhập ghi chú kèm theo tệp..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+            <input id="chk-compress-img" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Nén ảnh khi gửi (tối đa 1600px JPEG, tiết kiệm dung lượng)</span>
+          </label>
         </div>
 
         <div id="drop-zone" class="flex-1 min-h-[190px] border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl bg-slate-50/70 transition-all duration-200 flex flex-col items-center justify-center p-6 text-center cursor-pointer select-none">
@@ -178,6 +185,20 @@
 
 
         <div id="upload-progress-list" class="mt-3 space-y-2 hidden"></div>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+          <label for="clip-input" class="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="clipboard-type" class="w-3.5 h-3.5 text-indigo-600"></i>
+            Gửi nhanh văn bản / liên kết
+          </label>
+          <div class="flex gap-2">
+            <input id="clip-input" type="text" placeholder="Dán liên kết, mật khẩu wifi, ghi chú nhanh..." class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="btn-send-clip" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shrink-0 inline-flex items-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              Gửi
+            </button>
+          </div>
+        </div>
       </section>
 
       <aside class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
@@ -418,6 +439,38 @@
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
         <button id="btn-cancel-zip" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition">Hủy tải xuống</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal mã QR mở thư mục -->
+  <div id="modal-qr" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xs p-5 text-center space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Mã QR thư mục</h3>
+        <button data-close-modal="modal-qr" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="qr-canvas-wrap" class="bg-white p-3 rounded-xl border border-slate-200 inline-flex items-center justify-center mx-auto"></div>
+      <p id="qr-url-label" class="text-[11px] text-slate-500 break-all"></p>
+      <div class="flex gap-2">
+        <button id="btn-copy-qr-url" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Sao chép liên kết</button>
+        <button data-close-modal="modal-qr" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal mở khóa mã PIN thư mục (tùy chọn) -->
+  <div id="modal-pin" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xs p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-sm font-bold text-slate-900">Thư mục có khóa PIN</h3>
+        <p id="pin-room-label" class="text-xs text-slate-500"></p>
+      </div>
+      <input id="pin-unlock-input" type="password" inputmode="numeric" placeholder="Nhập mã PIN..." class="w-full px-3 py-2.5 text-center tracking-widest text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <p id="pin-error" class="hidden text-xs text-rose-600">Mã PIN không đúng, vui lòng thử lại.</p>
+      <button id="btn-pin-unlock" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Mở khóa</button>
     </div>
   </div>
 
@@ -681,13 +734,19 @@
         }
         const json = sub.toJSON();
         if (!json.endpoint || !json.keys) return false;
-        const { error } = await state.client.from('push_subscriptions').upsert({
+        const subRow = {
           endpoint: json.endpoint,
           p256dh: json.keys.p256dh,
           auth: json.keys.auth,
           room_code: state.config.room,
           device_label: defaultDevice,
-        }, { onConflict: 'endpoint' });
+          device_id: getDeviceId(),
+        };
+        let { error } = await state.client.from('push_subscriptions').upsert(subRow, { onConflict: 'endpoint' });
+        if (error && /device_id/i.test(error.message || '')) {
+          delete subRow.device_id;
+          ({ error } = await state.client.from('push_subscriptions').upsert(subRow, { onConflict: 'endpoint' }));
+        }
         if (error) throw error;
         if (!silent) {
           showToast({ type: 'success', title: 'Đã bật thông báo đẩy', message: `Sẽ báo cả khi đóng trình duyệt (thư mục #${state.config.room}).` });
@@ -1395,7 +1454,13 @@
         const storagePath = `${state.config.room}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
         showUploadRow(tempId, file.name, 'Đang tải lên...', 35);
         try {
-          const { error: uploadError } = await state.client.storage.from(state.config.bucket).upload(storagePath, file, { cacheControl: '3600', upsert: false });
+          let uploadPayload = file;
+          const compressEnabled = !!document.getElementById('chk-compress-img')?.checked;
+          if (compressEnabled && file.size > 300 * 1024) {
+            const compressed = await createImageThumbnail(file, 1600, 0.82);
+            if (compressed) uploadPayload = compressed;
+          }
+          const { error: uploadError } = await state.client.storage.from(state.config.bucket).upload(storagePath, uploadPayload, { cacheControl: '3600', upsert: false });
           if (uploadError) throw uploadError;
           // Tạo & tải lên ảnh thu nhỏ (~600px JPEG) trước khi ghi DB để Web Push load popup nhanh
           const thumbBlob = await createImageThumbnail(file, 600, 0.7);
@@ -1409,15 +1474,20 @@
           const { data: pubData } = state.client.storage.from(state.config.bucket).getPublicUrl(storagePath);
           const record = {
             file_name: file.name,
-            file_size: file.size,
-            mime_type: file.type || 'application/octet-stream',
+            file_size: uploadPayload.size || file.size,
+            mime_type: uploadPayload === file ? (file.type || 'application/octet-stream') : 'image/jpeg',
             file_url: pubData.publicUrl,
             storage_path: storagePath,
             sender_device: sender,
             note: note || null,
             room_code: state.config.room,
+            device_id: getDeviceId(),
           };
-          const { data: inserted, error: dbError } = await state.client.from(state.config.table).insert([record]).select().single();
+          let { data: inserted, error: dbError } = await state.client.from(state.config.table).insert([record]).select().single();
+          if (dbError && /device_id/i.test(dbError.message || '')) {
+            delete record.device_id;
+            ({ data: inserted, error: dbError } = await state.client.from(state.config.table).insert([record]).select().single());
+          }
           if (dbError) throw dbError;
           if (inserted && !state.files.some((f) => f.id === inserted.id)) {
             state.files.unshift(inserted);
@@ -1846,6 +1916,21 @@
       const body = document.getElementById('preview-body');
       body.innerHTML = '<div class="text-xs text-slate-500 py-8">Đang tải bản xem trước...</div>';
       openModal('modal-preview');
+      if (f.mime_type === 'text/x-truyentep-clip') {
+        const clipText = f.note || f.file_name || '';
+        const isUrl = /^https?:\/\//i.test(clipText.trim());
+        body.innerHTML = `<div class="p-6 max-w-xl w-full space-y-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 whitespace-pre-wrap break-all max-h-[50vh] overflow-auto">${escapeHtml(clipText)}</div>
+          <div class="flex flex-wrap gap-2 justify-center">
+            <button id="btn-copy-clip-modal" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Sao chép</button>
+            ${isUrl ? `<a href="${escapeHtml(clipText.trim())}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Mở liên kết</a>` : ''}
+          </div>
+        </div>`;
+        const cBtn = document.getElementById('btn-copy-clip-modal');
+        if (cBtn) cBtn.onclick = () => navigator.clipboard?.writeText(clipText).then(() => showToast({ type: 'success', title: 'Đã sao chép', message: 'Nội dung đã vào bộ nhớ tạm.' }));
+        dl.onclick = () => navigator.clipboard?.writeText(clipText).then(() => showToast({ type: 'success', title: 'Đã sao chép', message: 'Nội dung đã vào bộ nhớ tạm.' }));
+        return;
+      }
       try {
         const res = await fetch(f.file_url);
         if (!res.ok) throw new Error('err');
@@ -2093,6 +2178,313 @@
       bootstrap();
       refreshIcons();
     });
+  
+    // ===== NÂNG CẤP v2: device_id, gửi nhanh text/link, QR code nội tuyến, PIN tùy chọn, tự dọn tệp cũ =====
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem('filedrop_device_id');
+        if (!id) {
+          id = (crypto.randomUUID ? crypto.randomUUID() : ('dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10)));
+          localStorage.setItem('filedrop_device_id', id);
+        }
+        return id;
+      } catch (e) {
+        return 'dev-temp';
+      }
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str || '')));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Mã QR offline gọn nhẹ (Version 1-6 Byte-mode ECC L) — không cần CDN ngoài
+    const _QR_RS = {
+      1: [26, 19, 7], 2: [44, 34, 10], 3: [70, 55, 15],
+      4: [100, 80, 20], 5: [134, 108, 26], 6: [172, 136, 36]
+    };
+    const _QR_ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34] };
+    const _GF_EXP = new Uint8Array(512);
+    const _GF_LOG = new Uint8Array(256);
+    (function initGF() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        _GF_EXP[i] = x; _GF_LOG[x] = i;
+        x <<= 1; if (x & 256) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) _GF_EXP[i] = _GF_EXP[i - 255];
+    })();
+    function _gfMul(a, b) { return (a === 0 || b === 0) ? 0 : _GF_EXP[_GF_LOG[a] + _GF_LOG[b]]; }
+    function _rsGenPoly(ecLen) {
+      let p = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(p.length + 1).fill(0);
+        for (let j = 0; j < p.length; j++) {
+          next[j] ^= p[j];
+          next[j + 1] ^= _gfMul(p[j], _GF_EXP[i]);
+        }
+        p = next;
+      }
+      return p;
+    }
+    function _rsEncode(data, ecLen) {
+      const gen = _rsGenPoly(ecLen);
+      const res = new Uint8Array(ecLen);
+      for (const byte of data) {
+        const factor = byte ^ res[0];
+        res.copyWithin(0, 1);
+        res[ecLen - 1] = 0;
+        for (let j = 0; j < ecLen; j++) res[j] ^= _gfMul(gen[j + 1], factor);
+      }
+      return res;
+    }
+    function renderOfflineQR(container, text) {
+      const bytes = new TextEncoder().encode(text);
+      let ver = 0;
+      for (let v = 1; v <= 6; v++) {
+        if (bytes.length + 2 <= _QR_RS[v][1]) { ver = v; break; }
+      }
+      if (!ver) {
+        container.innerHTML = '<p class="text-xs text-rose-600 p-2">URL quá dài cho mã QR gọn.</p>';
+        return;
+      }
+      const [, dataCap, ecLen] = _QR_RS[ver];
+      const bits = [];
+      const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      for (const b of bytes) pushBits(b, 8);
+      pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+      while (bits.length % 8) bits.push(0);
+      const codewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let byte = 0;
+        for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+        codewords.push(byte);
+      }
+      let pad = 0xec;
+      while (codewords.length < dataCap) { codewords.push(pad); pad = pad === 0xec ? 0x11 : 0xec; }
+      const fullData = [];
+      if (ver === 5 || ver === 6) {
+        // 2 interleaved blocks (v5: 2x54+2x13? Wait, v5 ECC L has 1 block of 108; v6 ECC L has 2 blocks of 68,18)
+        if (ver === 6) {
+          const b1 = codewords.slice(0, 68), b2 = codewords.slice(68, 136);
+          const e1 = _rsEncode(b1, 18), e2 = _rsEncode(b2, 18);
+          for (let i = 0; i < 68; i++) { fullData.push(b1[i], b2[i]); }
+          for (let i = 0; i < 18; i++) { fullData.push(e1[i], e2[i]); }
+        } else {
+          const ec = _rsEncode(codewords, ecLen);
+          fullData.push(...codewords, ...ec);
+        }
+      } else {
+        const ec = _rsEncode(codewords, ecLen);
+        fullData.push(...codewords, ...ec);
+      }
+      const size = ver * 4 + 17;
+      const mat = Array.from({ length: size }, () => Array(size).fill(null));
+      const func = Array.from({ length: size }, () => Array(size).fill(false));
+      const setF = (r, c, v) => { if (r >= 0 && c >= 0 && r < size && c < size) { mat[r][c] = v ? 1 : 0; func[r][c] = true; } };
+      const finder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+          const inB = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          const dark = inB && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setF(r0 + dr, c0 + dc, dark);
+        }
+      };
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      const aligns = _QR_ALIGN[ver];
+      for (const r of aligns) for (const c of aligns) {
+        if (func[r][c]) continue;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+          const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+          setF(r + dr, c + dc, dark);
+        }
+      }
+      for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+      setF(size - 8, 8, 1);
+      // Format info placeholder
+      for (let i = 0; i < 9; i++) { if (!func[8][i]) setF(8, i, 0); if (!func[i][8]) setF(i, 8, 0); }
+      for (let i = 0; i < 8; i++) { if (!func[8][size - 1 - i]) setF(8, size - 1 - i, 0); if (!func[size - 1 - i][8]) setF(size - 1 - i, 8, 0); }
+      const stream = [];
+      for (const byte of fullData) for (let i = 7; i >= 0; i--) stream.push((byte >> i) & 1);
+      let idx = 0, up = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < size; step++) {
+          const r = up ? size - 1 - step : step;
+          for (const dc of [0, -1]) {
+            const c = col + dc;
+            if (!func[r][c]) {
+              const bit = idx < stream.length ? stream[idx++] : 0;
+              // Mask 0: (r + c) % 2 === 0
+              mat[r][c] = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
+            }
+          }
+        }
+        up = !up;
+      }
+      // ECC L + Mask 0 format string (0b111011111000100)
+      const fmt = 0x77c4;
+      for (let i = 0; i < 6; i++) setF(8, i, (fmt >> (14 - i)) & 1);
+      setF(8, 7, (fmt >> 8) & 1); setF(8, 8, (fmt >> 7) & 1); setF(7, 8, (fmt >> 6) & 1);
+      for (let i = 0; i < 6; i++) setF(5 - i, 8, (fmt >> (5 - i)) & 1);
+      for (let i = 0; i < 7; i++) setF(size - 1 - i, 8, (fmt >> (14 - i)) & 1);
+      for (let i = 0; i < 8; i++) setF(8, size - 8 + i, (fmt >> (7 - i)) & 1);
+
+      const scale = 5, quiet = 2, dim = (size + quiet * 2) * scale;
+      let rects = '';
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        if (mat[r][c]) rects += `<rect x="${(c + quiet) * scale}" y="${(r + quiet) * scale}" width="${scale}" height="${scale}" fill="#0f172a"/>`;
+      }
+      container.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="180" height="180" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    async function sendQuickClip() {
+      const inp = document.getElementById('clip-input');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      if (!state.connected || !state.client) {
+        showToast({ type: 'error', title: 'Chưa kết nối', message: 'Không thể gửi khi ngoại tuyến.' });
+        return;
+      }
+      const btn = document.getElementById('btn-send-clip');
+      btn.disabled = true;
+      try {
+        const shortTitle = text.length > 48 ? text.slice(0, 48) + '…' : text;
+        const row = {
+          file_name: shortTitle,
+          file_size: new Blob([text]).size,
+          mime_type: 'text/x-truyentep-clip',
+          file_url: 'clip://text',
+          storage_path: null,
+          sender_device: defaultDevice,
+          note: text,
+          room_code: state.config.room,
+          device_id: getDeviceId(),
+        };
+        let { data: inserted, error } = await state.client.from(state.config.table).insert([row]).select().single();
+        if (error && /device_id/i.test(error.message || '')) {
+          delete row.device_id;
+          ({ data: inserted, error } = await state.client.from(state.config.table).insert([row]).select().single());
+        }
+        if (error) throw error;
+        inp.value = '';
+        if (inserted && !state.files.some((f) => f.id === inserted.id)) {
+          state.files.unshift(inserted);
+          markFileSeen(inserted.id);
+          renderFiles();
+        }
+        showToast({ type: 'success', title: 'Đã gửi nhanh', message: shortTitle });
+      } catch (err) {
+        showToast({ type: 'error', title: 'Gửi thất bại', message: err.message || 'Vui lòng thử lại.' });
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function checkOptionalFolderPin() {
+      if (!state.client || !state.config?.room) return true;
+      try {
+        const { data, error } = await state.client
+          .from('folder_pins')
+          .select('pin_hash')
+          .eq('room_code', state.config.room)
+          .maybeSingle();
+        if (error || !data || !data.pin_hash) return true;
+        const unlocked = sessionStorage.getItem('filedrop_pin_' + state.config.room);
+        if (unlocked === data.pin_hash) return true;
+        return new Promise((resolve) => {
+          document.getElementById('pin-room-label').textContent = `Thư mục #${state.config.room}`;
+          document.getElementById('pin-error').classList.add('hidden');
+          const inp = document.getElementById('pin-unlock-input');
+          inp.value = '';
+          openModal('modal-pin');
+          const submit = async () => {
+            const h = await sha256Hex(inp.value.trim());
+            if (h === data.pin_hash) {
+              sessionStorage.setItem('filedrop_pin_' + state.config.room, h);
+              closeModal('modal-pin');
+              resolve(true);
+            } else {
+              document.getElementById('pin-error').classList.remove('hidden');
+            }
+          };
+          document.getElementById('btn-pin-unlock').onclick = submit;
+          inp.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+        });
+      } catch (e) {
+        return true;
+      }
+    }
+
+    async function runAutoRetentionCleanup() {
+      try {
+        const days = Number(localStorage.getItem('filedrop_retention_days') || '0');
+        if (!days || !state.client || !state.config?.room) return;
+        const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+        const { data: oldRows, error } = await state.client
+          .from(state.config.table)
+          .select('id, storage_path')
+          .eq('room_code', state.config.room)
+          .lt('created_at', cutoff)
+          .limit(50);
+        if (error || !oldRows || !oldRows.length) return;
+        const paths = [];
+        const ids = oldRows.map((r) => {
+          if (r.storage_path) paths.push(r.storage_path, `thumbs/${r.storage_path}.jpg`);
+          return r.id;
+        });
+        if (paths.length) await state.client.storage.from(state.config.bucket).remove(paths);
+        await state.client.from(state.config.table).delete().in('id', ids);
+      } catch (e) {}
+    }
+
+    (function bindV2Upgrades() {
+      const chk = document.getElementById('chk-compress-img');
+      if (chk) {
+        try { chk.checked = localStorage.getItem('filedrop_compress_images') === '1'; } catch (e) {}
+        chk.addEventListener('change', () => {
+          try { localStorage.setItem('filedrop_compress_images', chk.checked ? '1' : '0'); } catch (e) {}
+        });
+      }
+      const clipBtn = document.getElementById('btn-send-clip');
+      const clipInp = document.getElementById('clip-input');
+      if (clipBtn) clipBtn.addEventListener('click', sendQuickClip);
+      if (clipInp) clipInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendQuickClip(); });
+
+      // Prefill từ Android PWA Share Target
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const shared = [sp.get('shared_title'), sp.get('shared_text'), sp.get('shared_url')].filter(Boolean).join(' ').trim();
+        if (shared && clipInp) clipInp.value = shared;
+      } catch (e) {}
+
+      // Mã QR thư mục hiện tại
+      const qrBtn = document.getElementById('btn-qr-folder');
+      if (qrBtn) {
+        qrBtn.addEventListener('click', () => {
+          const u = new URL('./index.html', window.location.href);
+          u.search = '';
+          u.searchParams.set('folder', state.config?.room || 'phong-chinh');
+          const urlStr = u.toString();
+          document.getElementById('qr-url-label').textContent = urlStr;
+          renderOfflineQR(document.getElementById('qr-canvas-wrap'), urlStr);
+          document.getElementById('btn-copy-qr-url').onclick = () =>
+            navigator.clipboard?.writeText(urlStr).then(() => showToast({ type: 'success', title: 'Đã sao chép', message: 'Liên kết thư mục đã vào bộ nhớ tạm.' }));
+          openModal('modal-qr');
+        });
+      }
+
+      // Chạy kiểm tra PIN & tự dọn tệp cũ sau khi kết nối
+      const _checkTimer = setInterval(async () => {
+        if (state.connected && state.client) {
+          clearInterval(_checkTimer);
+          await checkOptionalFolderPin();
+          runAutoRetentionCleanup();
+        }
+      }, 400);
+    })();
+
   </script>
 </body>
 </html>

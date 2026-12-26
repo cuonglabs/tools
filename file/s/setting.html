@@ -221,6 +221,28 @@
             <div id="rooms-list" class="flex-1 min-h-[240px] max-h-[380px] overflow-auto custom-scroll space-y-2 text-xs">
               <p class="text-slate-500 text-center py-8">Nhập URL & Anon Key (hoặc giải mã tệp <code>config.json</code>), sau đó bấm <strong>Tải danh sách</strong>.</p>
             </div>
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <label for="sel-retention-days" class="font-semibold text-slate-700">Tự dọn tệp cũ (trên thiết bị này)</label>
+                <select id="sel-retention-days" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs">
+                  <option value="0">Tắt</option>
+                  <option value="7">Xóa sau 7 ngày</option>
+                  <option value="30">Xóa sau 30 ngày</option>
+                </select>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-2">
+                <p class="font-semibold text-slate-700">Khóa mã PIN cho thư mục (tùy chọn)</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="pin-cfg-room" type="text" placeholder="Tên thư mục (vd: phong-chinh)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+                  <input id="pin-cfg-val" type="password" inputmode="numeric" placeholder="Mã PIN mới..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+                </div>
+                <div class="flex gap-2">
+                  <button id="btn-save-pin" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Lưu mã PIN</button>
+                  <button id="btn-clear-pin" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-medium">Gỡ mã PIN</button>
+                </div>
+                <p id="pin-cfg-msg" class="text-[11px] text-slate-500 hidden"></p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -737,6 +759,58 @@ notify pgrst, 'reload schema';`;
 
       document.querySelectorAll('.out-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     });
+  
+    // ===== NÂNG CẤP v2: Tự dọn tệp cũ & Đặt/Gỡ mã PIN thư mục tùy chọn =====
+    async function _sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str || '')));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    (function bindSettingV2() {
+      const sel = document.getElementById('sel-retention-days');
+      if (sel) {
+        try { sel.value = localStorage.getItem('filedrop_retention_days') || '0'; } catch (e) {}
+        sel.addEventListener('change', () => {
+          try { localStorage.setItem('filedrop_retention_days', sel.value); } catch (e) {}
+          const msg = sel.value === '0' ? 'Đã tắt tự động dọn tệp cũ.' : `Sẽ tự động dọn tệp cũ hơn ${sel.value} ngày khi mở Truyền Tệp.`;
+          if (typeof showToast === 'function') showToast({ type: 'success', title: 'Đã lưu', message: msg });
+        });
+      }
+      const msgEl = document.getElementById('pin-cfg-msg');
+      const setMsg = (t, isErr) => {
+        if (!msgEl) return;
+        msgEl.textContent = t;
+        msgEl.className = `text-[11px] ${isErr ? 'text-rose-600' : 'text-emerald-600'}`;
+        msgEl.classList.remove('hidden');
+      };
+      const getClient = () => {
+        const url = (document.getElementById('input-url')?.value || '').trim().replace(/\/+$/, '');
+        const key = (document.getElementById('input-key')?.value || '').trim();
+        if (!url || !key || !window.supabase) return null;
+        return window.supabase.createClient(url, key);
+      };
+      document.getElementById('btn-save-pin')?.addEventListener('click', async () => {
+        const room = (document.getElementById('pin-cfg-room')?.value || '').trim();
+        const pin = (document.getElementById('pin-cfg-val')?.value || '').trim();
+        if (!room || !pin) return setMsg('Vui lòng nhập tên thư mục và mã PIN.', true);
+        const sb = getClient();
+        if (!sb) return setMsg('Cần nhập Project URL & Anon Key (hoặc nạp config.json) trước.', true);
+        const pinHash = await _sha256Hex(pin);
+        const { error } = await sb.from('folder_pins').upsert({ room_code: room, pin_hash: pinHash, updated_at: new Date().toISOString() }, { onConflict: 'room_code' });
+        if (error) return setMsg('Chưa lưu được PIN (kiểm tra đã chạy SQL tạo bảng folder_pins chưa).', true);
+        document.getElementById('pin-cfg-val').value = '';
+        setMsg(`Đã đặt mã PIN cho thư mục #${room}.`, false);
+      });
+      document.getElementById('btn-clear-pin')?.addEventListener('click', async () => {
+        const room = (document.getElementById('pin-cfg-room')?.value || '').trim();
+        if (!room) return setMsg('Vui lòng nhập tên thư mục cần gỡ PIN.', true);
+        const sb = getClient();
+        if (!sb) return setMsg('Cần nhập Project URL & Anon Key trước.', true);
+        const { error } = await sb.from('folder_pins').delete().eq('room_code', room);
+        if (error) return setMsg('Chưa gỡ được PIN: ' + error.message, true);
+        setMsg(`Đã gỡ mã PIN khỏi thư mục #${room}.`, false);
+      });
+    })();
+
   </script>
 </body>
 </html>
