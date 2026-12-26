@@ -8,6 +8,7 @@
     .controls { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; }
     textarea { width: 100%; height: 420px; font-family: monospace; padding: 12px; box-sizing: border-box; }
     button { padding: 8px 16px; cursor: pointer; }
+    .summary { font-size: 14px; color: #555; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -20,24 +21,31 @@
     <button onclick="downloadResult()">Tải về (.txt)</button>
   </div>
 
+  <div id="summary" class="summary"></div>
   <textarea id="output" placeholder="Nội dung sau khi định dạng sẽ hiển thị tại đây..."></textarea>
 
   <script>
     const fileInput = document.getElementById('fileInput');
     const output = document.getElementById('output');
+    const summary = document.getElementById('summary');
 
     fileInput.addEventListener('change', async (event) => {
       const files = Array.from(event.target.files);
       if (!files.length) return;
 
+      let totalAllChars = 0;
+
       const blocks = await Promise.all(
         files.map(async (file) => {
           const text = await file.text();
-          return `#${file.name}\n${text}`;
+          const charCount = text.length;
+          totalAllChars += charCount;
+          return `#${file.name} (${charCount})\n${text}`;
         })
       );
 
       output.value = blocks.join('\n\n');
+      summary.textContent = `Đã gộp ${files.length} file — Tổng cộng: ${totalAllChars.toLocaleString('vi-VN')} ký tự`;
     });
 
     function copyResult() {
