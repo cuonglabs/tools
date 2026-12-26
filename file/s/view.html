@@ -598,7 +598,7 @@
 
     function renderPdf(blobUrl) {
       const stage = document.getElementById('viewer-stage');
-      stage.innerHTML = `<iframe src="${blobUrl}" class="w-full h-full border-0 bg-slate-200"></iframe>`;
+      stage.innerHTML = `<iframe src="${blobUrl}#navpanes=0" class="w-full h-full border-0 bg-slate-200"></iframe>`;
     }
 
     function renderHtmlFile(blobUrl, rawText) {

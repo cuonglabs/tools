@@ -974,6 +974,7 @@
       state.listStatus = 'ready';
       saveListCache();
       syncUnreadFromStorage(state.files);
+      await refreshCachedUrls(false);
       renderFiles();
     }
 
@@ -1558,6 +1559,21 @@
       return url;
     }
 
+    state.cachedUrls = state.cachedUrls || new Set();
+    async function refreshCachedUrls(shouldRender) {
+      if (!('caches' in window)) return;
+      try {
+        const cache = await caches.open('truyentep-files-v1');
+        const keys = await cache.keys();
+        state.cachedUrls = new Set(keys.map((r) => r.url));
+        if (shouldRender) renderFiles();
+      } catch (e) {}
+    }
+    function cachedBadgeHtml(f) {
+      if (!f || !f.file_url || !state.cachedUrls || !state.cachedUrls.has(f.file_url)) return '';
+      return `<span title="Đã lưu sẵn trên bộ nhớ trình duyệt — mở tức thì" class="inline-flex items-center justify-center p-1 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/70 shrink-0"><i data-lucide="hard-drive" class="w-3.5 h-3.5"></i></span>`;
+    }
+
     function renderFiles() {
       const listEl = document.getElementById('file-list');
       const emptyEl = document.getElementById('empty-state');
@@ -1656,6 +1672,7 @@
                   ${safeNote ? `<p class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-2 line-clamp-1 border border-slate-100" title="${safeNote}">${safeNote}</p>` : ''}
                 </div>
                 <div class="mt-auto pt-2 flex items-center gap-1 border-t border-slate-100">
+                  ${cachedBadgeHtml(f)}
                   <button data-action="preview" data-id="${safeId}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                     <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
                   </button>
@@ -1694,6 +1711,7 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[11px] text-slate-500 hidden sm:inline">${formatBytes(f.file_size)}</span>
                 <span class="text-[11px] text-slate-400 hidden md:inline">${formatRelativeTime(f.created_at)}</span>
+                ${cachedBadgeHtml(f)}
                 <button data-action="preview" data-id="${safeId}" title="Xem" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
                 <button data-action="download" data-id="${safeId}" title="Tải về" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
                 <button data-action="edit-note" data-id="${safeId}" title="Sửa ghi chú" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
@@ -1743,6 +1761,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0 pl-14 sm:pl-0">
+                ${cachedBadgeHtml(f)}
                 <button data-action="preview" data-id="${safeId}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                   <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem
                 </button>
@@ -2560,6 +2579,7 @@
       if (overlay) overlay.classList.add('hidden');
       if (iframe) iframe.src = 'about:blank';
       document.body.classList.remove('overflow-hidden');
+      refreshCachedUrls(true);
     }
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'truyentep-close-viewer') closeEmbeddedViewer();
