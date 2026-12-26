@@ -40,12 +40,13 @@
           const text = await file.text();
           const charCount = text.length;
           totalAllChars += charCount;
-          return `#${file.name} (${charCount})\n${text}`;
+          const unit = charCount === 1 ? 'character' : 'characters';
+          return `#${file.name} (${charCount} ${unit}):\n${text}`;
         })
       );
 
       output.value = blocks.join('\n\n');
-      summary.textContent = `Đã gộp ${files.length} file — Tổng cộng: ${totalAllChars.toLocaleString('vi-VN')} ký tự`;
+      summary.textContent = `Đã gộp ${files.length} file — Tổng cộng: ${totalAllChars.toLocaleString('vi-VN')} characters`;
     });
 
     function copyResult() {
