@@ -11,17 +11,12 @@ pre{max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;fo
 body.drag{outline:4px dashed var(--bs-primary);outline-offset:-8px}
 .name{word-break:break-all}
 </style>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>body{background:var(--bs-tertiary-bg)!important}</style>
 </head>
 <body>
+<nav class="navbar bg-primary" data-bs-theme="dark"><div class="container-fluid"><span class="navbar-brand h1 mb-0 fs-5">Soạn câu hỏi gửi AI</span><div class="d-flex align-items-center gap-2"><span id="status" class="small text-white" role="status"></span><div class="dropdown"><button class="btn btn-primary" data-bs-toggle="dropdown" aria-label="Menu"><i class="bi bi-three-dots-vertical"></i></button><ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light"><li><button class="dropdown-item" id="newBtn"><i class="bi bi-file-earmark-plus me-2"></i>Soạn mới</button></li><li><button class="dropdown-item" id="saveAs"><i class="bi bi-copy me-2"></i>Lưu thành bản mới</button></li><li><button class="dropdown-item" data-bs-toggle="offcanvas" data-bs-target="#hist"><i class="bi bi-clock-history me-2"></i>Lịch sử</button></li><li><button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#tools"><i class="bi bi-tools me-2"></i>Công cụ</button></li><li><button class="dropdown-item" data-bs-toggle="collapse" data-bs-target="#settings"><i class="bi bi-gear me-2"></i>Cài đặt</button></li></ul></div></div></div></nav>
 <div class="container-fluid p-3">
-  <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-    <h1 class="h5 mb-0 me-auto">Soạn câu hỏi gửi AI</h1>
-    <span id="status" class="small text-body-secondary" role="status"></span>
-    <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#settings">⚙️ Cài đặt</button>
-    <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#tools">🧰 Tool</button>
-    <button class="btn btn-primary btn-sm" id="newBtn">Soạn mới</button>
-  </div>
-
   <div class="collapse mb-3" id="settings">
     <div class="border rounded p-3 row g-3">
       <label class="col-sm-4">Số ký tự tối đa mỗi part
@@ -42,12 +37,13 @@ body.drag{outline:4px dashed var(--bs-primary);outline-offset:-8px}
 
   <div class="row g-3">
     <div class="col-lg-7">
-      <div class="d-flex gap-2 mb-2">
-        <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#hist" title="Lịch sử soạn thảo">🕘 Lịch sử</button>
-        <button class="btn btn-outline-secondary btn-sm" id="pasteBtn">📋 Dán thành tệp</button>
-        <label class="btn btn-outline-secondary btn-sm">📎 Chọn tệp<input id="pick" type="file" multiple hidden></label>
+      <div class="position-relative">
+        <textarea id="text" class="form-control shadow-sm pb-5" aria-label="Nội dung yêu cầu" placeholder="Nhập yêu cầu. Kéo thả tệp vào bất cứ đâu trên trang."></textarea>
+        <div class="position-absolute bottom-0 end-0 m-2 me-3 btn-group shadow-sm">
+          <label class="btn btn-light border" title="Chọn tệp"><i class="bi bi-paperclip"></i><input id="pick" type="file" multiple hidden aria-label="Chọn tệp"></label>
+          <button class="btn btn-light border" id="pasteBtn" title="Dán từ clipboard thành tệp" aria-label="Dán từ clipboard thành tệp"><i class="bi bi-clipboard-plus"></i></button>
+        </div>
       </div>
-      <textarea id="text" class="form-control" aria-label="Nội dung yêu cầu" placeholder="Nhập yêu cầu. Kéo thả tệp vào bất cứ đâu trên trang."></textarea>
       <div id="warn" class="alert alert-warning small mt-2 d-none">Nội dung có vẻ chứa khóa bí mật, token hoặc mật khẩu. Hãy kiểm tra trước khi gửi.</div>
       <div id="files" class="list-group mt-3"></div>
     </div>
@@ -198,13 +194,13 @@ async function history() {
   await save();
   const q = $('search').value.toLowerCase();
   const items = db ? (await tx('readonly', s => s.getAll())).sort((a, b) => b.updated - a.updated) : [];
-  const shown = items.filter(s => (s.text + s.files.map(f => f.name).join(' ')).toLowerCase().includes(q));
+  const shown = items.filter(s => ((s.title || '') + s.text + s.files.map(f => f.name).join(' ')).toLowerCase().includes(q));
   $('histList').replaceChildren(...shown.map(s => {
     const row = el('div', 'list-group-item d-flex gap-2' + (s.id === cur.id ? ' border-primary' : ''));
     const open = btn('', 'btn-link text-start text-body text-decoration-none flex-grow-1 p-0 name', async () => {
       await load(s.id === cur.id ? cur : s); bootstrap.Offcanvas.getInstance($('hist')).hide();
     });
-    open.append(el('div', '', s.text.trim().slice(0, 70) || s.files[0]?.name || '(trống)'),
+    open.append(el('div', '', s.title || s.text.trim().slice(0, 70) || s.files[0]?.name || '(trống)'),
       el('small', 'text-body-secondary', `${new Date(s.updated).toLocaleString('vi')}, ${s.files.length} tệp`));
     row.append(open, btn('Xóa', 'btn-outline-danger align-self-center', async () => {
       if (!confirm('Xóa bản soạn này?')) return;
@@ -219,6 +215,14 @@ async function history() {
 
 $('text').oninput = e => { cur.text = e.target.value; changed(); };
 $('newBtn').onclick = () => load(blank());
+$('saveAs').onclick = async () => {
+  if (!cur.text && !cur.files.length) return;
+  const title = prompt('Tên cho bản mới:', (cur.title || cur.text.trim().slice(0, 40)) + ' (bản sao)');
+  if (title === null) return;
+  await save();
+  cur = {...structuredClone(cur), id: uid(), title: title.trim(), updated: Date.now(), saved: true};
+  await save(); render();
+};
 $('pick').onchange = async e => { await addFiles([...e.target.files]); e.target.value = ''; };
 $('pasteBtn').onclick = async () => {
   try { const s = await navigator.clipboard.readText(); if (s) addText('clipboard.txt', s); }

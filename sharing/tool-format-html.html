@@ -2,16 +2,23 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chuẩn hóa định dạng HTML</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<style>.thumb{width:96px;height:96px;object-fit:contain;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0/16px 16px}body{max-width:960px;margin:auto}</style>
-</head><body class="p-3">
-<h1 class="h5">Chuẩn hóa định dạng HTML</h1>
+<style>.thumb{width:96px;height:96px;object-fit:contain;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0/16px 16px}main{max-width:960px}</style>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>body{background:var(--bs-tertiary-bg)!important}</style>
+</head><body>
+<nav class="navbar bg-primary" data-bs-theme="dark"><div class="container-fluid"><span class="navbar-brand h1 mb-0 fs-5">Định dạng HTML</span></div></nav>
+<main class="container my-3"><div class="card shadow-sm"><div class="card-body">
 <p class="text-body-secondary">Căn lề lại HTML, CSS và JS. Hãy so sánh kết quả trước khi thay file gốc, nhất là khi có Jinja2.</p>
 <input id="pick" type="file" accept=".html,.htm,.j2,.jinja,.jinja2,.txt" class="form-control mb-3" aria-label="Chọn file HTML">
-<label class="mb-2">Số dấu cách thụt lề <select id="size" class="form-select"><option>2</option><option>4</option></select></label>
+<div class="row g-2" id="opts"><label class="col-sm-4">Bố cục HTML<select id="layout" class="form-select"><option value="pretty">Căn lề đẹp</option><option value="keep">Giữ nguyên</option><option value="one">Toàn bộ 1 dòng</option></select></label><label class="col-sm-4">Thụt lề<select id="size" class="form-select"><option value="2">2 dấu cách</option><option value="4">4 dấu cách</option><option value="tab">Tab</option></select></label><label class="col-sm-4">Ký tự tối đa mỗi dòng (0 = tắt)<input id="wrap" type="number" min="0" value="0" class="form-control"></label><label class="col-sm-4">CSS<select id="css" class="form-select"><option value="">Theo bố cục</option><option value="rule">Mỗi rule 1 dòng</option><option value="one">Toàn bộ 1 dòng</option></select></label><label class="col-sm-4">JavaScript<select id="js" class="form-select"><option value="">Theo bố cục</option><option value="fn">Mỗi function 1 dòng</option><option value="one">Toàn bộ 1 dòng</option></select></label><div></div><label class="col-sm-4 form-check ms-2"><input id="nocom" type="checkbox" class="form-check-input"> Xóa comment (HTML, CSS, JS, Jinja)</label><label class="col-sm-4 form-check ms-2"><input id="noblank" type="checkbox" class="form-check-input"> Xóa dòng trống</label></div><button id="go" class="btn btn-primary my-2"><i class="bi bi-magic me-1"></i>Định dạng</button>
 <div id="msg" class="my-2" role="status"></div><div id="out"></div>
+</div></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-css.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/acorn@8.12.1/dist/acorn.js"></script>
+<script>window.sourceMap={}</script>
+<script src="https://cdn.jsdelivr.net/npm/terser@5.31.6/dist/bundle.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.bsTheme='dark';
@@ -25,12 +32,78 @@ $('pick').onchange=e=>open_(e.target.files[0]);
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();open_(e.dataTransfer.files[0])});
 
-function run(){
-  if(!window.html_beautify){$('msg').textContent='Không tải được thư viện định dạng. Hãy kiểm tra mạng rồi mở lại trang.';return}
-  const r=html_beautify(src,{indent_size:+$('size').value,templating:['django'],preserve_newlines:true,max_preserve_newlines:1,wrap_line_length:0,end_with_newline:true});
-  $('out').replaceChildren(btn('Tải file đã chuẩn hóa',()=>dl(name,r,'text/html')),btn('Tải file cũ',()=>dl(base+'.goc.html',src,'text/html')));
-  const t=el('textarea','form-control font-monospace small');t.rows=20;t.readOnly=true;t.value=r.slice(0,50000);$('out').append(t);
-  $('msg').textContent=r.length>50000?'Ô xem trước chỉ hiện 50.000 ký tự đầu; file tải về có đầy đủ.':'Đã chuẩn hóa.';
+// Xuống dòng chỉ tại khoảng trắng nằm ngoài chuỗi
+function join(tokens,max){let o='',col=0;tokens.forEach((t,i)=>{
+  if(t===' '){const next=(tokens[i+1]||'').length;t=max&&col+1+next>max?'\n':' '}
+  o+=t;const n=t.lastIndexOf('\n');col=n<0?col+t.length:t.length-n-1});return o}
+function cssFmt(code,o){
+  const out=[];
+  for(const[t]of code.matchAll(/\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|url\(\s*[^"')\s]*\s*\)|\s+|[{};]|[^\s"'{};\/u]+|[\s\S]/g)){
+    if(t.startsWith('/*')&&o.nocom)continue;
+    if(/^\s+$/.test(t)){if(out.length&&!/^[ {};\n]$/.test(out.at(-1)))out.push(' ');continue}
+    if(/^[{};]$/.test(t)&&out.at(-1)===' ')out.pop();
+    out.push(t);if(t==='}'&&o.css==='rule')out.push('\n');
+  }
+  return join(out,o.wrap).trim();
 }
-$('size').onchange=()=>{if(src!==null)run()};
+const parse=(code,module,extra)=>acorn.parse(code,{ecmaVersion:'latest',sourceType:module?'module':'script',allowHashBang:true,...extra});
+const mini=async(code,o,module)=>(await Terser.minify(code,{module,compress:false,mangle:false,format:{comments:o.nocom?false:'all',max_line_len:o.wrap||false}})).code;
+async function jsFmt(code,o,module){
+  if(o.js==='one')return mini(code,o,module);
+  if(o.nocom){const c=[];parse(code,module,{onComment:(block,text,a,b)=>c.push([a,b,block&&text.includes('\n')?'\n':block?' ':''])});
+    for(const[a,b,r]of c.reverse())code=code.slice(0,a)+r+code.slice(b)}
+  if(o.js!=='fn')return code;
+  const found=[];(function walk(n){
+    if(!n||typeof n.type!=='string')return;
+    if(/Function/.test(n.type)){found.push(n);return}
+    for(const v of Object.values(n))Array.isArray(v)?v.forEach(walk):v&&typeof v==='object'&&walk(v)
+  })(parse(code,module));
+  for(const n of found.sort((a,b)=>b.start-a.start)){
+    const part=code.slice(n.start,n.end),decl=n.type==='FunctionDeclaration';
+    try{let m=await mini(decl?part:'x=('+part+')',{...o,wrap:0},module);
+      if(!decl)m=m.replace(/^x=/,'').replace(/;$/,'');
+      code=code.slice(0,n.start)+m+code.slice(n.end)}catch{}
+  }
+  return code;
+}
+const BLOCK=/(<!--[\s\S]*?-->|<(?:script|style|pre|textarea)\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/(?:script|style|pre|textarea)\s*>)/i;
+function htmlFmt(part,o){
+  if(o.nocom)part=part.replace(/\{#[\s\S]*?#\}/g,'');
+  if(o.layout!=='one'&&!o.wrap)return part;
+  const re=/\{%[\s\S]*?%\}|\{\{[\s\S]*?\}\}|<\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>|\s+|[^\s<{]+|[\s\S]/g,out=[];
+  for(const[t]of part.matchAll(re)){
+    const pieces=/^<\/?[a-z]/i.test(t)?t.match(/"[^"]*"|'[^']*'|\s+|[^\s"']+/g):[t];
+    for(const p of pieces)out.push(/^\s+$/.test(p)?(o.layout!=='one'&&p.includes('\n')?p:' '):p);
+  }
+  return join(out,o.wrap);
+}
+let turn=0;
+async function run(){
+  if(src===null){$('msg').textContent='Hãy chọn file HTML trước.';return}
+  if(!window.html_beautify||!window.acorn||!window.Terser){$('msg').textContent='Không tải được thư viện. Hãy kiểm tra mạng rồi mở lại trang.';return}
+  const me=++turn,o={layout:$('layout').value,css:$('css').value,js:$('js').value,wrap:Math.max(0,+$('wrap').value||0),nocom:$('nocom').checked};
+  if(o.layout==='one'){o.css='one';o.js='one';o.wrap=o.wrap||0}
+  let text=src,skipped=0;
+  if(o.layout==='pretty')text=html_beautify(text,{indent_size:$('size').value==='tab'?1:+$('size').value,indent_with_tabs:$('size').value==='tab',templating:['django'],max_preserve_newlines:1,end_with_newline:true});
+  const parts=text.split(BLOCK);
+  for(let i=0;i<parts.length;i++){
+    const p=parts[i];
+    if(!(i%2)){parts[i]=htmlFmt(p,o);continue}
+    if(p.startsWith('<!--')){if(o.nocom)parts[i]='';continue}
+    const m=p.match(/^(<(script|style)\b(?:"[^"]*"|'[^']*'|[^'">])*>)([\s\S]*?)(<\/\2\s*>)$/i);
+    if(!m||!m[3].trim())continue;
+    const[,open,tag,body,close]=m,isJs=tag.toLowerCase()==='script',type=(open.match(/\stype\s*=\s*["']?([^"'\s>]+)/i)||[])[1];
+    if(isJs&&type&&!/^(module|(text|application)\/javascript)$/i.test(type))continue;
+    if(isJs?!(o.js||o.nocom):!(o.css||o.nocom))continue;
+    if(/\{\{|\{%/.test(body)){skipped++;continue}
+    try{parts[i]=open+(isJs?await jsFmt(body,o,type==='module'):cssFmt(body,o))+close}catch{skipped++}
+  }
+  if(me!==turn)return;
+  let r=parts.join('');
+  if($('noblank').checked){r=r.split(BLOCK).map((p,i)=>i%2?p:p.replace(/\n\s*\n/g,'\n')).join('')}
+  const t=el('textarea','form-control font-monospace small');t.rows=20;t.readOnly=true;t.value=r.slice(0,50000);
+  $('out').replaceChildren(btn('Tải file mới',()=>dl(name,r,'text/html')),btn('Copy',()=>navigator.clipboard.writeText(r)),btn('Tải file cũ',()=>dl(base+'.goc.html',src,'text/html')),t);
+  $('msg').textContent=`${kb(new Blob([src]).size)} → ${kb(new Blob([r]).size)}.`+(skipped?` Giữ nguyên ${skipped} khối có Jinja2 hoặc lỗi cú pháp.`:'')+(r.length>50000?' Xem trước chỉ hiện 50.000 ký tự đầu.':'');
+}
+$('go').onclick=run;
 </script></body></html>
