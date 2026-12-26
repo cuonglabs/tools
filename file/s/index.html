@@ -271,7 +271,7 @@
           </button>
           <div class="relative flex-1 md:w-60">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="search-input" type="text" placeholder="Tìm tệp, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="search-input" type="search" name="file_filter_q" autocomplete="off" data-lpignore="true" spellcheck="false" placeholder="Tìm tệp, thiết bị, ghi chú..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div id="sort-modes" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="group" aria-label="Sắp xếp tệp">
             <button type="button" data-sort="date" title="Sắp xếp theo ngày" class="sort-btn p-1.5 rounded-lg transition">
@@ -447,13 +447,13 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xs p-5 text-center space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-900">Mã QR thư mục</h3>
-        <button data-close-modal="modal-qr" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button data-close="modal-qr" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="qr-canvas-wrap" class="bg-white p-3 rounded-xl border border-slate-200 inline-flex items-center justify-center mx-auto"></div>
       <p id="qr-url-label" class="text-[11px] text-slate-500 break-all"></p>
       <div class="flex gap-2">
         <button id="btn-copy-qr-url" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Sao chép liên kết</button>
-        <button data-close-modal="modal-qr" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">Đóng</button>
+        <button data-close="modal-qr" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">Đóng</button>
       </div>
     </div>
   </div>
@@ -1509,6 +1509,17 @@
       }, 3000);
     }
 
+    function getThumbUrl(f) {
+      if (!f || !f.file_url) return '';
+      const url = String(f.file_url);
+      if (f.storage_path) {
+        const sp = String(f.storage_path);
+        const idx = url.indexOf(sp);
+        if (idx > 0) return `${url.slice(0, idx)}thumbs/${sp}.jpg`;
+      }
+      return url;
+    }
+
     function renderFiles() {
       const listEl = document.getElementById('file-list');
       const emptyEl = document.getElementById('empty-state');
@@ -1587,7 +1598,7 @@
             <article class="group rounded-2xl border ${isSel ? 'border-indigo-500 ring-2 ring-indigo-200' : (isUnread ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200')} bg-white overflow-hidden flex flex-col hover:shadow-md transition">
               <div class="relative h-36 bg-slate-50 border-b border-slate-100 flex items-center justify-center overflow-hidden cursor-pointer" data-action="preview" data-id="${safeId}">
                 ${canThumb
-                  ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />`
+                  ? `<img src="${escapeHtml(getThumbUrl(f))}" data-orig="${safeUrl}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.orig;}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" decoding="async" />`
                   : `<div class="w-14 h-14 rounded-2xl ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center"><i data-lucide="${iconMeta.icon}" class="w-7 h-7"></i></div>`}
                 <label class="absolute top-2.5 left-2.5 flex items-center gap-1.5 cursor-pointer" data-stop="1">
                   <input type="checkbox" data-action="select" data-id="${safeId}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 bg-white shadow-xs" />
@@ -1674,7 +1685,7 @@
                 <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" data-action="preview" data-id="${safeId}">
                   <div class="w-11 h-11 rounded-xl overflow-hidden ${iconMeta.bg} ${iconMeta.text} flex items-center justify-center shrink-0 border border-slate-100">
                     ${canThumb
-                      ? `<img src="${safeUrl}" alt="${safeName}" class="w-full h-full object-cover" loading="lazy" />`
+                      ? `<img src="${escapeHtml(getThumbUrl(f))}" data-orig="${safeUrl}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.orig;}" alt="${safeName}" class="w-full h-full object-cover" loading="lazy" decoding="async" />`
                       : `<i data-lucide="${iconMeta.icon}" class="w-5 h-5"></i>`}
                   </div>
                   <div class="min-w-0 flex-1">
@@ -2440,6 +2451,13 @@
     }
 
     (function bindV2Upgrades() {
+      const _sInp = document.getElementById('search-input');
+      if (_sInp) {
+        _sInp.value = '';
+        state.search = '';
+        setTimeout(() => { if (_sInp.matches(':-webkit-autofill') || (_sInp.value && !state.search)) { _sInp.value = ''; } }, 250);
+      }
+
       const chk = document.getElementById('chk-compress-img');
       if (chk) {
         try { chk.checked = localStorage.getItem('filedrop_compress_images') === '1'; } catch (e) {}
