@@ -3,42 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gom & Định dạng Tệp Đính Kèm</title>
+  <title>Công cụ Gom & Chia Part Tệp Đính Kèm</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f3f4f6; padding: 20px; display: flex; justify-content: center; }
+    body { background: #f3f4f6; padding: 20px; display: flex; justify-content: center; color: #1f2937; }
     .container {
-      width: 100%; max-width: 850px; background: #fff; border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden;
+      width: 100%; max-width: 900px; background: #fff; border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden;
     }
 
-    /* Header & Menu 3 chấm dọc */
+    /* Header & Menu 3 chấm */
     .header {
       padding: 14px 20px; border-bottom: 1px solid #e5e7eb;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; background: #fff;
     }
-    .header h2 { font-size: 16px; color: #111827; }
+    .header h2 { font-size: 16px; font-weight: 600; color: #111827; }
     .menu-wrapper { position: relative; }
     .icon-btn {
       background: none; border: none; font-size: 20px; cursor: pointer;
-      padding: 4px 10px; border-radius: 6px; color: #374151;
+      padding: 4px 10px; border-radius: 6px; color: #374151; transition: background 0.15s;
     }
     .icon-btn:hover { background: #f3f4f6; }
 
     /* Popup Cài đặt (Mặc định ẩn) */
     .popup-menu {
-      position: absolute; right: 0; top: 38px; width: 250px; background: #fff;
-      border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.12); z-index: 100;
+      position: absolute; right: 0; top: 40px; width: 290px; background: #fff;
+      border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.14); z-index: 100;
     }
     .popup-menu.hidden { display: none; }
-    .setting-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 13px; }
-    .setting-row input { padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }
+    .popup-title { font-size: 13px; font-weight: 600; color: #111827; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid #f3f4f6; }
+    .setting-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; font-size: 13px; color: #374151; }
+    .setting-row input, .setting-row select {
+      padding: 7px 9px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; outline: none;
+    }
+    .setting-row input:focus, .setting-row select:focus { border-color: #2563eb; }
+    .save-status { font-size: 11px; color: #059669; text-align: right; margin-top: 4px; }
 
-    /* Khu vực đính kèm */
+    /* Khu vực nhập yêu cầu & đính kèm */
+    .section { padding: 16px 20px; border-bottom: 1px solid #e5e7eb; }
+    .section-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #374151; }
+    .prompt-box {
+      width: 100%; min-height: 80px; padding: 10px 12px; border: 1px solid #d1d5db;
+      border-radius: 8px; font-size: 14px; resize: vertical; outline: none; line-height: 1.5;
+    }
+    .prompt-box:focus { border-color: #2563eb; }
+
     .toolbar {
-      padding: 14px 20px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px;
     }
     .btn {
       padding: 8px 14px; border-radius: 6px; border: none; font-size: 13px;
@@ -46,29 +58,47 @@
     }
     .btn-attach { background: #2563eb; color: #fff; }
     .btn-attach:hover { background: #1d4ed8; }
-    .btn-copy { background: #10b981; color: #fff; margin-left: auto; }
-    .btn-copy:hover { background: #059669; }
-    .btn-clear { background: #ef4444; color: #fff; }
-    .btn-clear:hover { background: #dc2626; }
-
-    .file-list {
-      padding: 10px 20px 0; display: flex; flex-wrap: wrap; gap: 8px;
+    .btn-clear { background: #fee2e2; color: #dc2626; }
+    .btn-clear:hover { background: #fecaca; }
+    .stats-badge {
+      margin-left: auto; font-size: 12px; color: #4b5563; background: #f3f4f6;
+      padding: 6px 10px; border-radius: 6px; font-weight: 500;
     }
+
+    /* Danh sách chip tệp đã đính kèm */
+    .file-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .file-chip {
       background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
       padding: 4px 10px; border-radius: 16px; font-size: 12px;
       display: flex; align-items: center; gap: 6px;
     }
     .file-chip button {
-      background: none; border: none; color: #ef4444; font-weight: bold; cursor: pointer;
+      background: none; border: none; color: #ef4444; font-weight: bold; cursor: pointer; font-size: 14px;
     }
 
-    /* Khung kết quả đã format */
-    .output-area { padding: 16px 20px; }
-    textarea {
-      width: 100%; height: 420px; padding: 12px; border: 1px solid #d1d5db;
-      border-radius: 8px; font-family: monospace; font-size: 13px; line-height: 1.5;
-      resize: vertical; background: #fafafa; color: #1f2937;
+    /* Khu vực chứa các ô Output theo Part */
+    .outputs-wrapper { padding: 16px 20px; display: flex; flex-direction: column; gap: 18px; background: #f9fafb; }
+    .part-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .part-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .part-title { font-size: 13px; font-weight: 600; color: #111827; }
+    .part-meta { font-size: 12px; color: #6b7280; margin-left: 8px; font-weight: normal; }
+    .btn-copy {
+      background: #10b981; color: #fff; padding: 5px 12px; border-radius: 6px;
+      border: none; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn-copy:hover { background: #059669; }
+    .output-textarea {
+      width: 100%; height: 260px; padding: 10px; border: 1px solid #d1d5db;
+      border-radius: 6px; font-family: monospace; font-size: 12.5px; line-height: 1.5;
+      resize: vertical; background: #fafafa; color: #1f2937; outline: none;
+    }
+    .empty-state {
+      text-align: center; padding: 30px; color: #9ca3af; font-size: 13px;
     }
   </style>
 </head>
@@ -77,60 +107,97 @@
 <div class="container">
   <!-- Header -->
   <div class="header">
-    <h2>Đóng gói nội dung đính kèm</h2>
+    <h2>Đóng gói & Chia Part Tệp Đính Kèm</h2>
     <div class="menu-wrapper">
       <button id="menuBtn" class="icon-btn" title="Cài đặt">⋮</button>
       
       <!-- Menu Popup Cài đặt -->
       <div id="settingsPopup" class="popup-menu hidden">
+        <div class="popup-title">Cài đặt chia Part & Định dạng</div>
+        
         <div class="setting-row">
-          <label for="blankLinesInput">Số dòng trống phân cách giữa các file:</label>
-          <input type="number" id="blankLinesInput" value="4" min="1" max="20" />
+          <label for="charLimitInput">Giới hạn ký tự mỗi ô (Part):</label>
+          <input type="number" id="charLimitInput" min="1000" step="1000" />
         </div>
-        <div class="setting-row" style="margin-bottom:0;">
-          <label>
-            <input type="checkbox" id="includePromptCheck" /> Thêm ghi chú cuối cùng
-          </label>
-          <input type="text" id="footerNoteInput" placeholder="VD: Hãy kiểm tra code trên..." disabled />
+
+        <div class="setting-row">
+          <label for="blankLinesInput">Số dòng trống phân cách giữa các tệp:</label>
+          <input type="number" id="blankLinesInput" min="1" max="20" />
         </div>
+
+        <div class="setting-row">
+          <label for="promptPositionSelect">Vị trí ghép phần yêu cầu:</label>
+          <select id="promptPositionSelect">
+            <option value="bottom">Ở cuối cùng (sau các tệp)</option>
+            <option value="top">Ở trên cùng (trước các tệp)</option>
+          </select>
+        </div>
+
+        <div id="saveStatus" class="save-status">✓ Đã tự động lưu vào bộ nhớ</div>
       </div>
     </div>
   </div>
 
-  <!-- Thanh công cụ -->
-  <div class="toolbar">
-    <input type="file" id="fileInput" multiple hidden />
-    <button id="attachBtn" class="btn btn-attach">📎 Đính kèm tệp</button>
-    <button id="clearBtn" class="btn btn-clear">🗑️ Xóa tất cả</button>
-    <button id="copyBtn" class="btn btn-copy">📋 Copy nội dung</button>
+  <!-- Khu vực nhập yêu cầu & chọn tệp -->
+  <div class="section">
+    <label class="section-label" for="promptInput">Phần yêu cầu / Prompt:</label>
+    <textarea id="promptInput" class="prompt-box" placeholder="Nhập yêu cầu hoặc câu hỏi của bạn tại đây..."></textarea>
+
+    <div class="toolbar">
+      <input type="file" id="fileInput" multiple hidden />
+      <button id="attachBtn" class="btn btn-attach">📎 Đính kèm tệp</button>
+      <button id="clearBtn" class="btn btn-clear">🗑️ Xóa tất cả tệp</button>
+      <div id="totalStats" class="stats-badge">0 tệp • 0 ký tự • 0 Part</div>
+    </div>
+
+    <div id="fileList" class="file-list"></div>
   </div>
 
-  <!-- Danh sách file đã chọn -->
-  <div id="fileList" class="file-list"></div>
-
-  <!-- Kết quả định dạng -->
-  <div class="output-area">
-    <textarea id="outputBox" readonly placeholder="Nội dung các tệp đính kèm sẽ hiển thị tại đây theo định dạng:&#10;#admin.html (7768 characters):&#10;<nội dung>"></textarea>
+  <!-- Khu vực hiển thị các ô Output theo Part -->
+  <div id="outputsWrapper" class="outputs-wrapper">
+    <div class="empty-state">Chưa có nội dung. Hãy nhập yêu cầu hoặc bấm "📎 Đính kèm tệp" để bắt đầu.</div>
   </div>
 </div>
 
 <script>
+  // --- 1. QUẢN LÝ CÀI ĐẶT & LƯU BỘ NHỚ ---
+  const STORAGE_KEY = 'file_packer_settings_v1';
+  const defaultSettings = {
+    charLimit: 120000,
+    blankLines: 3,
+    promptPosition: 'bottom'
+  };
+
+  let settings = { ...defaultSettings, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
+
   const menuBtn = document.getElementById('menuBtn');
   const settingsPopup = document.getElementById('settingsPopup');
+  const charLimitInput = document.getElementById('charLimitInput');
   const blankLinesInput = document.getElementById('blankLinesInput');
-  const includePromptCheck = document.getElementById('includePromptCheck');
-  const footerNoteInput = document.getElementById('footerNoteInput');
+  const promptPositionSelect = document.getElementById('promptPositionSelect');
+  const saveStatus = document.getElementById('saveStatus');
 
-  const attachBtn = document.getElementById('attachBtn');
-  const fileInput = document.getElementById('fileInput');
-  const fileList = document.getElementById('fileList');
-  const outputBox = document.getElementById('outputBox');
-  const copyBtn = document.getElementById('copyBtn');
-  const clearBtn = document.getElementById('clearBtn');
+  // Khởi tạo giá trị từ bộ nhớ
+  charLimitInput.value = settings.charLimit;
+  blankLinesInput.value = settings.blankLines;
+  promptPositionSelect.value = settings.promptPosition;
 
-  let attachedFiles = [];
+  function saveSettings() {
+    settings.charLimit = Math.max(1000, parseInt(charLimitInput.value) || 120000);
+    settings.blankLines = Math.max(1, parseInt(blankLinesInput.value) || 3);
+    settings.promptPosition = promptPositionSelect.value;
 
-  // 1. Bật/tắt menu 3 chấm dọc
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    saveStatus.textContent = '✓ Đã lưu thay đổi';
+    setTimeout(() => { saveStatus.textContent = '✓ Đã tự động lưu vào bộ nhớ'; }, 1500);
+    renderOutputs();
+  }
+
+  charLimitInput.addEventListener('input', saveSettings);
+  blankLinesInput.addEventListener('input', saveSettings);
+  promptPositionSelect.addEventListener('change', saveSettings);
+
+  // Bật/tắt menu 3 chấm dọc
   menuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     settingsPopup.classList.toggle('hidden');
@@ -142,15 +209,18 @@
     }
   });
 
-  // Cập nhật lại kết quả khi thay đổi cài đặt
-  blankLinesInput.addEventListener('input', renderOutput);
-  includePromptCheck.addEventListener('change', () => {
-    footerNoteInput.disabled = !includePromptCheck.checked;
-    renderOutput();
-  });
-  footerNoteInput.addEventListener('input', renderOutput);
+  // --- 2. QUẢN LÝ TỆP ĐÍNH KÈM & YÊU CẦU ---
+  const promptInput = document.getElementById('promptInput');
+  const attachBtn = document.getElementById('attachBtn');
+  const fileInput = document.getElementById('fileInput');
+  const clearBtn = document.getElementById('clearBtn');
+  const fileList = document.getElementById('fileList');
+  const outputsWrapper = document.getElementById('outputsWrapper');
+  const totalStats = document.getElementById('totalStats');
 
-  // 2. Xử lý chọn tệp đính kèm
+  let attachedFiles = [];
+
+  promptInput.addEventListener('input', renderOutputs);
   attachBtn.addEventListener('click', () => fileInput.click());
 
   fileInput.addEventListener('change', async (e) => {
@@ -172,55 +242,3 @@
     renderAll();
   };
 
-  clearBtn.addEventListener('click', () => {
-    attachedFiles = [];
-    renderAll();
-  });
-
-  // 3. Hiển thị danh sách file & định dạng nội dung
-  function renderAll() {
-    fileList.innerHTML = '';
-    attachedFiles.forEach((f, idx) => {
-      const chip = document.createElement('div');
-      chip.className = 'file-chip';
-      chip.innerHTML = `
-        <span>${f.name} (${f.length} chars)</span>
-        <button onclick="removeFile(${idx})">×</button>
-      `;
-      fileList.appendChild(chip);
-    });
-    renderOutput();
-  }
-
-  function renderOutput() {
-    if (attachedFiles.length === 0) {
-      outputBox.value = '';
-      return;
-    }
-
-    const blankCount = Math.max(1, parseInt(blankLinesInput.value) || 4);
-    const separator = '\n'.repeat(blankCount + 1);
-
-    let result = attachedFiles.map(f => {
-      return `#${f.name} (${f.length} characters):\n${f.content}`;
-    }).join(separator);
-
-    if (includePromptCheck.checked && footerNoteInput.value.trim()) {
-      result += separator + footerNoteInput.value.trim();
-    }
-
-    outputBox.value = result;
-  }
-
-  // 4. Copy nhanh toàn bộ nội dung
-  copyBtn.addEventListener('click', () => {
-    if (!outputBox.value) return;
-    navigator.clipboard.writeText(outputBox.value);
-    const oldText = copyBtn.textContent;
-    copyBtn.textContent = '✅ Đã copy!';
-    setTimeout(() => copyBtn.textContent = oldText, 1500);
-  });
-</script>
-
-</body>
-</html>
